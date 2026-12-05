@@ -1,0 +1,68 @@
+{
+  "nome": "Doce Serrano",
+  "categoria": "doces",
+  "descricao": "Sorvetes artesanais de frutas da região e doces caseiros.",
+  "bairro": "Praça da Matriz",
+  "endereco": "Rua de exemplo, Praça da Matriz",
+  "latitude": -6.0862,
+  "longitude": -37.9101,
+  "whatsapp": "5584900000000",
+  "telefone": "",
+  "instagram": "",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "dom",
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "14:00",
+      "fecha": "22:00"
+    }
+  ],
+  "logo": "",
+  "fotos": [],
+  "cardapio": [
+    {
+      "secao": "Sorvetes",
+      "itens": [
+        {
+          "nome": "Sorvete de cajá e tapioca",
+          "descricao": "Artesanal, 2 bolas.",
+          "preco": 14,
+          "destaque": true
+        },
+        {
+          "nome": "Sorvete de rapadura",
+          "descricao": "Artesanal, 2 bolas.",
+          "preco": 14,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Doces",
+      "itens": [
+        {
+          "nome": "Cocada de forno",
+          "descricao": "Unidade.",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Pudim de leite",
+          "descricao": "Fatia.",
+          "preco": 12,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": true
+}

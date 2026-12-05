@@ -1,0 +1,68 @@
+{
+  "nome": "Smash da Praça",
+  "categoria": "burger",
+  "descricao": "Smash burgers na chapa, com mesas na praça.",
+  "bairro": "Praça da Matriz",
+  "endereco": "Rua de exemplo, Praça da Matriz",
+  "latitude": -6.0858,
+  "longitude": -37.9108,
+  "whatsapp": "5584900000000",
+  "telefone": "",
+  "instagram": "",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "dom",
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "18:00",
+      "fecha": "00:00"
+    }
+  ],
+  "logo": "",
+  "fotos": [],
+  "cardapio": [
+    {
+      "secao": "Burgers",
+      "itens": [
+        {
+          "nome": "Smash da serra",
+          "descricao": "Dois blends de 80 g, queijo coalho grelhado e melaço.",
+          "preco": 34,
+          "destaque": true
+        },
+        {
+          "nome": "Smash clássico",
+          "descricao": "Dois blends de 80 g, cheddar e picles.",
+          "preco": 29,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Acompanhamentos",
+      "itens": [
+        {
+          "nome": "Batata rústica",
+          "descricao": "Porção para 2.",
+          "preco": 22,
+          "destaque": false
+        },
+        {
+          "nome": "Macaxeira frita",
+          "descricao": "Com maionese da casa.",
+          "preco": 20,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": true
+}

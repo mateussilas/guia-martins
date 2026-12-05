@@ -1,0 +1,60 @@
+{
+  "nome": "Bistrô Altitude",
+  "categoria": "regional",
+  "descricao": "Cozinha regional autoral, com ingredientes do sertão.",
+  "bairro": "Centro",
+  "endereco": "Rua de exemplo, Centro",
+  "latitude": -6.087,
+  "longitude": -37.913,
+  "whatsapp": "5584900000000",
+  "telefone": "",
+  "instagram": "",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "qua",
+        "qui",
+        "sex",
+        "sab",
+        "dom"
+      ],
+      "abre": "12:00",
+      "fecha": "22:00"
+    }
+  ],
+  "logo": "",
+  "fotos": [],
+  "cardapio": [
+    {
+      "secao": "Principais",
+      "itens": [
+        {
+          "nome": "Filé ao molho de queijo coalho",
+          "descricao": "Com arroz de leite e batatas.",
+          "preco": 72,
+          "destaque": true
+        },
+        {
+          "nome": "Peixe na manteiga de garrafa",
+          "descricao": "Com purê de jerimum.",
+          "preco": 68,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Caldos",
+      "itens": [
+        {
+          "nome": "Caldo de feijão verde",
+          "descricao": "Para as noites frias da serra.",
+          "preco": 18,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": true
+}

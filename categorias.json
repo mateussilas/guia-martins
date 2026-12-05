@@ -1,0 +1,32 @@
+{
+  "categorias": [
+    {
+      "id": "regional",
+      "foto": ""
+    },
+    {
+      "id": "pizza",
+      "foto": ""
+    },
+    {
+      "id": "burger",
+      "foto": ""
+    },
+    {
+      "id": "cafe",
+      "foto": ""
+    },
+    {
+      "id": "doces",
+      "foto": ""
+    },
+    {
+      "id": "petiscos",
+      "foto": ""
+    },
+    {
+      "id": "pousada",
+      "foto": ""
+    }
+  ]
+}
