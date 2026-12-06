@@ -158,8 +158,42 @@ const marcaHTML = (cls = '') => `<a class="marca ${cls}" href="/" aria-label="${
 const STAR = '<svg class="estrela-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.8z"/></svg>';
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const NOME_CAT = { regional: 'Restaurantes', pizza: 'Pizzarias', burger: 'Hamburguerias', cafe: 'Cafeterias', doces: 'Docerias', petiscos: 'Bares e petiscos', pousada: 'Pousadas' };
+// Fotos ilustrativas de uso livre (Wikimedia Commons), baixadas e recortadas na montagem.
+// Se não der para baixar, o site usa as ilustrações de sempre.
+const IL = {};
+const ilCfg = fs.existsSync(path.join(ROOT, 'content/config/fotos-ilustrativas.json')) ? rd('content/config/fotos-ilustrativas.json').fotos || [] : [];
+for (const f of ilCfg) {
+  const rel = `/fotos/_commons/${f.id}.jpg`, dest = path.join(ROOT, 'public', rel);
+  try {
+    if (!fs.existsSync(dest)) {
+      const r = await fetch('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f.arquivo), { headers: { 'User-Agent': 'GuiaMartins/1.0 (https://guia-martins.pages.dev)' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const buf = Buffer.from(await r.arrayBuffer());
+      const m = await sharp(buf).metadata();
+      const [x, y, w, h] = f.recorte || [0, 0, 1, 1];
+      const box = { left: Math.round(x * m.width), top: Math.round(y * m.height), width: Math.round(w * m.width), height: Math.round(h * m.height) };
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      await sharp(buf).extract(box).resize({ width: f.largura || 1600, withoutEnlargement: true }).jpeg({ quality: 84, mozjpeg: true }).toFile(dest);
+    }
+    const r2 = await img(rel);
+    if (r2) IL[f.id] = { ...r2, legenda: f.legenda, credito: `${f.legenda}: foto de ${f.autor} (${f.licenca}), Wikimedia Commons` };
+  } catch (e) { console.warn('  ! foto ilustrativa não baixada:', f.arquivo, e.message); }
+}
 const temCapa = SITE.foto_capa || (fs.existsSync(path.join(ROOT, 'public/fotos/capa-serra.jpg')) ? '/fotos/capa-serra.jpg' : '');
-const CAPA = temCapa ? await img(temCapa) : null;
+const CAPA = temCapa ? await img(temCapa) : (IL.capa || null);
+// Imagem ilustrativa dos lugares sem foto própria: public/fotos/ilustra-<slug>.jpg, senão a foto da categoria.
+// Quando dois lugares da mesma categoria ficariam com a mesma imagem, o segundo usa a foto "Tudo".
+const ILUSTRA = {};
+{
+  const usadas = {};
+  for (const l of lugares) {
+    if (l.fotosOk.length) continue;
+    const prop = `/fotos/ilustra-${l.slug}.jpg`;
+    if (fs.existsSync(path.join(ROOT, 'public', prop))) { ILUSTRA[l.slug] = await img(prop); continue; }
+    const n = usadas[l.cat] = (usadas[l.cat] || 0) + 1;
+    ILUSTRA[l.slug] = n === 1 ? CAT[l.cat].fotoOk : (TODOS.fotoOk || CAT[l.cat].fotoOk);
+  }
+}
 
 // Paisagem ilustrada da serra (usada enquanto não houver foto de capa)
 const SERRA_ARTE = `<svg class="serra-arte" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -245,6 +279,8 @@ const rodape = () => {
       <p>© ${new Date().getFullYear()} ${esc(SITE.nome)}</p>
       ${temExemplo || pontos.some((p) => p.exemplo) ? '<p>Alguns lugares e passeios mostram dados de exemplo (nomes, preços, notas, horários e contatos).</p>' : ''}
       ${SITE.creditos_fotos ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
+      ${Object.values(IL).length ? `<p>Fotos ilustrativas: ${Object.values(IL).map((f) => esc(f.credito)).join('; ')}.</p>` : ''}
+      ${Object.keys(ILUSTRA).length ? '<p>Lugares sem foto própria mostram imagens ilustrativas da categoria, marcadas como tal.</p>' : ''}
       <p>Mapas © colaboradores do OpenStreetMap.</p>
     </div>
   </div>
@@ -253,9 +289,9 @@ const rodape = () => {
 
 // ---------- cartão ----------
 function cartao(l, i) {
-  const propria = l.fotosOk[0], f = propria || CAT[l.cat].fotoOk;
+  const propria = l.fotosOk[0], f = propria || ILUSTRA[l.slug];
   const media = f
-    ? picture(f, propria ? propria.legenda : '', '(min-width: 1100px) 380px, (min-width: 700px) 45vw, 100vw', 'cartao-foto')
+    ? picture(f, propria ? propria.legenda : '', '(min-width: 1500px) 420px, (min-width: 1000px) 31vw, (min-width: 640px) 46vw, 100vw', 'cartao-foto') + (propria ? '' : '<span class="tag-ilustra">Imagem ilustrativa</span>')
     : `<span class="cartao-arte" style="--tile:${CAT[l.cat].cor}">${dish(l.cat)}</span>`;
   const fx = faixaPreco(l), nota = l.exemplo ? notaExemplo(l.slug) : null;
   const desde = l.desde ? `${l.cat === 'pousada' ? 'Diárias a partir de' : 'A partir de'} ${brl(l.desde)}` : '';
@@ -295,10 +331,10 @@ function home() {
   const fotoPonto = (lista) => (lista.find((p) => p.fotosOk.length) || {}).fotosOk?.[0] || null;
   const catCards = [
     ...['regional', 'pizza', 'burger', 'cafe', 'doces', 'pousada'].map((id) => ({ id, nome: NOME_CAT[id], href: `/?cat=${id}#lugares`, filtro: id, foto: CAT[id].fotoOk, arte: `<span class="cartao-arte" style="--tile:${CAT[id].cor}">${dish(id)}</span>`, n: nCat(id) ? plural(nCat(id), 'lugar', 'lugares') : 'Em breve' })),
-    { id: 'mirante', nome: 'Mirantes', href: '/passeios/?tipo=mirante', foto: fotoPonto(mirantes), arte: arteSerraPonto('mirante', 0), n: mirantes.length ? plural(mirantes.length, 'mirante', 'mirantes') : 'Em breve' },
-    { id: 'passeios', nome: 'Passeios', href: '/passeios/', foto: fotoPonto(pontos), arte: arteSerraPonto('museu', 2), n: pontos.length ? plural(pontos.length, 'passeio', 'passeios') : 'Em breve' }
+    { id: 'mirante', nome: 'Mirantes', href: '/passeios/?tipo=mirante', foto: fotoPonto(mirantes) || IL.mirantes, arte: arteSerraPonto('mirante', 0), n: mirantes.length ? plural(mirantes.length, 'mirante', 'mirantes') : 'Em breve' },
+    { id: 'passeios', nome: 'Passeios', href: '/passeios/', foto: fotoPonto(pontos) || IL.passeios, arte: arteSerraPonto('museu', 2), n: pontos.length ? plural(pontos.length, 'passeio', 'passeios') : 'Em breve' }
   ].map((c, i) => `<li><a class="cat-card" href="${c.href}"${c.filtro ? ` data-filtro="${c.filtro}"` : ''} style="--i:${i}">
-      <span class="cat-card-media">${c.foto ? `<img src="${c.foto.m}" srcset="${c.foto.srcset}" sizes="(min-width: 1000px) 280px, 46vw" width="${c.foto.w}" height="${c.foto.h}" alt="" loading="lazy" decoding="async">` : c.arte}</span>
+      <span class="cat-card-media">${c.foto ? `<img src="${c.foto.m}" srcset="${c.foto.srcset}" sizes="(min-width: 1000px) 320px, 46vw" width="${c.foto.w}" height="${c.foto.h}" alt="" loading="lazy" decoding="async">` : c.arte}</span>
       <span class="cat-card-txt"><span class="cat-card-nome">${esc(c.nome)}</span><span class="cat-card-n">${c.n}</span></span>
       <span class="cat-card-seta" aria-hidden="true">${ICON.seta}</span>
     </a></li>`).join('');
@@ -332,7 +368,9 @@ function home() {
   const body = `${topo(false, 'inicio', '/', true)}
 <main id="conteudo">
   <section class="hero-serra ${CAPA ? 'com-foto' : 'sem-foto'}" aria-labelledby="hero-titulo">
-    <div class="hero-fundo" aria-hidden="true">${CAPA ? `<img src="${CAPA.l}" srcset="${CAPA.srcset}" sizes="100vw" width="${CAPA.w}" height="${CAPA.h}" alt="" fetchpriority="high" decoding="async">` : SERRA_ARTE}</div>
+    <div class="hero-fundo" aria-hidden="true">${SERRA_ARTE}</div>
+    ${CAPA ? `<figure class="hero-foto"><img src="${CAPA.l}" srcset="${CAPA.srcset}" sizes="(min-width: 900px) 64vw, 100vw" width="${CAPA.w}" height="${CAPA.h}" alt="${esc(CAPA.legenda || 'Serra de Martins')}" fetchpriority="high" decoding="async">${CAPA.credito ? `<figcaption>${esc(CAPA.legenda)} · foto ilustrativa</figcaption>` : ''}</figure>
+    <svg class="hero-frente" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#33503F" opacity=".75" d="M0 92C180 54 302 22 462 52C622 82 722 32 882 22C1042 12 1182 72 1342 62C1462 54 1540 32 1600 36V200H0Z"/><path fill="#193D32" d="M0 152C222 122 422 142 622 122C822 102 1002 152 1202 138C1382 124 1500 142 1600 132V200H0Z"/></svg>` : ''}
     <div class="wrap hero-conteudo">
       <p class="sobretitulo"><span>Martins, RN</span><span aria-hidden="true">·</span><span>Serra de Martins</span></p>
       <h1 id="hero-titulo">Martins tem muito <em>para você descobrir.</em></h1>
