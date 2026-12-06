@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import * as PS from './passeios.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -104,6 +105,8 @@ for (const f of files) {
 const temExemplo = lugares.some((l) => l.exemplo);
 for (const c of CATS) c.fotoOk = catFoto[c.id] ? await img(catFoto[c.id]) : null;
 const TODOS = { id: 'todos', label: 'Tudo', prato: 'Mesa posta na serra', fotoOk: catFoto.todos ? await img(catFoto.todos) : null };
+const pontos = await PS.carregarPontos({ ROOT, rd, img, slugOf });
+console.log(`  ${pontos.length} pontos turísticos`);
 console.log(`  ${lugares.length} lugares`);
 
 // ---------- layout ----------
@@ -130,6 +133,8 @@ function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${VERSION}">
+<link rel="stylesheet" href="/passeios.css?v=${VERSION}">
+<link rel="stylesheet" href="/avaliacoes.css?v=${VERSION}">
 <script>(function(){try{var s=localStorage.getItem('tema');var h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'America/Fortaleza'}).format(new Date());var t=s||((h>=18||h<6)?'dark':'light');document.documentElement.dataset.theme=t;document.getElementById('theme-color').content=t==='dark'?'#12232E':'#EEF2EA';}catch(e){}})();</script>
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ''}
 </head>
@@ -137,23 +142,26 @@ ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ''}
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 ${body}
 <script src="/app.js?v=${VERSION}" defer></script>
+<script src="/avaliacoes.js?v=${VERSION}" defer></script>
 ${scripts}
 </body>
 </html>`;
 }
 
-const topo = (voltar = false) => `<header class="topo">
+const topo = (voltar = false, ativa = 'inicio', voltarHref = '/') => `<header class="topo">
   <div class="wrap topo-in">
-    ${voltar ? `<a class="btn-icone" href="/" aria-label="Voltar para todos os lugares">${ICON.voltar}</a>` : ''}
+    ${voltar ? `<a class="btn-icone" href="${voltarHref}" aria-label="Voltar">${ICON.voltar}</a>` : ''}
     <a class="marca" href="/" aria-label="${esc(SITE.nome)}, página inicial"><span class="marca-prato" aria-hidden="true">${dish('todos')}</span><span>${esc(SITE.nome)}</span></a>
     <nav class="topo-nav" aria-label="Principal">
-      <a href="/#lugares">Lugares</a>
-      <a href="/#mapa" data-abrir-mapa>Mapa</a>
+      <a href="/#lugares" ${ativa === 'inicio' ? 'aria-current="page"' : ''}>Comer e ficar</a>
+      <a href="/passeios/" ${ativa === 'passeios' ? 'aria-current="page"' : ''}>Passeios</a>
+      <a href="/mapa/" ${ativa === 'mapa' ? 'aria-current="page"' : ''}>Mapa</a>
       <a href="/#cadastro">Cadastre seu negócio</a>
     </nav>
     <button class="btn-icone tema" type="button" aria-label="Mudar tema claro ou escuro">${ICON.lua}${ICON.sol}</button>
   </div>
-</header>`;
+</header>
+${PS.abasCelular(ativa, ICON)}`;
 
 const rodape = () => `<footer class="rodape">
   <div class="wrap rodape-in">
@@ -162,13 +170,15 @@ const rodape = () => `<footer class="rodape">
       <p>${esc(SITE.slogan)}</p>
     </div>
     <div class="rodape-links">
-      <a href="/#lugares">Todos os lugares</a>
+      <a href="/#lugares">Onde comer e ficar</a>
+      <a href="/passeios/">O que visitar</a>
+      <a href="/mapa/">Mapa</a>
       <a href="/#cadastro">Cadastre seu negócio</a>
       ${SITE.instagram ? `<a href="https://instagram.com/${esc(SITE.instagram.replace('@', ''))}" rel="noopener" target="_blank">Instagram</a>` : ''}
     </div>
   </div>
   <div class="wrap rodape-fino">
-    ${temExemplo ? '<p>Alguns lugares mostram dados de exemplo (nomes, preços e contatos).</p>' : ''}
+    ${temExemplo || pontos.some((p) => p.exemplo) ? '<p>Alguns lugares e passeios mostram dados de exemplo (nomes, preços, horários e contatos).</p>' : ''}
     ${SITE.creditos_fotos ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
     <p>Mapas © colaboradores do OpenStreetMap.</p>
   </div>
@@ -255,6 +265,8 @@ function home() {
     </div>
   </section>
 
+  ${PS.secaoHome(pontos, H)}
+
   <section class="cadastro" id="cadastro">
     <div class="wrap cadastro-in">
       <div>
@@ -273,7 +285,7 @@ ${rodape()}
     title: `${SITE.nome}: onde comer e ficar em Martins, RN`,
     desc: `${SITE.slogan}. Cardápios com preços, fotos, horários, WhatsApp e rota de ${lugares.length} lugares.`,
     body, jsonld, bodyClass: 'pg-home',
-    scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><script src="/vendor/leaflet.js" defer></script><script src="/home.js?v=${VERSION}" defer></script>`
+    scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><script src="/vendor/leaflet.js" defer></script><script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
   });
 }
 
@@ -322,6 +334,7 @@ function lugarPage(l) {
     <div class="lugar-principal">
       <p class="lugar-cat">${esc(l.catLabel)}, ${esc(l.bairro)}</p>
       <h1>${esc(l.nome)}</h1>
+      ${PS.notaLinha()}
       <p class="status-linha" id="status" data-h='${esc(JSON.stringify(l.horarios))}'><span class="ponto"></span><span class="status-txt">Horário</span><span class="status-sub"></span></p>
       ${l.descricao ? `<p class="lugar-desc">${esc(l.descricao)}</p>` : ''}
       <div class="acoes">${acoes}</div>
@@ -342,6 +355,8 @@ function lugarPage(l) {
         <h2 id="t-horario">Horário</h2>
         <dl class="horarios">${hor.map((h) => `<div${h.d ? ` data-dia="${h.d}"` : ''}><dt>${h.dia}</dt><dd>${esc(h.txt)}</dd></div>`).join('')}</dl>
       </section>
+
+      ${PS.blocoAvaliacoes('lugar/' + l.slug, l.nome, esc)}
 
       <section class="bloco" aria-labelledby="t-local">
         <h2 id="t-local">Onde fica</h2>
@@ -392,10 +407,12 @@ ${rodape()}
   });
 }
 
+const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish };
+
 // ---------- montar ----------
 // estáticos
 const cp = (from, to) => { fs.mkdirSync(path.dirname(path.join(DIST, to)), { recursive: true }); fs.copyFileSync(from, path.join(DIST, to)); };
-for (const f of ['styles.css', 'app.js', 'home.js', 'lugar.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'admin.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2');
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2'), 'fonts/geist-latin-ext-wght-normal.woff2');
 for (const v of ['400-normal', '400-italic', '500-normal', '600-normal']) cp(path.join(ROOT, `node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-${v}.woff2`), `fonts/eb-garamond-latin-${v}.woff2`);
@@ -423,9 +440,13 @@ write('manifest.webmanifest', JSON.stringify({
 
 write('index.html', home());
 for (const l of lugares) write(`lugar/${l.slug}/index.html`, lugarPage(l));
+write('passeios/index.html', PS.paginaLista(pontos, H));
+for (const p of pontos) write(`passeios/${p.slug}/index.html`, PS.paginaPonto(p, H));
+write('mapa/index.html', PS.paginaMapa(lugares, pontos, H));
+write('admin/index.html', PS.paginaAdmin(H));
 write('404.html', layout({ title: `Página não encontrada | ${SITE.nome}`, desc: 'Página não encontrada.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Essa página não existe.</h1><p>O endereço pode ter mudado. Veja todos os lugares na página inicial.</p><a class="btn btn-pri" href="/">Ver todos os lugares</a></main>${rodape()}` }));
 write('offline.html', layout({ title: `Sem conexão | ${SITE.nome}`, desc: 'Sem conexão.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Você está sem internet.</h1><p>As páginas que você já abriu continuam disponíveis. Tente de novo quando o sinal voltar.</p><a class="btn btn-pri" href="/">Tentar de novo</a></main>` }));
-write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${URL_BASE}/sitemap.xml\n`);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${URL_BASE}/sitemap.xml\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
 write('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n`);
 console.log('  pronto: dist/');
