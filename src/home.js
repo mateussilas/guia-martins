@@ -12,7 +12,7 @@
   if (params.get('q')) estado.q = params.get('q');
 
   var $ = function (s) { return document.querySelector(s); };
-  var itens = Array.prototype.slice.call(document.querySelectorAll('.cartao-item'));
+  var itens = Array.prototype.slice.call(document.querySelectorAll('#grade .cartao-item'));
   var botoes = Array.prototype.slice.call(document.querySelectorAll('.cat'));
   var pratos = Array.prototype.slice.call(document.querySelectorAll('.prato'));
   var ordem = pratos.map(function (p) { return p.dataset.prato; });

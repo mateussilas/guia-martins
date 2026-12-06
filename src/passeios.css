@@ -1,0 +1,72 @@
+/* ============ Abas no celular ============ */
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:1100;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 8px max(6px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-top:1px solid var(--ln)}
+.abas a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;text-decoration:none;font-size:11.5px;font-weight:600;color:var(--mut);transition:color .2s ease,transform .14s var(--e-out)}
+.abas a:active{transform:scale(.95)}
+.abas a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.abas a[aria-current=page]{color:var(--ink)}
+.abas a[aria-current=page] svg{stroke:var(--ink);background:color-mix(in srgb,var(--acc) 45%,transparent);border-radius:999px;padding:3px 14px;width:52px;height:28px;box-sizing:border-box}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.abas{display:none}body{padding-bottom:0}}
+.topo-nav a[aria-current=page]{color:var(--ink);background:var(--sf2)}
+
+/* ============ Ícones dos tipos ============ */
+.ic-tipo{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic-tipo.grande{width:40%;height:auto;max-width:120px;stroke-width:1.3;color:#24342A;position:relative}
+.ponto-arte{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--tile);overflow:hidden}
+.ponto-arte .serrinha{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;fill:rgba(255,255,255,.4)}
+[data-theme=dark] .ponto-arte{background:color-mix(in srgb,var(--tile) 26%,var(--sf))}
+[data-theme=dark] .ponto-arte .ic-tipo.grande{color:#E9E4D8}
+[data-theme=dark] .ponto-arte .serrinha{fill:rgba(255,255,255,.06)}
+.slide-arte .ponto-arte{position:relative;width:100%;height:100%}
+@media (hover:hover) and (pointer:fine){.cartao:hover .ponto-arte .ic-tipo.grande{transform:translateY(-4px)}.ponto-arte .ic-tipo.grande{transition:transform .4s var(--e-out)}}
+
+/* ============ Destaque na página inicial ============ */
+.passeios-home{padding:4px 0 60px}
+.link-mais{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:600;font-size:15px;text-decoration:none}
+.link-mais:hover{text-decoration:underline;text-underline-offset:4px}
+.trilho-cartoes{list-style:none;margin:0 -20px;padding:0 20px 8px;display:grid;grid-auto-flow:column;grid-auto-columns:min(76vw,320px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.trilho-cartoes::-webkit-scrollbar{display:none}
+.trilho-cartoes .cartao-item{scroll-snap-align:start}
+@media (min-width:900px){.trilho-cartoes{margin:0;padding:0;grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}.trilho-cartoes .cartao-item:nth-child(n+5){display:none}}
+
+/* ============ Lista de passeios ============ */
+.passeios-hero{padding:28px 0 4px}
+.passeios-hero h1{font-weight:600;font-size:clamp(40px,8vw,76px);line-height:.98;letter-spacing:-.055em;max-width:12ch}
+.pilulas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 22px;padding:4px 20px}
+.pilulas::-webkit-scrollbar{display:none}
+@media (min-width:900px){.pilulas{flex-wrap:wrap;margin:0 0 22px;padding:0;overflow:visible}}
+.pilula{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);font-size:14px;font-weight:600;cursor:pointer;transition:background-color .2s ease,color .2s ease,transform .14s var(--e-out)}
+.pilula:active{transform:scale(.96)}
+.pilula span{font-variant-numeric:tabular-nums;opacity:.6}
+.pilula.ativo{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pg-lista-passeios .controles{gap:4px 16px}
+
+/* ============ Página do ponto ============ */
+.tipo-tag{display:inline-flex;align-items:center;gap:6px}
+.ponto-pg .lugar-cat{display:flex;flex-wrap:wrap;align-items:center;gap:0 2px}
+.tipo-tag .ic-tipo{width:17px;height:17px}
+.infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:22px}
+.info{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;background:var(--sf);border:1px solid var(--ln)}
+.info-rot{font-size:13px;color:var(--mut)}
+.info-val{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.info-obs{font-size:13px;color:var(--mut)}
+.texto-longo p{margin:0 0 14px;font-size:17px;line-height:1.65;max-width:640px}
+.dica{margin-top:32px;padding:18px 20px;border-radius:18px;background:color-mix(in srgb,var(--acc) 20%,var(--sf))}
+.dica-rot{font-size:13px;font-weight:700}
+.dica p{margin:6px 0 0;font-size:16px;line-height:1.55}
+.lado-ent{margin:8px 0 0;font-size:15px;font-weight:600}
+.ponto-pg .slide-arte{cursor:default}
+
+/* ============ Mapa geral ============ */
+.mapa-barra{padding:16px 0 12px}
+.mapa-barra-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.mapa-barra h1{font-size:26px;font-weight:600;letter-spacing:-.045em}
+.mapa-barra .pilulas{margin:0 -20px;padding:2px 20px}
+@media (min-width:900px){.mapa-barra .pilulas{margin:0;padding:0}}
+.mapa-cheio{height:calc(100svh - 68px - 136px - 66px);min-height:360px;border-top:1px solid var(--ln)}
+@media (min-width:900px){.mapa-cheio{height:calc(100svh - 68px - 84px)}}
+.pin-mapa .mini .ic-tipo{width:15px;height:15px;stroke:#24342A}
+.pin-mapa.sem-status i{background:var(--mut)}
+
+/* Topo e abas sempre acima do mapa */
+.topo{z-index:1100}

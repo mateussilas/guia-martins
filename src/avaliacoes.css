@@ -1,0 +1,63 @@
+/* ============ Avaliações ============ */
+.estrelas{display:inline-flex;gap:1px;vertical-align:middle}
+.estrela{position:relative;width:16px;height:16px;display:inline-block}
+.estrela svg{width:16px;height:16px;fill:var(--ln);stroke:none;display:block}
+.estrela-cheia{position:absolute;inset:0 auto 0 0;overflow:hidden}
+.estrela-cheia svg{fill:#E9A800}
+.estrelas.grandes .estrela,.estrelas.grandes .estrela svg{width:22px;height:22px}
+.cartao-nota{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cartao-nota svg{width:14px;height:14px;fill:#E9A800}
+.cartao-nota b{color:var(--ink);font-weight:700}
+.nota-linha{display:inline-flex;align-items:center;gap:6px;margin-top:10px;min-height:32px;font-size:15px;text-decoration:none;color:var(--mut)}
+.nota-linha b{color:var(--ink);font-variant-numeric:tabular-nums}
+.av-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.av-topo h2{margin:0 !important}
+.av-resumo{display:grid;gap:18px;padding:20px;border-radius:var(--r-m);background:var(--sf);border:1px solid var(--ln)}
+@media (min-width:560px){.av-resumo{grid-template-columns:auto 1fr;align-items:center;gap:28px}}
+.av-media{display:flex;flex-direction:column;gap:6px}
+.av-num{font-size:48px;font-weight:600;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.av-total{font-size:14px;color:var(--mut)}
+.av-barras{display:flex;flex-direction:column;gap:6px}
+.av-barra{display:grid;grid-template-columns:12px 1fr 28px;align-items:center;gap:10px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.av-trilho{height:8px;border-radius:999px;background:var(--sf2);overflow:hidden}
+.av-trilho span{display:block;height:100%;border-radius:999px;background:#E9A800}
+.av-n{text-align:right}
+.av-vazio{margin:0;color:var(--mut)}
+.av-lista{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.av-com{padding:16px 18px;border-radius:var(--r-m);background:var(--sf);border:1px solid var(--ln)}
+.av-com-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.av-com p{margin:8px 0 6px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
+.av-data{font-size:12.5px;color:var(--mut)}
+dialog.avaliar{max-width:480px;height:auto;max-height:calc(100% - 24px);margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--sf);color:var(--ink);padding:0}
+dialog.avaliar::backdrop{background:rgba(0,0,0,.45)}
+@media (min-width:600px){dialog.avaliar{margin:auto;border-radius:24px}}
+dialog.avaliar[open]{display:block;animation:subirDlg .32s var(--e-out)}
+@keyframes subirDlg{from{transform:translateY(24px);opacity:0}}
+.av-form,.av-obrigado{padding:22px 22px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.av-form h2,.av-obrigado h2{font-size:22px;font-weight:600;letter-spacing:-.04em}
+.av-form fieldset{border:0;margin:0;padding:0}
+.av-form legend{font-size:14px;font-weight:600;margin-bottom:8px}
+.av-estrelas{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px}
+.av-estrelas input{position:absolute;opacity:0;width:1px;height:1px}
+.av-estrelas label{width:48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:12px}
+.av-estrelas label svg{width:38px;height:38px;fill:var(--ln);transition:fill .12s ease,transform .14s var(--e-out)}
+.av-estrelas label:active svg{transform:scale(.9)}
+.av-estrelas input:checked ~ label svg,.av-estrelas label:hover svg,.av-estrelas label:hover ~ label svg{fill:#E9A800}
+.av-estrelas input:focus-visible + label{outline:2px solid var(--acc);outline-offset:2px}
+.av-rotulo{min-height:20px;font-size:14px;font-weight:600;color:var(--mut)}
+.av-campo{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.av-campo input,.av-campo textarea{font:inherit;font-weight:400;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);outline:none}
+.av-campo input:focus,.av-campo textarea:focus{border-color:var(--btn)}
+.av-campo textarea{min-height:96px;resize:vertical}
+.av-campo small{font-weight:400;color:var(--mut)}
+.av-isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.av-acoes{display:flex;gap:10px;justify-content:flex-end}
+.av-msg{margin:0;font-size:14px;color:var(--no);min-height:20px}
+.av-obrigado p{margin:0;color:var(--mut)}
+
+.admin{padding:32px 20px 80px;max-width:760px}
+.admin h1{font-size:30px;font-weight:600;letter-spacing:-.04em;margin-bottom:20px}
+.admin-entrar{display:flex;flex-direction:column;gap:12px;max-width:360px}
+.admin-info{color:var(--mut);margin:16px 0 0}
+.admin .av-acoes{justify-content:flex-start;flex-wrap:wrap;margin-top:12px}
+.admin .av-com-topo a{font-size:13px;color:var(--mut)}
