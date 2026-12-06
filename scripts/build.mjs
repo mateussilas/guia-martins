@@ -49,7 +49,9 @@ const ICON = {
   insta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>',
   livro: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
   relogio: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg>',
+  seta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 };
 
 // ---------- imagens ----------
@@ -127,15 +129,17 @@ function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${URL_BASE}${og}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#EEF2EA" id="theme-color">
+<meta name="theme-color" content="#F5F0E6" id="theme-color">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css?v=${VERSION}">
 <link rel="stylesheet" href="/passeios.css?v=${VERSION}">
 <link rel="stylesheet" href="/avaliacoes.css?v=${VERSION}">
-<script>(function(){try{var s=localStorage.getItem('tema');var h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'America/Fortaleza'}).format(new Date());var t=s||((h>=18||h<6)?'dark':'light');document.documentElement.dataset.theme=t;document.getElementById('theme-color').content=t==='dark'?'#12232E':'#EEF2EA';}catch(e){}})();</script>
+<link rel="stylesheet" href="/serra.css?v=${VERSION}">
+<script>(function(){try{var s=localStorage.getItem('tema');var h=+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hour12:false,timeZone:'America/Fortaleza'}).format(new Date());var t=s||((h>=18||h<6)?'dark':'light');document.documentElement.dataset.theme=t;document.getElementById('theme-color').content=t==='dark'?'#0F1C17':'#F5F0E6';}catch(e){}})();</script>
 ${jsonld ? `<script type="application/ld+json">${jsonld}</script>` : ''}
 </head>
 <body class="${bodyClass}">
@@ -148,55 +152,125 @@ ${scripts}
 </html>`;
 }
 
-const topo = (voltar = false, ativa = 'inicio', voltarHref = '/') => `<header class="topo">
+// ---------- identidade Serra Contemporânea ----------
+const MARCA = '<svg class="marca-sinal" viewBox="0 0 32 32" aria-hidden="true"><circle class="marca-sol" cx="22.5" cy="9" r="3.8"/><path class="marca-serra" d="M1.5 27 11.6 12.4l5.8 7.9 3.7-4.8L30.5 27z"/></svg>';
+const marcaHTML = (cls = '') => `<a class="marca ${cls}" href="/" aria-label="${esc(SITE.nome)}, página inicial">${MARCA}<span class="marca-txt"><em>Guia</em> Martins</span></a>`;
+const STAR = '<svg class="estrela-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.8z"/></svg>';
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const NOME_CAT = { regional: 'Restaurantes', pizza: 'Pizzarias', burger: 'Hamburguerias', cafe: 'Cafeterias', doces: 'Docerias', petiscos: 'Bares e petiscos', pousada: 'Pousadas' };
+const temCapa = SITE.foto_capa || (fs.existsSync(path.join(ROOT, 'public/fotos/capa-serra.jpg')) ? '/fotos/capa-serra.jpg' : '');
+const CAPA = temCapa ? await img(temCapa) : null;
+
+// Paisagem ilustrada da serra (usada enquanto não houver foto de capa)
+const SERRA_ARTE = `<svg class="serra-arte" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14302A"/><stop offset=".45" stop-color="#3E5A49"/><stop offset=".72" stop-color="#B59468"/><stop offset=".86" stop-color="#E2C48F"/></linearGradient>
+    <radialGradient id="brilho" cx="1170" cy="520" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F3DDA8" stop-opacity=".75"/><stop offset=".35" stop-color="#E2C48F" stop-opacity=".28"/><stop offset="1" stop-color="#E2C48F" stop-opacity="0"/></radialGradient>
+    <linearGradient id="nevoa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F0E6" stop-opacity="0"/><stop offset=".5" stop-color="#F5F0E6" stop-opacity=".22"/><stop offset="1" stop-color="#F5F0E6" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#ceu)"/>
+  <rect width="1600" height="900" fill="url(#brilho)"/>
+  <circle cx="1170" cy="505" r="46" fill="#F6E3B4" opacity=".95"/>
+  <path fill="#7E8F78" opacity=".75" d="M0 560C120 524 222 476 342 502C462 528 526 446 646 434C766 422 826 484 946 474C1066 464 1126 404 1246 414C1366 424 1484 470 1600 452V900H0Z"/>
+  <rect y="500" width="1600" height="150" fill="url(#nevoa)"/>
+  <path fill="#56705E" d="M0 640C140 602 262 562 402 590C542 618 622 560 762 546C902 532 982 600 1122 590C1262 580 1382 534 1600 562V900H0Z"/>
+  <rect y="590" width="1600" height="130" fill="url(#nevoa)" opacity=".7"/>
+  <path fill="#33503F" d="M0 722C180 684 302 652 462 682C622 712 722 662 882 652C1042 642 1182 702 1342 692C1462 684 1540 662 1600 666V900H0Z"/>
+  <path fill="#193D32" d="M0 802C222 772 422 792 622 772C822 752 1002 802 1202 788C1382 774 1500 792 1600 782V900H0Z"/>
+</svg>`;
+
+// Arte de paisagem para passeios sem foto
+const arteSerraPonto = (tp, i = 0) => {
+  const sx = [300, 110, 250, 150, 320][i % 5], sy = [150, 120, 190, 160, 110][i % 5];
+  return `<span class="ed-arte"><svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="500" fill="#2A4A3D"/><circle cx="${sx}" cy="${sy}" r="70" fill="#C5A66B" opacity=".16"/><circle cx="${sx}" cy="${sy}" r="26" fill="#C5A66B" opacity=".9"/><path fill="#3C5D4D" d="M0 300C60 270 110 250 170 268C230 286 270 236 330 232C362 230 384 244 400 250V500H0Z"/><path fill="#2E4D3F" d="M0 360C80 336 150 330 220 350C290 370 340 340 400 336V500H0Z"/><path fill="#193D32" d="M0 420C100 404 190 418 280 404C330 396 370 402 400 400V500H0Z"/></svg>${PS.iconeTipo(tp, 'ed-ic')}</span>`;
+};
+
+function faixaPreco(l) {
+  const precos = l.cardapio.flatMap((s) => s.itens.map((i) => +i.preco).filter((n) => n > 0));
+  if (!precos.length) return null;
+  const media = precos.reduce((a, b) => a + b, 0) / precos.length;
+  const lim = l.cat === 'pousada' ? [150, 300, 500] : [25, 50, 90];
+  const n = media <= lim[0] ? 1 : media <= lim[1] ? 2 : media <= lim[2] ? 3 : 4;
+  return { n, txt: ['Econômico', 'Preço moderado', 'Preço alto', 'Sofisticado'][n - 1] };
+}
+// Nota de exemplo, só para lugares marcados como dados de exemplo. Avaliações reais substituem.
+function notaExemplo(slug) {
+  let h = 0; for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return { media: (4.3 + (h % 7) / 10).toFixed(1).replace('.', ','), total: 12 + (h % 58) };
+}
+
+const topo = (voltar = false, ativa = 'inicio', voltarHref = '/', sobre = false) => `<header class="topo${sobre ? ' topo-sobre' : ''}">
   <div class="wrap topo-in">
     ${voltar ? `<a class="btn-icone" href="${voltarHref}" aria-label="Voltar">${ICON.voltar}</a>` : ''}
-    <a class="marca" href="/" aria-label="${esc(SITE.nome)}, página inicial"><span class="marca-prato" aria-hidden="true">${dish('todos')}</span><span>${esc(SITE.nome)}</span></a>
+    ${marcaHTML()}
     <nav class="topo-nav" aria-label="Principal">
-      <a href="/#lugares" ${ativa === 'inicio' ? 'aria-current="page"' : ''}>Comer e ficar</a>
+      <a href="/#lugares" ${ativa === 'inicio' ? 'aria-current="page"' : ''}>Onde comer e ficar</a>
+      <a href="/#categorias">Categorias</a>
       <a href="/passeios/" ${ativa === 'passeios' ? 'aria-current="page"' : ''}>Passeios</a>
       <a href="/mapa/" ${ativa === 'mapa' ? 'aria-current="page"' : ''}>Mapa</a>
-      <a href="/#cadastro">Cadastre seu negócio</a>
     </nav>
+    <a class="btn-negocio" href="/#cadastro">Para estabelecimentos</a>
     <button class="btn-icone tema" type="button" aria-label="Mudar tema claro ou escuro">${ICON.lua}${ICON.sol}</button>
+    <button class="btn-icone btn-menu" type="button" aria-label="Abrir menu" aria-controls="menu" aria-expanded="false">${ICON.menu}</button>
   </div>
 </header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <div class="menu-topo">${marcaHTML()}<button class="btn-icone" type="button" data-fechar-menu aria-label="Fechar menu">${ICON.fechar}</button></div>
+  <nav class="menu-links" aria-label="Seções">
+    <a href="/#lugares"><span>Onde comer e ficar</span><small>${plural(lugares.length, 'lugar', 'lugares')}</small></a>
+    <a href="/passeios/"><span>Passeios</span><small>${plural(pontos.length, 'ponto turístico', 'pontos turísticos')}</small></a>
+    <a href="/mapa/"><span>Mapa</span><small>Tudo em um só mapa</small></a>
+  </nav>
+  <p class="menu-rot">Categorias</p>
+  <div class="menu-cats">${CATS.map((c) => `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}<a href="/passeios/?tipo=mirante">Mirantes</a></div>
+  <a class="btn btn-ouro btn-grande menu-cta" href="/#cadastro">Cadastrar meu estabelecimento</a>
+</dialog>
 ${PS.abasCelular(ativa, ICON)}`;
 
-const rodape = () => `<footer class="rodape">
-  <div class="wrap rodape-in">
-    <div>
-      <p class="rodape-marca">${esc(SITE.nome)}</p>
-      <p>${esc(SITE.slogan)}</p>
+const rodape = () => {
+  const tiposP = PS.TIPOS.filter((t) => pontos.some((p) => p.tp === t.id)).slice(0, 4);
+  return `<footer class="rodape">
+  <div class="wrap">
+    <div class="rodape-grade">
+      <div class="rodape-sobre">
+        ${marcaHTML('marca-clara')}
+        <p>${esc(SITE.slogan)}. Cardápios com preços, fotos, horários e o caminho até a porta.</p>
+        <p class="rodape-local">${ICON.pin}Martins, Rio Grande do Norte</p>
+      </div>
+      <nav aria-label="Comer e ficar"><p class="rodape-tit">Comer e ficar</p>${CATS.map((c) => `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}</nav>
+      <nav aria-label="Passeios"><p class="rodape-tit">Passeios</p><a href="/passeios/">Todos os passeios</a>${tiposP.map((t) => `<a href="/passeios/?tipo=${t.id}">${esc(t.plural)}</a>`).join('')}</nav>
+      <nav aria-label="O guia"><p class="rodape-tit">O guia</p><a href="/mapa/">Mapa de Martins</a><a href="/#cadastro">Cadastre seu negócio</a>${SITE.whatsapp_contato ? `<a href="${wa(SITE.whatsapp_contato, `Olá! Vim pelo ${SITE.nome}.`)}" target="_blank" rel="noopener">Fale com a gente</a>` : ''}${SITE.instagram ? `<a href="https://instagram.com/${esc(SITE.instagram.replace('@', ''))}" rel="noopener" target="_blank">Instagram</a>` : ''}</nav>
     </div>
-    <div class="rodape-links">
-      <a href="/#lugares">Onde comer e ficar</a>
-      <a href="/passeios/">O que visitar</a>
-      <a href="/mapa/">Mapa</a>
-      <a href="/#cadastro">Cadastre seu negócio</a>
-      ${SITE.instagram ? `<a href="https://instagram.com/${esc(SITE.instagram.replace('@', ''))}" rel="noopener" target="_blank">Instagram</a>` : ''}
+    <div class="rodape-fino">
+      <p>© ${new Date().getFullYear()} ${esc(SITE.nome)}</p>
+      ${temExemplo || pontos.some((p) => p.exemplo) ? '<p>Alguns lugares e passeios mostram dados de exemplo (nomes, preços, notas, horários e contatos).</p>' : ''}
+      ${SITE.creditos_fotos ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
+      <p>Mapas © colaboradores do OpenStreetMap.</p>
     </div>
-  </div>
-  <div class="wrap rodape-fino">
-    ${temExemplo || pontos.some((p) => p.exemplo) ? '<p>Alguns lugares e passeios mostram dados de exemplo (nomes, preços, horários e contatos).</p>' : ''}
-    ${SITE.creditos_fotos ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
-    <p>Mapas © colaboradores do OpenStreetMap.</p>
   </div>
 </footer>`;
+};
 
 // ---------- cartão ----------
 function cartao(l, i) {
-  const f = l.fotosOk[0];
+  const propria = l.fotosOk[0], f = propria || CAT[l.cat].fotoOk;
   const media = f
-    ? picture(f, l.fotosOk[0].legenda, '(min-width: 1100px) 360px, (min-width: 700px) 45vw, 100vw', 'cartao-foto')
+    ? picture(f, propria ? propria.legenda : '', '(min-width: 1100px) 380px, (min-width: 700px) 45vw, 100vw', 'cartao-foto')
     : `<span class="cartao-arte" style="--tile:${CAT[l.cat].cor}">${dish(l.cat)}</span>`;
+  const fx = faixaPreco(l), nota = l.exemplo ? notaExemplo(l.slug) : null;
+  const desde = l.desde ? `${l.cat === 'pousada' ? 'Diárias a partir de' : 'A partir de'} ${brl(l.desde)}` : '';
   return `<li class="cartao-item" data-slug="${l.slug}" data-cat="${l.cat}" style="--i:${i}">
   <a class="cartao" href="/lugar/${l.slug}/">
     <span class="cartao-media">${media}<span class="selo" data-status hidden></span></span>
     <span class="cartao-corpo">
+      <span class="cartao-cat">${esc(l.catLabel)}</span>
       <span class="cartao-nome">${esc(l.nome)}</span>
-      <span class="cartao-meta">${esc(l.catLabel)}, ${esc(l.bairro)}</span>
-      ${l.desde ? `<span class="cartao-preco">${l.cat === 'pousada' ? 'diárias a partir de' : 'a partir de'} ${brl(l.desde)}</span>` : ''}
+      <span class="cartao-info">
+        ${nota ? `<span class="cartao-nota" data-exemplo title="Nota de exemplo" aria-label="Nota de exemplo ${nota.media} de 5">${STAR}<b>${nota.media}</b> (${nota.total})</span>` : ''}
+        ${fx ? `<span class="faixa" title="${esc(fx.txt + (desde ? '. ' + desde : ''))}"><span class="sr">${esc(fx.txt)}</span><span aria-hidden="true">${'$'.repeat(fx.n)}<i>${'$'.repeat(4 - fx.n)}</i></span></span>` : ''}
+        <span class="cartao-local">${ICON.pin}${esc(l.bairro || 'Martins')}</span>
+      </span>
+      ${desde ? `<span class="cartao-preco">${desde}</span>` : ''}
     </span>
   </a>
 </li>`;
@@ -210,44 +284,87 @@ function home() {
     busca: [l.nome, l.catLabel, l.bairro, l.descricao, ...l.cardapio.flatMap((s) => [s.secao, ...s.itens.map((i) => i.nome)])].join(' ')
   }));
   const catsJson = CATS.map((c) => ({ id: c.id, prato: c.prato, frase: c.frase }));
-  const pratos = [TODOS, ...CATS].map((c, i) => {
-    const foto = c.fotoOk;
-    const arte = foto ? `<img class="prato-foto" src="${foto.m}" width="960" height="960" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>` : dish(c.id);
-    return `<div class="prato${i === 0 ? ' ativo' : ''}" data-prato="${c.id}" aria-hidden="true">${arte}</div>`;
-  }).join('');
-  const chips = [TODOS, ...CATS].map((c, i) =>
-    `<button type="button" class="cat${i === 0 ? ' ativo' : ''}" data-cat="${c.id}" aria-pressed="${i === 0}"><span class="cat-prato">${c.fotoOk ? `<img src="${c.fotoOk.s}" alt="" width="96" height="96" loading="lazy">` : dish(c.id)}</span><span class="cat-nome">${esc(c.label)}</span></button>`).join('');
+  const nCat = (id) => lugares.filter((l) => l.cat === id).length;
 
-  const body = `${topo()}
+  // chips de filtro
+  const chips = [TODOS, ...CATS].map((c, i) =>
+    `<button type="button" class="cat${i === 0 ? ' ativo' : ''}" data-cat="${c.id}" aria-pressed="${i === 0}">${esc(c.id === 'todos' ? 'Tudo' : NOME_CAT[c.id])}<span>${c.id === 'todos' ? lugares.length : nCat(c.id)}</span></button>`).join('');
+
+  // cartões de categoria
+  const mirantes = pontos.filter((p) => p.tp === 'mirante');
+  const fotoPonto = (lista) => (lista.find((p) => p.fotosOk.length) || {}).fotosOk?.[0] || null;
+  const catCards = [
+    ...['regional', 'pizza', 'burger', 'cafe', 'doces', 'pousada'].map((id) => ({ id, nome: NOME_CAT[id], href: `/?cat=${id}#lugares`, filtro: id, foto: CAT[id].fotoOk, arte: `<span class="cartao-arte" style="--tile:${CAT[id].cor}">${dish(id)}</span>`, n: nCat(id) ? plural(nCat(id), 'lugar', 'lugares') : 'Em breve' })),
+    { id: 'mirante', nome: 'Mirantes', href: '/passeios/?tipo=mirante', foto: fotoPonto(mirantes), arte: arteSerraPonto('mirante', 0), n: mirantes.length ? plural(mirantes.length, 'mirante', 'mirantes') : 'Em breve' },
+    { id: 'passeios', nome: 'Passeios', href: '/passeios/', foto: fotoPonto(pontos), arte: arteSerraPonto('museu', 2), n: pontos.length ? plural(pontos.length, 'passeio', 'passeios') : 'Em breve' }
+  ].map((c, i) => `<li><a class="cat-card" href="${c.href}"${c.filtro ? ` data-filtro="${c.filtro}"` : ''} style="--i:${i}">
+      <span class="cat-card-media">${c.foto ? `<img src="${c.foto.m}" srcset="${c.foto.srcset}" sizes="(min-width: 1000px) 280px, 46vw" width="${c.foto.w}" height="${c.foto.h}" alt="" loading="lazy" decoding="async">` : c.arte}</span>
+      <span class="cat-card-txt"><span class="cat-card-nome">${esc(c.nome)}</span><span class="cat-card-n">${c.n}</span></span>
+      <span class="cat-card-seta" aria-hidden="true">${ICON.seta}</span>
+    </a></li>`).join('');
+
+  // passeios em destaque
+  const ed = pontos.slice(0, 5).map((p, i) => {
+    const f = p.fotosOk[0];
+    const ent = p.entrada_gratuita ? 'Entrada gratuita' : (+p.entrada_valor > 0 ? `Entrada ${brl(p.entrada_valor)}` : '');
+    return `<li class="cartao-item ed-item${i === 0 ? ' ed-grande' : ''}" data-slug="${p.slug}" data-tipo="${p.tp}">
+      <a class="ed-card" href="/passeios/${p.slug}/">
+        <span class="ed-media">${f ? picture(f, f.legenda, i === 0 ? '(min-width: 1000px) 600px, 100vw' : '(min-width: 1000px) 300px, 70vw', 'ed-foto') : arteSerraPonto(p.tp, i)}<span class="selo" data-status hidden></span></span>
+        <span class="ed-txt">
+          <span class="ed-tipo">${esc(p.tipoLabel)}</span>
+          <span class="cartao-nome ed-nome">${esc(p.nome)}</span>
+          ${i === 0 && p.resumo ? `<span class="ed-resumo">${esc(p.resumo)}</span>` : ''}
+          <span class="ed-meta">${[ent, p.tempo_visita ? 'visita de ' + esc(p.tempo_visita) : ''].filter(Boolean).join(' · ')}</span>
+        </span>
+      </a>
+    </li>`;
+  }).join('');
+  const dadosPontos = pontos.map((p) => ({ slug: p.slug, h: p.horarios, h24: !!p.acesso_livre }));
+
+  // mapa
+  const prev = [
+    ...lugares.map((l) => ({ g: l.cat === 'pousada' ? 'ficar' : 'comer', nome: l.nome, lat: +l.latitude, lng: +l.longitude })),
+    ...pontos.map((p) => ({ g: 'visitar', nome: p.nome, lat: +p.latitude, lng: +p.longitude }))
+  ].filter((x) => isFinite(x.lat) && isFinite(x.lng));
+  const nG = (g) => prev.filter((x) => x.g === g).length;
+  const exemploPag = lugares.find((l) => l.fotosOk.length) || lugares[0];
+
+  const body = `${topo(false, 'inicio', '/', true)}
 <main id="conteudo">
-  <section class="hero">
-    <div class="wrap hero-in">
-      <div class="hero-texto">
-        <p class="hero-local">${esc(SITE.cidade)}</p>
-        <h1>O que vai ser hoje?</h1>
-        <p class="hero-linha" id="linha" aria-live="polite">${lugares.length} lugares para comer, beber e ficar na serra.</p>
-        <form class="busca" role="search" onsubmit="return false">
-          <label class="sr" for="q">Buscar lugar ou prato</label>
-          ${ICON.busca}
-          <input id="q" type="search" name="q" autocomplete="off" placeholder="Tapioca, pizza, carne de sol…" enterkeyhint="search">
-        </form>
-      </div>
-      <div class="palco" aria-hidden="true">
-        <svg class="serra" viewBox="0 0 600 420" preserveAspectRatio="xMidYMax slice"><circle class="astro" cx="462" cy="104" r="40"/><path class="serra-1" d="M0 210 C80 168 140 156 214 176 C292 196 340 120 430 118 C506 116 556 146 600 162 L600 420 L0 420 Z"/><path class="serra-2" d="M0 300 C108 266 200 278 300 258 C400 238 490 274 600 254 L600 420 L0 420 Z"/><ellipse class="sombra" cx="300" cy="378" rx="170" ry="20"/></svg>
-        <div class="pratos">${pratos}</div>
-        <p class="prato-nome" id="prato-nome">Mesa posta na serra</p>
-      </div>
+  <section class="hero-serra ${CAPA ? 'com-foto' : 'sem-foto'}" aria-labelledby="hero-titulo">
+    <div class="hero-fundo" aria-hidden="true">${CAPA ? `<img src="${CAPA.l}" srcset="${CAPA.srcset}" sizes="100vw" width="${CAPA.w}" height="${CAPA.h}" alt="" fetchpriority="high" decoding="async">` : SERRA_ARTE}</div>
+    <div class="wrap hero-conteudo">
+      <p class="sobretitulo"><span>Martins, RN</span><span aria-hidden="true">·</span><span>Serra de Martins</span></p>
+      <h1 id="hero-titulo">Martins tem muito <em>para você descobrir.</em></h1>
+      <p class="hero-sub">Os melhores lugares, sabores e experiências da serra em um só lugar.</p>
+      <form class="busca-serra" role="search" action="/" method="get">
+        <label class="sr" for="q">Buscar prato, lugar ou bairro</label>
+        ${ICON.busca}
+        <input id="q" type="search" name="q" autocomplete="off" placeholder="Carne de sol, pizza, pousada…" enterkeyhint="search">
+        <button class="busca-btn" type="submit"><span>Buscar</span>${ICON.seta}</button>
+      </form>
+      <div class="sugestoes"><span>Mais buscados</span><button type="button" data-sugestao="Carne de sol">Carne de sol</button><button type="button" data-sugestao="Pizza">Pizza</button><button type="button" data-sugestao="Tapioca">Tapioca</button><a href="/passeios/?tipo=mirante">Mirantes</a></div>
+      <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} para comer, beber e ficar na serra.</span></p>
     </div>
   </section>
 
-  <section class="cats-faixa" aria-label="Escolha o que comer">
-    <div class="wrap"><div class="cats" role="group" aria-label="Categorias">${chips}</div></div>
+  <section class="secao cats-sec" id="categorias" aria-labelledby="t-cats">
+    <div class="wrap">
+      <div class="cabeca">
+        <p class="sobretitulo">Explore por categoria</p>
+        <h2 id="t-cats">Do café da manhã <em>ao pôr do sol</em></h2>
+      </div>
+      <ul class="cat-cards">${catCards}</ul>
+    </div>
   </section>
 
-  <section class="lugares" id="lugares" aria-labelledby="titulo-lugares">
+  <section class="secao lugares" id="lugares" aria-labelledby="titulo-lugares">
     <div class="wrap">
-      <div class="lugares-topo">
-        <h2 id="titulo-lugares">Lugares em Martins <span class="contagem" id="contagem">${lugares.length}</span></h2>
+      <div class="cabeca cabeca-linha">
+        <div>
+          <p class="sobretitulo">Onde comer e ficar</p>
+          <h2 id="titulo-lugares">Estabelecimentos <span class="contagem" id="contagem">${lugares.length}</span></h2>
+        </div>
         <div class="controles">
           <button type="button" class="chave" id="abertos" role="switch" aria-checked="false"><span class="chave-trilho"><span class="chave-bola"></span></span>Abertos agora</button>
           <div class="segmento" role="group" aria-label="Modo de visualização">
@@ -256,6 +373,7 @@ function home() {
           </div>
         </div>
       </div>
+      <div class="cats" role="group" aria-label="Filtrar por categoria">${chips}</div>
       <ul class="grade" id="grade">${lugares.map(cartao).join('')}</ul>
       <div class="mapa-geral" id="mapa-geral" hidden></div>
       <div class="vazio" id="vazio" hidden>
@@ -265,15 +383,61 @@ function home() {
     </div>
   </section>
 
-  ${PS.secaoHome(pontos, H)}
-
-  <section class="cadastro" id="cadastro">
-    <div class="wrap cadastro-in">
-      <div>
-        <h2>Tem restaurante, pousada ou café em Martins?</h2>
-        <p>Coloque seu cardápio, suas fotos e seu contato aqui e seja encontrado por quem visita a serra.</p>
+  ${pontos.length ? `<section class="secao passeios-ed" id="passeios" aria-labelledby="t-passeios">
+    <div class="wrap">
+      <div class="cabeca cabeca-linha">
+        <div>
+          <p class="sobretitulo">Passeios e paisagens</p>
+          <h2 id="t-passeios">A serra <em>vista de perto</em></h2>
+          <p class="cabeca-txt">Igrejas, museus, mirantes e trilhas, com horário de visita, entrada e como chegar.</p>
+        </div>
+        <a class="link-seta" href="/passeios/">Ver todos os passeios ${ICON.seta}</a>
       </div>
-      <a class="btn btn-pri btn-grande" href="${wa(SITE.whatsapp_contato, `Olá! Quero colocar meu negócio no ${SITE.nome}.`)}" target="_blank" rel="noopener">${ICON.wa}Cadastrar meu negócio</a>
+      <ul class="ed-grade">${ed}</ul>
+    </div>
+    <script id="dados-pontos" type="application/json">${JSON.stringify(dadosPontos).replace(/</g, '\\u003c')}</script>
+  </section>` : ''}
+
+  <section class="secao mapa-sec" aria-labelledby="t-mapa">
+    <div class="wrap mapa-sec-in">
+      <div class="mapa-sec-txt">
+        <p class="sobretitulo">Mapa</p>
+        <h2 id="t-mapa">Tudo pertinho, <em>no mesmo mapa</em></h2>
+        <p>Restaurantes, pousadas e passeios de Martins num só lugar, com a rota até a porta pelo celular.</p>
+        <ul class="legenda">
+          <li><i class="lg lg-comer"></i>Comer<b>${nG('comer')}</b></li>
+          <li><i class="lg lg-ficar"></i>Ficar<b>${nG('ficar')}</b></li>
+          <li><i class="lg lg-visitar"></i>Visitar<b>${nG('visitar')}</b></li>
+        </ul>
+        <a class="btn btn-pri btn-grande" href="/mapa/">Abrir o mapa completo ${ICON.seta}</a>
+      </div>
+      <a class="mapa-quadro" href="/mapa/" aria-label="Abrir o mapa completo de Martins">
+        <span class="mapa-previa" id="mapa-previa"></span>
+        <span class="mapa-quadro-rot">${ICON.pin}${plural(prev.length, 'ponto', 'pontos')} no mapa</span>
+      </a>
+    </div>
+    <script id="dados-previa" type="application/json">${JSON.stringify(prev).replace(/</g, '\\u003c')}</script>
+  </section>
+
+  <section class="negocio" id="cadastro" aria-labelledby="t-negocio">
+    <div class="wrap">
+      <div class="negocio-in">
+        <svg class="negocio-serra" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 230C120 200 220 160 340 180C460 200 540 120 660 110C780 100 860 170 980 160C1080 152 1140 120 1200 128"/><path d="M0 268C160 246 300 226 460 244C620 262 740 212 900 206C1020 202 1120 232 1200 226"/></svg>
+        <div class="negocio-txt">
+          <p class="sobretitulo">Para estabelecimentos</p>
+          <h2 id="t-negocio">Seu negócio no guia de quem <em>chega à serra.</em></h2>
+          <p>Restaurantes, cafés, pousadas e passeios de Martins ganham uma página completa, pronta para ser encontrada por quem visita a cidade.</p>
+        </div>
+        <ul class="negocio-lista">
+          <li><b>Cardápio com preços</b><span>Em formato de livro, fácil de ler no celular.</span></li>
+          <li><b>Fotos e localização</b><span>Galeria de fotos e rota até a porta.</span></li>
+          <li><b>Contato direto</b><span>WhatsApp, telefone e Instagram a um toque.</span></li>
+        </ul>
+        <div class="negocio-acoes">
+          <a class="btn btn-ouro btn-grande" href="${wa(SITE.whatsapp_contato, `Olá! Quero colocar meu negócio no ${SITE.nome}.`)}" target="_blank" rel="noopener">${ICON.wa}Cadastrar meu negócio</a>
+          ${exemploPag ? `<a class="btn btn-linha btn-grande" href="/lugar/${exemploPag.slug}/">Ver uma página de exemplo</a>` : ''}
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -282,9 +446,9 @@ ${rodape()}
 
   const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, url: URL_BASE + '/', inLanguage: 'pt-BR' });
   return layout({
-    title: `${SITE.nome}: onde comer e ficar em Martins, RN`,
-    desc: `${SITE.slogan}. Cardápios com preços, fotos, horários, WhatsApp e rota de ${lugares.length} lugares.`,
-    body, jsonld, bodyClass: 'pg-home',
+    title: `${SITE.nome}: onde comer, ficar e passear em Martins, RN`,
+    desc: `${SITE.slogan}. Cardápios com preços, fotos, horários, passeios e mapa de ${lugares.length} lugares.`,
+    body, jsonld, bodyClass: 'pg-home', og: CAPA ? CAPA.og : '/og.jpg',
     scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><script src="/vendor/leaflet.js" defer></script><script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
   });
 }
@@ -407,12 +571,12 @@ ${rodape()}
   });
 }
 
-const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish };
+const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish, marcaHTML };
 
 // ---------- montar ----------
 // estáticos
 const cp = (from, to) => { fs.mkdirSync(path.dirname(path.join(DIST, to)), { recursive: true }); fs.copyFileSync(from, path.join(DIST, to)); };
-for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'admin.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'admin.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2');
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2'), 'fonts/geist-latin-ext-wght-normal.woff2');
 for (const v of ['400-normal', '400-italic', '500-normal', '600-normal']) cp(path.join(ROOT, `node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-${v}.woff2`), `fonts/eb-garamond-latin-${v}.woff2`);
@@ -422,19 +586,20 @@ cp(path.join(ROOT, 'node_modules/leaflet/dist/leaflet.js'), 'vendor/leaflet.js')
 write('sw.js', fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8').replace('__VERSAO__', VERSION));
 
 // ícones
-const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1F4D37"/><g transform="translate(76 76) scale(1.8)">${DISHES.todos.replace(/<svg[^>]*>/, '').replace('</svg>', '')}</g></svg>`;
+const sinal = (cor) => `<circle cx="22.5" cy="9" r="3.8" fill="#C5A66B"/><path d="M1.5 27 11.6 12.4l5.8 7.9 3.7-4.8L30.5 27z" fill="${cor}"/>`;
+const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#193D32"/><g transform="translate(96 92) scale(10)">${sinal('#F5F0E6')}</g></svg>`;
 write('icons/icon.svg', iconSvg);
-const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1F4D37"/><g transform="translate(116 116) scale(1.4)">${DISHES.todos.replace(/<svg[^>]*>/, '').replace('</svg>', '')}</g></svg>`;
+const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#193D32"/><g transform="translate(144 140) scale(7)">${sinal('#F5F0E6')}</g></svg>`;
 for (const [n, s, svg] of [['icon-192.png', 192, iconSvg], ['icon-512.png', 512, iconSvg], ['apple-touch-icon.png', 180, maskSvg], ['maskable-512.png', 512, maskSvg]]) {
   write('icons/' + n, await sharp(Buffer.from(svg)).resize(s, s).png().toBuffer());
 }
 // imagem de compartilhamento padrão
-const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#EEF2EA"/><path d="M0 420 C160 340 280 320 430 360 C580 400 680 250 860 245 C1010 240 1110 300 1200 330 L1200 630 L0 630 Z" fill="#CBDABF"/><path d="M0 520 C220 470 400 490 600 450 C800 410 980 480 1200 440 L1200 630 L0 630 Z" fill="#A9C59A"/><g transform="translate(760 110) scale(1.9)">${DISHES.regional.replace(/<svg[^>]*>/, '').replace('</svg>', '')}</g><text x="80" y="230" font-family="Geist, Arial, sans-serif" font-weight="700" font-size="84" fill="#16231B">${esc(SITE.nome)}</text><text x="80" y="300" font-family="Geist, Arial, sans-serif" font-size="34" fill="#55625A">Onde comer e ficar em Martins, RN</text></svg>`;
+const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#F5F0E6"/><path d="M0 430C160 360 280 340 430 372C580 404 680 270 860 262C1010 256 1110 310 1200 336V630H0Z" fill="#8FA38D"/><path d="M0 520C220 470 400 492 600 452C800 412 980 482 1200 442V630H0Z" fill="#193D32"/><circle cx="960" cy="200" r="46" fill="#C5A66B"/><text x="80" y="220" font-family="Georgia, serif" font-size="92" fill="#193D32">${esc(SITE.nome)}</text><text x="82" y="290" font-family="Geist, Arial, sans-serif" font-size="32" fill="#333B36">Onde comer, ficar e passear em Martins, RN</text></svg>`;
 write('og.jpg', await sharp(Buffer.from(ogSvg)).jpeg({ quality: 85 }).toBuffer());
 
 write('manifest.webmanifest', JSON.stringify({
   name: SITE.nome, short_name: SITE.nome.slice(0, 12), description: SITE.slogan, lang: 'pt-BR', start_url: '/', scope: '/', display: 'standalone',
-  background_color: '#EEF2EA', theme_color: '#1F4D37',
+  background_color: '#F5F0E6', theme_color: '#193D32',
   icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }]
 }, null, 2));
 
