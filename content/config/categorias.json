@@ -1,6 +1,10 @@
 {
   "categorias": [
     {
+      "id": "todos",
+      "foto": ""
+    },
+    {
       "id": "regional",
       "foto": ""
     },
