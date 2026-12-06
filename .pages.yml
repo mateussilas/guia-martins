@@ -358,6 +358,7 @@ content:
       - { name: instagram, label: Instagram do site, type: string }
       - { name: url, label: Endereço do site, type: string, description: "Ex.: https://guia-martins.pages.dev" }
       - { name: creditos_fotos, label: Créditos de fotos, type: text }
+      - { name: foto_capa, label: Foto de capa da página inicial, type: image, description: "Foto horizontal e larga da serra (paisagem). Fica atrás do título da página inicial. Se ficar vazio, aparece a ilustração da serra." }
 
   - name: categorias
     label: Fotos das categorias
@@ -367,7 +368,7 @@ content:
     fields:
       - name: categorias
         label: Categorias
-        description: "Foto do prato que gira na página inicial. Use fotos vistas de cima, quadradas, com o prato no centro."
+        description: "Foto dos cartões de categoria da página inicial. Também aparece nos lugares que ainda não têm foto própria. Use fotos quadradas, vistas de cima."
         type: object
         list: true
         fields:
