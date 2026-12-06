@@ -66,6 +66,8 @@
       var ai = ordem.indexOf(estado.cat);
       pratos.forEach(function (p, i) { p.classList.toggle('ativo', i === ai); p.classList.toggle('antes', i < ai); });
       nomePrato.textContent = estado.cat === 'todos' ? 'Mesa posta na serra' : CAT[estado.cat].prato;
+      var ativo = document.querySelector('.cat.ativo'), faixa = document.querySelector('.cats');
+      if (ativo && faixa && faixa.scrollWidth > faixa.clientWidth) faixa.scrollTo({ left: faixa.scrollLeft + ativo.getBoundingClientRect().left - faixa.getBoundingClientRect().left - faixa.clientWidth / 2 + ativo.offsetWidth / 2, behavior: 'smooth' });
     }
     if (estado.modo === 'mapa') desenharMapa(vis);
     var p = new URLSearchParams();
