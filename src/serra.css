@@ -339,3 +339,67 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 .ponto-arte .serrinha{fill:rgba(245,240,230,.08)}
 [data-theme=dark] .ponto-arte{background:#1F382E}
 .lugares-topo h2{font-family:var(--serif);font-weight:500;font-size:clamp(28px,4vw,36px);letter-spacing:-.01em;color:var(--tit)}
+
+/* =====================================================================
+   Etapa 2 · refinamento
+   ===================================================================== */
+/* largura: mais área útil em telas grandes */
+.pg-home .wrap{max-width:1320px}
+@media (min-width:1600px){.pg-home .wrap{max-width:1440px}}
+
+/* hero: fotografia integrada ao fundo verde por uma borda orgânica */
+.hero-fundo{z-index:-3}
+.hero-foto{position:absolute;z-index:-2;margin:0;left:0;right:0;top:0;height:60%}
+.hero-foto img{width:100%;height:100%;object-fit:cover;object-position:60% 45%;filter:saturate(.92) sepia(.08) brightness(.96);animation:capaZoom 18s ease-out both;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.14' stop-color='%23fff'/%3E%3Cstop offset='.58' stop-color='%23fff'/%3E%3Cstop offset='.96' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23v)' d='M0 0H100V80C82 94 64 72 44 86C27 97 12 86 0 92Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.14' stop-color='%23fff'/%3E%3Cstop offset='.58' stop-color='%23fff'/%3E%3Cstop offset='.96' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23v)' d='M0 0H100V80C82 94 64 72 44 86C27 97 12 86 0 92Z'/%3E%3C/svg%3E");-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.hero-foto figcaption{display:none}
+.hero-frente{position:absolute;z-index:-2;left:0;right:0;bottom:0;width:100%;height:14%;pointer-events:none}
+.hero-serra.com-foto::after{background:linear-gradient(180deg,rgba(12,24,19,.5) 0%,rgba(12,24,19,.12) 14%,rgba(12,24,19,.42) 26%,rgba(12,24,19,.78) 46%,rgba(12,24,19,.92) 100%)}
+.hero-serra.com-foto .sobretitulo{text-shadow:0 1px 12px rgba(0,0,0,.5)}
+@media (min-width:900px){
+  .hero-foto{left:auto;width:68%;height:100%}
+  .hero-foto img{object-position:55% 50%;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.46' stop-color='%23fff'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='.2' stop-color='%23fff'/%3E%3Cstop offset='.82' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.5'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23v)'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='url(%23h)' d='M100 0V100H22C8 84 24 66 13 48C4 32 20 16 11 0Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='h' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.46' stop-color='%23fff'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='.2' stop-color='%23fff'/%3E%3Cstop offset='.82' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.5'/%3E%3C/linearGradient%3E%3Cmask id='m'%3E%3Crect width='100' height='100' fill='url(%23v)'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23m)' fill='url(%23h)' d='M100 0V100H22C8 84 24 66 13 48C4 32 20 16 11 0Z'/%3E%3C/svg%3E")}
+  .hero-foto figcaption{display:block;position:absolute;right:28px;bottom:22px;z-index:1;font-size:12px;letter-spacing:.04em;color:rgba(245,240,230,.78)}
+  .hero-frente{height:18%}
+  .hero-serra.com-foto::after{background:linear-gradient(90deg,rgba(12,24,19,.8) 0%,rgba(12,24,19,.55) 32%,rgba(12,24,19,.1) 60%,rgba(12,24,19,0) 100%),linear-gradient(180deg,rgba(12,24,19,.42) 0%,rgba(12,24,19,0) 22%,rgba(12,24,19,0) 78%,rgba(12,24,19,.3) 100%)}
+  .hero-conteudo>*{max-width:600px}
+}
+
+/* categorias: fotos uniformes, hover discreto */
+.cat-card-media img{filter:saturate(.95) contrast(1.02)}
+.cat-card{box-shadow:inset 0 0 0 1px rgba(245,240,230,0);transition:box-shadow .4s ease}
+.cat-card::after{background:linear-gradient(180deg,rgba(12,24,19,0) 38%,rgba(12,24,19,.82) 100%)}
+.cat-card-txt{transition:transform .5s var(--e-out)}
+.cat-card-n{font-size:13.5px}
+@media (hover:hover) and (pointer:fine){
+  .cat-card:hover .cat-card-media img{transform:scale(1.04)}
+  .cat-card:hover .cat-card-txt{transform:translateY(-3px)}
+}
+
+/* estabelecimentos: imagens ilustrativas sinalizadas e textos mais confortáveis */
+.tag-ilustra{position:absolute;right:10px;bottom:10px;padding:4px 8px;border-radius:5px;background:rgba(12,24,19,.6);color:#F5F0E6;font-size:11.5px;font-weight:500;letter-spacing:.02em;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.grade{gap:40px 24px}
+@media (min-width:1000px){.grade{gap:52px 30px}}
+.cartao-cat{font-size:12px}
+.cartao-nome{font-size:26px}
+@media (min-width:1000px){.cartao-nome{font-size:27px}}
+.cartao-info{font-size:15px;gap:6px 16px}
+.cartao-nota{font-size:15px}
+.cartao-nota svg{width:15px;height:15px}
+.cartao-local svg{width:16px;height:16px}
+.cartao-preco{font-size:14.5px}
+.selo{font-size:12.5px}
+
+/* leitura geral */
+.btn{font-size:16px}
+.topo-nav a{font-size:15px}
+.btn-negocio{font-size:14.5px}
+.pg-home .cat{font-size:15px;min-height:44px}
+.sugestoes button,.sugestoes a{font-size:14.5px;min-height:40px}
+.hero-status{font-size:15px}
+.ed-tipo{font-size:12px}
+.ed-meta{font-size:14.5px}
+.legenda{font-size:15.5px}
+.mapa-quadro-rot{font-size:15px}
+.menu-cats a{font-size:15.5px;min-height:44px}
+.rodape nav a{font-size:15.5px;min-height:40px}
+.abas a{font-size:12px}
