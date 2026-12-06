@@ -1,0 +1,37 @@
+{
+  "nome": "Casarão do Centro",
+  "publicado": true,
+  "destaque": false,
+  "tipo": "historico",
+  "resumo": "Casarão do século passado preservado no coração da cidade.",
+  "historia": "Um dos imóveis mais antigos da cidade, com fachada original, janelas altas e piso de ladrilho hidráulico.\n\nHoje abriga exposições temporárias e feiras de artesanato aos fins de semana.",
+  "dica": "Nos sábados de manhã tem feira de artesanato na calçada do casarão.",
+  "fotos": [],
+  "entrada_gratuita": false,
+  "entrada_valor": 5,
+  "entrada_obs": "Crianças até 12 anos não pagam",
+  "tempo_visita": "30 minutos",
+  "acessibilidade": "Térreo acessível",
+  "bairro": "Centro",
+  "endereco": "Rua de exemplo, Centro",
+  "latitude": -6.086,
+  "longitude": -37.9104,
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [
+    {
+      "dias": [
+        "qua",
+        "qui",
+        "sex",
+        "sab",
+        "dom"
+      ],
+      "abre": "09:00",
+      "fecha": "18:00"
+    }
+  ],
+  "exemplo": true
+}

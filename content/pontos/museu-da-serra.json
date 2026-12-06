@@ -1,0 +1,44 @@
+{
+  "nome": "Museu da Serra",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "museu",
+  "resumo": "Acervo sobre a história, a cultura sertaneja e o povoamento da serra.",
+  "historia": "O museu reúne objetos, fotografias e documentos que contam como a vida na serra se formou: o trabalho no campo, as festas religiosas e as famílias que ajudaram a construir a cidade.\n\nA visita é rápida e ajuda a entender tudo o que você vai ver no resto do passeio.",
+  "dica": "Comece o roteiro por aqui: depois da visita, os outros pontos fazem muito mais sentido.",
+  "fotos": [],
+  "entrada_gratuita": true,
+  "entrada_valor": 0,
+  "entrada_obs": "",
+  "tempo_visita": "40 minutos",
+  "acessibilidade": "Térreo com acesso por rampa",
+  "bairro": "Centro",
+  "endereco": "Rua de exemplo, Centro",
+  "latitude": -6.0855,
+  "longitude": -37.9112,
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [
+    {
+      "dias": [
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "08:00",
+      "fecha": "17:00"
+    },
+    {
+      "dias": [
+        "dom"
+      ],
+      "abre": "08:00",
+      "fecha": "12:00"
+    }
+  ],
+  "exemplo": true
+}

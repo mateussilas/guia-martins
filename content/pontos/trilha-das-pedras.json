@@ -1,0 +1,39 @@
+{
+  "nome": "Trilha das Pedras",
+  "publicado": true,
+  "destaque": false,
+  "tipo": "trilha",
+  "resumo": "Trilha leve entre mata e pedras, com mirante natural no fim.",
+  "historia": "Percurso de cerca de 2 km entre vegetação nativa e formações rochosas. Termina num mirante natural com sombra.\n\nRecomendado ir com guia local, que conta histórias da serra pelo caminho.",
+  "dica": "Vá cedo, leve água e use tênis. Guias locais podem ser contratados no centro.",
+  "fotos": [],
+  "entrada_gratuita": false,
+  "entrada_valor": 30,
+  "entrada_obs": "Valor do guia, por grupo de até 5 pessoas",
+  "tempo_visita": "2 horas",
+  "acessibilidade": "Não recomendada para cadeirantes",
+  "bairro": "Zona rural",
+  "endereco": "Rua de exemplo, Zona rural",
+  "latitude": -6.0921,
+  "longitude": -37.918,
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [
+    {
+      "dias": [
+        "dom",
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "06:00",
+      "fecha": "16:00"
+    }
+  ],
+  "exemplo": true
+}
