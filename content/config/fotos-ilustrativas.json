@@ -1,0 +1,32 @@
+{
+  "aviso": "Fotos ilustrativas de Martins, de uso livre, baixadas do Wikimedia Commons durante a montagem do site. Substitua por fotos próprias quando tiver.",
+  "fotos": [
+    {
+      "id": "capa",
+      "arquivo": "Serra de Martins RN.jpg",
+      "recorte": [0.356, 0, 0.288, 1],
+      "largura": 1920,
+      "legenda": "Serra de Martins",
+      "autor": "Lazaro Aelida Oliveira",
+      "licenca": "CC BY-SA 4.0"
+    },
+    {
+      "id": "mirantes",
+      "arquivo": "Martins - State of Rio Grande do Norte, Brazil - panoramio (4).jpg",
+      "recorte": [0.30, 0.26, 0.4614, 0.74],
+      "largura": 1100,
+      "legenda": "Vista da serra em Martins",
+      "autor": "Luiz Henrique",
+      "licenca": "CC BY 3.0"
+    },
+    {
+      "id": "passeios",
+      "arquivo": "Martins, Rio Grande do Norte, Brasil.jpg",
+      "recorte": [0.47, 0, 0.2727, 1],
+      "largura": 1200,
+      "legenda": "Praça e igreja matriz de Martins",
+      "autor": "Marcos Elias de Oliveira Júnior",
+      "licenca": "CC0"
+    }
+  ]
+}
