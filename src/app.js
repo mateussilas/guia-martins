@@ -5,13 +5,24 @@
 
   function setTema(t, salvar) {
     root.dataset.theme = t;
-    if (meta) meta.content = t === 'dark' ? '#12232E' : '#EEF2EA';
+    if (meta) meta.content = t === 'dark' ? '#0F1C17' : '#F5F0E6';
     if (salvar) { try { localStorage.setItem('tema', t); } catch (e) {} }
     document.dispatchEvent(new CustomEvent('tema', { detail: t }));
   }
   document.querySelectorAll('.tema').forEach(function (b) {
     b.addEventListener('click', function () { setTema(root.dataset.theme === 'dark' ? 'light' : 'dark', true); });
   });
+
+  // menu do celular
+  var menu = document.getElementById('menu'), abrir = document.querySelector('.btn-menu');
+  if (menu && abrir && menu.showModal) {
+    abrir.addEventListener('click', function () { menu.showModal(); abrir.setAttribute('aria-expanded', 'true'); });
+    menu.addEventListener('close', function () { abrir.setAttribute('aria-expanded', 'false'); });
+    menu.addEventListener('click', function (e) {
+      if (e.target === menu || e.target.closest('[data-fechar-menu]')) menu.close();
+      else if (e.target.closest('a')) setTimeout(function () { if (menu.open) menu.close(); }, 0);
+    });
+  }
 
   var topo = document.querySelector('.topo');
   if (topo) {

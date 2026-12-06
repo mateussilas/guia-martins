@@ -21,12 +21,12 @@
       cards.forEach(function (li) {
         var alvo = (li.dataset.tipo ? 'passeios/' : 'lugar/') + li.dataset.slug, a = res[alvo];
         if (!a || !a.total) return;
-        var nome = li.querySelector('.cartao-nome');
+        var nome = li.querySelector('.cartao-nome'), velha = li.querySelector('.cartao-nota'), info = li.querySelector('.cartao-info');
         var s = document.createElement('span');
         s.className = 'cartao-nota';
         s.innerHTML = STAR + '<b>' + fmt(a.media) + '</b> (' + a.total + ')';
         s.setAttribute('aria-label', 'Nota ' + fmt(a.media) + ' de 5, ' + a.total + (a.total === 1 ? ' avaliação' : ' avaliações'));
-        nome.insertAdjacentElement('afterend', s);
+        if (velha) velha.replaceWith(s); else if (info) info.insertBefore(s, info.firstChild); else if (nome) nome.insertAdjacentElement('afterend', s);
       });
     }).catch(function () {});
   }

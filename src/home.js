@@ -60,12 +60,12 @@
     vazio.hidden = vis.length > 0;
     grade.hidden = estado.modo !== 'lista' || vis.length === 0;
     mapaEl.hidden = estado.modo !== 'mapa' || vis.length === 0;
-    linha.textContent = frase();
+    if (linha) linha.textContent = frase();
     botoes.forEach(function (b) { var on = b.dataset.cat === estado.cat; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on); });
     if (trocouCat) {
       var ai = ordem.indexOf(estado.cat);
       pratos.forEach(function (p, i) { p.classList.toggle('ativo', i === ai); p.classList.toggle('antes', i < ai); });
-      nomePrato.textContent = estado.cat === 'todos' ? 'Mesa posta na serra' : CAT[estado.cat].prato;
+      if (nomePrato) nomePrato.textContent = estado.cat === 'todos' ? 'Mesa posta na serra' : CAT[estado.cat].prato;
       var ativo = document.querySelector('.cat.ativo'), faixa = document.querySelector('.cats');
       if (ativo && faixa && faixa.scrollWidth > faixa.clientWidth) faixa.scrollTo({ left: faixa.scrollLeft + ativo.getBoundingClientRect().left - faixa.getBoundingClientRect().left - faixa.clientWidth / 2 + ativo.offsetWidth / 2, behavior: 'smooth' });
     }
@@ -111,6 +111,51 @@
   document.querySelectorAll('[data-abrir-mapa]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); document.querySelector('[data-modo="mapa"]').click(); document.getElementById('lugares').scrollIntoView({ behavior: 'smooth' }); });
   });
+  function irParaLista() {
+    var alvo = document.getElementById('lugares');
+    if (alvo) alvo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  // cartões de categoria, menu e rodapé filtram sem recarregar a página
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-filtro]');
+    if (!a || !CAT[a.dataset.filtro]) return;
+    e.preventDefault();
+    estado.cat = a.dataset.filtro; estado.modo = estado.modo || 'lista';
+    var menu = document.getElementById('menu');
+    if (menu && menu.open) menu.close();
+    atualizar(true); irParaLista();
+  });
+  // busca: sugestões e envio
+  document.querySelectorAll('[data-sugestao]').forEach(function (b) {
+    b.addEventListener('click', function () { q.value = b.dataset.sugestao; estado.q = q.value; estado.cat = 'todos'; atualizar(true); irParaLista(); });
+  });
+  var form = q.form;
+  if (form) form.addEventListener('submit', function (e) { e.preventDefault(); estado.q = q.value; atualizar(false); q.blur(); irParaLista(); });
+
+  // prévia do mapa: carrega só quando aparece na tela
+  var previa = document.getElementById('mapa-previa');
+  if (previa) {
+    var feito = false;
+    var montar = function () {
+      if (feito) return;
+      if (!window.L) { setTimeout(montar, 150); return; }
+      feito = true;
+      var pts = JSON.parse(document.getElementById('dados-previa').textContent);
+      var m = L.map(previa, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false }).setView([-6.0862, -37.91], 15);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m);
+      var lim = [];
+      pts.forEach(function (p) {
+        L.marker([p.lat, p.lng], { icon: L.divIcon({ html: '<span class="pin-ponto pin-' + p.g + '"></span>', className: '', iconSize: [0, 0] }), keyboard: false, interactive: false }).addTo(m);
+        lim.push([p.lat, p.lng]);
+      });
+      if (lim.length > 1) m.fitBounds(lim, { padding: [36, 36], maxZoom: 16 });
+    };
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); montar(); } }, { rootMargin: '300px' });
+      io.observe(previa);
+    } else montar();
+  }
+
   $('#limpar').addEventListener('click', function () { estado = { cat: 'todos', q: '', abertos: false, modo: estado.modo }; q.value = ''; chave.setAttribute('aria-checked', 'false'); atualizar(true); });
 
   // entrada animada só na primeira visita da sessão
