@@ -187,6 +187,164 @@ content:
         description: Deixe desmarcado nos lugares reais.
         type: boolean
 
+  - name: pontos
+    label: Pontos turísticos
+    type: collection
+    path: content/pontos
+    format: json
+    filename: "{fields.nome}.json"
+    create:
+      label: Adicionar ponto turístico
+    view:
+      fields: [nome, tipo, bairro, publicado]
+      primary: nome
+      sort: [nome]
+      default:
+        sort: nome
+        order: asc
+    fields:
+      - name: nome
+        label: Nome do ponto turístico
+        type: string
+        required: true
+      - name: publicado
+        label: Mostrar no site
+        type: boolean
+        default: true
+      - name: destaque
+        label: Destaque na página inicial
+        description: Aparece primeiro em "O que visitar".
+        type: boolean
+      - name: tipo
+        label: Tipo
+        type: select
+        required: true
+        options:
+          values:
+            - { value: igreja, label: Igreja }
+            - { value: capela, label: Capela ou nicho }
+            - { value: museu, label: Museu }
+            - { value: historico, label: "Patrimônio histórico (casarão, monumento)" }
+            - { value: mirante, label: Mirante }
+            - { value: trilha, label: Trilha }
+            - { value: gruta, label: Gruta ou formação rochosa }
+            - { value: praca, label: Praça e lazer }
+            - { value: cultura, label: Cultura e artesanato }
+      - name: resumo
+        label: Resumo
+        description: Uma ou duas frases. Aparece no topo da página.
+        type: text
+      - name: historia
+        label: História
+        description: "Texto maior. Deixe uma linha em branco para começar um novo parágrafo."
+        type: text
+      - name: dica
+        label: Dica de quem é daqui
+        description: "Ex.: melhor horário, o que levar, o que não perder."
+        type: text
+      - name: fotos
+        label: Fotos
+        description: "Coloque quantas quiser. A primeira é a capa."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {legenda}"
+        fields:
+          - name: imagem
+            label: Foto
+            type: image
+            required: true
+          - name: legenda
+            label: Legenda
+            type: string
+      - name: entrada_gratuita
+        label: Entrada gratuita
+        type: boolean
+      - name: entrada_valor
+        label: Valor da entrada (R$)
+        description: Deixe em branco se for gratuita.
+        type: number
+      - name: entrada_obs
+        label: Observação sobre a entrada
+        description: "Ex.: crianças até 12 anos não pagam."
+        type: string
+      - name: tempo_visita
+        label: Tempo médio de visita
+        description: "Ex.: 40 minutos, 2 horas."
+        type: string
+      - name: acessibilidade
+        label: Acessibilidade
+        description: "Ex.: térreo com rampa, acesso por escadaria."
+        type: string
+      - name: acesso_livre
+        label: Acesso livre a qualquer hora
+        description: Para mirantes, praças e lugares sem horário.
+        type: boolean
+      - name: horarios
+        label: Horário de visita
+        description: "Uma linha para cada horário. Deixe vazio se o acesso for livre."
+        type: object
+        list:
+          collapsible:
+            collapsed: false
+            summary: "{abre} às {fecha}"
+        fields:
+          - name: dias
+            label: Dias
+            type: select
+            required: true
+            options:
+              multiple: true
+              values:
+                - { value: dom, label: Domingo }
+                - { value: seg, label: Segunda }
+                - { value: ter, label: Terça }
+                - { value: qua, label: Quarta }
+                - { value: qui, label: Quinta }
+                - { value: sex, label: Sexta }
+                - { value: sab, label: Sábado }
+          - name: abre
+            label: Abre às
+            type: string
+            required: true
+            pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: "Use o formato 08:00" }
+          - name: fecha
+            label: Fecha às
+            type: string
+            required: true
+            pattern: { regex: '^([01]\d|2[0-3]):[0-5]\d$', message: "Use o formato 17:00" }
+      - name: bairro
+        label: Bairro ou região
+        type: string
+      - name: endereco
+        label: Endereço ou referência
+        type: string
+      - name: latitude
+        label: Latitude
+        description: "No Google Maps, segure o dedo no local e copie o primeiro número (ex.: -6.0857)."
+        type: number
+        required: true
+      - name: longitude
+        label: Longitude
+        description: "O segundo número (ex.: -37.9108)."
+        type: number
+        required: true
+      - name: whatsapp
+        label: WhatsApp (opcional)
+        description: "Com 55 e DDD, só números."
+        type: string
+      - name: telefone
+        label: Telefone (opcional)
+        type: string
+      - name: instagram
+        label: Instagram (opcional)
+        type: string
+      - name: exemplo
+        label: Dados de exemplo
+        description: Deixe desmarcado nos pontos reais.
+        type: boolean
+
   - name: site
     label: Configurações do site
     type: file
