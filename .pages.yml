@@ -211,7 +211,7 @@ content:
             label: Categoria
             type: select
             options:
-              values: [regional, pizza, burger, cafe, doces, petiscos, pousada]
+              values: [todos, regional, pizza, burger, cafe, doces, petiscos, pousada]
           - name: foto
             label: Foto do prato
             type: image
