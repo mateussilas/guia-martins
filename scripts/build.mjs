@@ -103,6 +103,7 @@ for (const f of files) {
 }
 const temExemplo = lugares.some((l) => l.exemplo);
 for (const c of CATS) c.fotoOk = catFoto[c.id] ? await img(catFoto[c.id]) : null;
+const TODOS = { id: 'todos', label: 'Tudo', prato: 'Mesa posta na serra', fotoOk: catFoto.todos ? await img(catFoto.todos) : null };
 console.log(`  ${lugares.length} lugares`);
 
 // ---------- layout ----------
@@ -199,12 +200,12 @@ function home() {
     busca: [l.nome, l.catLabel, l.bairro, l.descricao, ...l.cardapio.flatMap((s) => [s.secao, ...s.itens.map((i) => i.nome)])].join(' ')
   }));
   const catsJson = CATS.map((c) => ({ id: c.id, prato: c.prato, frase: c.frase }));
-  const pratos = [{ id: 'todos', label: 'Tudo', prato: 'Mesa posta na serra' }, ...CATS].map((c, i) => {
+  const pratos = [TODOS, ...CATS].map((c, i) => {
     const foto = c.fotoOk;
     const arte = foto ? `<img class="prato-foto" src="${foto.m}" width="960" height="960" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>` : dish(c.id);
     return `<div class="prato${i === 0 ? ' ativo' : ''}" data-prato="${c.id}" aria-hidden="true">${arte}</div>`;
   }).join('');
-  const chips = [{ id: 'todos', label: 'Tudo' }, ...CATS].map((c, i) =>
+  const chips = [TODOS, ...CATS].map((c, i) =>
     `<button type="button" class="cat${i === 0 ? ' ativo' : ''}" data-cat="${c.id}" aria-pressed="${i === 0}"><span class="cat-prato">${c.fotoOk ? `<img src="${c.fotoOk.s}" alt="" width="96" height="96" loading="lazy">` : dish(c.id)}</span><span class="cat-nome">${esc(c.label)}</span></button>`).join('');
 
   const body = `${topo()}
