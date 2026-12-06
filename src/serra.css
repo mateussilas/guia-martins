@@ -269,7 +269,7 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 .lg-comer,.pin-comer{background:var(--verde)}
 .lg-ficar,.pin-ficar{background:var(--terra)}
 .lg-visitar,.pin-visitar{background:var(--ouro)}
-[data-theme=dark] .lg-comer{background:#7FB79A}
+[data-theme=dark] .lg-comer,[data-theme=dark] .pin-comer{background:#7FB79A}
 .mapa-quadro{position:relative;display:block;aspect-ratio:4/3;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--ln);background:var(--sf2);box-shadow:var(--sh);text-decoration:none;color:var(--ink)}
 @media (min-width:900px){.mapa-quadro{aspect-ratio:16/11}}
 .mapa-previa{position:absolute;inset:0;pointer-events:none}
