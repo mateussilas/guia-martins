@@ -20,11 +20,11 @@ const CATS = [
   { id: 'cafe', label: 'Café', prato: 'Café coado e tapioca', frase: 'café', cor: '#DCC7AE', tipo: 'CafeOrCoffeeShop' },
   { id: 'doces', label: 'Doces', prato: 'Sorvete de cajá e tapioca', frase: 'doces e sorvetes', cor: '#EDC6D5', tipo: 'IceCreamShop' },
   { id: 'petiscos', label: 'Petiscos', prato: 'Bolinho de macaxeira', frase: 'petiscos', cor: '#B3D3C3', tipo: 'BarOrPub' },
-  { id: 'pousada', label: 'Pousadas', prato: 'Café da manhã sertanejo', frase: 'hospedagem', cor: '#F2DEA3', tipo: 'LodgingBusiness' }
+  { id: 'pousada', label: 'Hospedagem', prato: 'Pousadas, hotéis e casas', frase: 'hospedagem', cor: '#F2DEA3', tipo: 'LodgingBusiness' }
 ];
 const CAT = Object.fromEntries(CATS.map((c) => [c.id, c]));
 const catFoto = Object.fromEntries((CATCFG.categorias || []).map((c) => [c.id, c.foto || '']));
-const LABEL_CAT = { regional: 'Comida regional', pizza: 'Pizzaria', burger: 'Hamburgueria', cafe: 'Café', doces: 'Doces e sorvetes', petiscos: 'Bar e petiscos', pousada: 'Pousada' };
+const LABEL_CAT = { regional: 'Comida regional', pizza: 'Pizzaria', burger: 'Hamburgueria', cafe: 'Café', doces: 'Doces e sorvetes', petiscos: 'Bar e petiscos', pousada: 'Hospedagem' };
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
 const DIAS_NOME = { dom: 'Domingo', seg: 'Segunda', ter: 'Terça', qua: 'Quarta', qui: 'Quinta', sex: 'Sexta', sab: 'Sábado' };
 
@@ -89,7 +89,7 @@ for (const f of files) {
   if (d.publicado === false) continue;
   d.slug = slugOf(f);
   d.cat = CAT[d.categoria] ? d.categoria : 'regional';
-  d.catLabel = LABEL_CAT[d.cat];
+  d.catLabel = d.cat === 'pousada' && d.tipo_hospedagem ? d.tipo_hospedagem : LABEL_CAT[d.cat];
   d.cardapio = (d.cardapio || []).filter((s) => s && s.secao && (s.itens || []).length);
   d.fotos = (d.fotos || []).filter((x) => x && x.imagem);
   d.horarios = (d.horarios || []).filter((x) => x && x.abre && x.fecha);
@@ -186,7 +186,7 @@ function cartao(l, i) {
     <span class="cartao-corpo">
       <span class="cartao-nome">${esc(l.nome)}</span>
       <span class="cartao-meta">${esc(l.catLabel)}, ${esc(l.bairro)}</span>
-      ${l.desde ? `<span class="cartao-preco">a partir de ${brl(l.desde)}</span>` : ''}
+      ${l.desde ? `<span class="cartao-preco">${l.cat === 'pousada' ? 'diárias a partir de' : 'a partir de'} ${brl(l.desde)}</span>` : ''}
     </span>
   </a>
 </li>`;
@@ -304,7 +304,7 @@ function lugarPage(l) {
   ].filter(Boolean).join('');
   const nItens = l.cardapio.reduce((a, s) => a + s.itens.length, 0);
   const folhas = [
-    `<div class="folha capa" style="--tile:${c.cor}"><div class="folha-in"><span class="capa-moldura"></span>${l.logoOk ? `<img class="capa-logo" src="${l.logoOk.s}" alt="" width="120" height="120">` : `<span class="capa-prato">${dish(l.cat)}</span>`}<span class="capa-nome">${esc(l.nome)}</span><span class="capa-traco"></span><span class="capa-sub">Cardápio</span><span class="capa-local">${esc(SITE.cidade)}</span></div></div>`,
+    `<div class="folha capa" style="--tile:${c.cor}"><div class="folha-in"><span class="capa-moldura"></span>${l.logoOk ? `<img class="capa-logo" src="${l.logoOk.s}" alt="" width="120" height="120">` : `<span class="capa-prato">${dish(l.cat)}</span>`}<span class="capa-nome">${esc(l.nome)}</span><span class="capa-traco"></span><span class="capa-sub">${l.cat === 'pousada' ? 'Diárias' : 'Cardápio'}</span><span class="capa-local">${esc(SITE.cidade)}</span></div></div>`,
     ...l.cardapio.map((s, i) => `<div class="folha papel"><div class="folha-in"><span class="papel-moldura"></span><span class="papel-topo">${esc(l.nome)}</span><h3>${esc(s.secao)}</h3><span class="ornamento"><i></i><b></b><i></i></span><ul class="pratos-lista">${s.itens.map((it) => `<li><div class="linha-prato"><span class="nome-prato">${esc(it.nome)}</span><span class="pontos"></span><span class="preco">${brl(it.preco)}</span></div>${it.descricao ? `<p>${esc(it.descricao)}</p>` : ''}</li>`).join('')}</ul><span class="folio">${i + 1}</span></div></div>`),
     `<div class="folha papel fim"><div class="folha-in"><span class="papel-moldura"></span><span class="fim-titulo">Bom apetite</span><p>${hor.filter((h) => h.txt !== 'Fechado').slice(0, 3).map((h) => esc(`${h.dia}: ${h.txt}`)).join('<br>')}</p><p>${esc(end)}</p>${l.exemplo ? '<p class="fim-nota">Preços de exemplo.</p>' : '<p class="fim-nota">Preços sujeitos a alteração.</p>'}</div></div>`
   ].join('');
@@ -332,10 +332,10 @@ function lugarPage(l) {
         <h2 id="t-cardapio">${l.cat === 'pousada' ? 'Preços' : 'Cardápio'}</h2>
         <button type="button" class="capa-botao" id="abrir-livro">
           <span class="mini-livro" aria-hidden="true"><span>${esc(l.nome)}</span></span>
-          <span class="capa-botao-txt"><span class="capa-botao-titulo">Abrir o cardápio</span><span class="capa-botao-sub">${l.cardapio.length} ${l.cardapio.length === 1 ? 'seção' : 'seções'}, ${nItens} itens. Folheie como um cardápio de verdade.</span></span>
+          <span class="capa-botao-txt"><span class="capa-botao-titulo">${l.cat === 'pousada' ? 'Ver diárias e preços' : 'Abrir o cardápio'}</span><span class="capa-botao-sub">${l.cardapio.length} ${l.cardapio.length === 1 ? 'seção' : 'seções'}, ${nItens} itens. ${l.cat === 'pousada' ? 'Folheie como um livro.' : 'Folheie como um cardápio de verdade.'}</span></span>
           ${ICON.livro}
         </button>
-        <details class="cardapio-lista"><summary>Ver cardápio em lista</summary>${lista}</details>
+        <details class="cardapio-lista"><summary>${l.cat === 'pousada' ? 'Ver preços em lista' : 'Ver cardápio em lista'}</summary>${lista}</details>
       </section>` : ''}
 
       <section class="bloco" aria-labelledby="t-horario">
