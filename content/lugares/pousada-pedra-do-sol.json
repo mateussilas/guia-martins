@@ -30,19 +30,9 @@
           "destaque": true
         }
       ]
-    },
-    {
-      "secao": "Café da manhã",
-      "itens": [
-        {
-          "nome": "Café da manhã para visitantes",
-          "descricao": "Das 7h às 10h.",
-          "preco": 45,
-          "destaque": false
-        }
-      ]
     }
   ],
   "publicado": true,
-  "exemplo": true
+  "exemplo": true,
+  "tipo_hospedagem": "Pousada"
 }
