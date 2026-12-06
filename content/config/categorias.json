@@ -2,35 +2,35 @@
   "categorias": [
     {
       "id": "todos",
-      "foto": ""
+      "foto": "/fotos/prato-tudo.jpg"
     },
     {
       "id": "regional",
-      "foto": ""
+      "foto": "/fotos/prato-regional.jpg"
     },
     {
       "id": "pizza",
-      "foto": ""
+      "foto": "/fotos/prato-pizza.jpg"
     },
     {
       "id": "burger",
-      "foto": ""
+      "foto": "/fotos/prato-burger.jpg"
     },
     {
       "id": "cafe",
-      "foto": ""
+      "foto": "/fotos/prato-cafe.jpg"
     },
     {
       "id": "doces",
-      "foto": ""
+      "foto": "/fotos/prato-doces.jpg"
     },
     {
       "id": "petiscos",
-      "foto": ""
+      "foto": "/fotos/prato-petiscos.jpg"
     },
     {
       "id": "pousada",
-      "foto": ""
+      "foto": "/fotos/prato-hospedagem.jpg"
     }
   ]
 }
