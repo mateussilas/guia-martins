@@ -1,0 +1,100 @@
+{
+  "nome": "Café do Mirante",
+  "categoria": "cafe",
+  "descricao": "Café coado, tapioca e bolo caseiro com vista para a serra.",
+  "bairro": "Mirante",
+  "endereco": "Rua de exemplo, Mirante",
+  "latitude": -6.0866,
+  "longitude": -37.9072,
+  "whatsapp": "5584900000000",
+  "telefone": "",
+  "instagram": "",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "dom",
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "07:00",
+      "fecha": "19:00"
+    }
+  ],
+  "logo": "",
+  "fotos": [
+    {
+      "imagem": "/fotos/cafe-expresso.webp",
+      "legenda": "Expresso tirado na hora"
+    },
+    {
+      "imagem": "/fotos/cafe-barista.webp",
+      "legenda": "Barista no balcão"
+    }
+  ],
+  "cardapio": [
+    {
+      "secao": "Cafés",
+      "itens": [
+        {
+          "nome": "Café coado",
+          "descricao": "Grãos da serra, xícara.",
+          "preco": 6,
+          "destaque": true
+        },
+        {
+          "nome": "Expresso",
+          "descricao": "Curto ou longo.",
+          "preco": 7,
+          "destaque": false
+        },
+        {
+          "nome": "Cappuccino",
+          "descricao": "Com canela.",
+          "preco": 12,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Salgados",
+      "itens": [
+        {
+          "nome": "Tapioca de queijo coalho",
+          "descricao": "Com manteiga da terra.",
+          "preco": 14,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz com ovo",
+          "descricao": "Cuscuz de milho, ovo e queijo.",
+          "preco": 16,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Bolos",
+      "itens": [
+        {
+          "nome": "Bolo de macaxeira",
+          "descricao": "Fatia.",
+          "preco": 9,
+          "destaque": false
+        },
+        {
+          "nome": "Bolo de rolo",
+          "descricao": "Fatia.",
+          "preco": 11,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": true
+}

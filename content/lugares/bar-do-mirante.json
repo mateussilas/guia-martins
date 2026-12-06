@@ -1,0 +1,59 @@
+{
+  "nome": "Bar do Mirante",
+  "categoria": "petiscos",
+  "descricao": "Petiscos e drinks com o pôr do sol mais bonito da serra.",
+  "bairro": "Mirante",
+  "endereco": "Rua de exemplo, Mirante",
+  "latitude": -6.088,
+  "longitude": -37.9065,
+  "whatsapp": "5584900000000",
+  "telefone": "",
+  "instagram": "",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "qui",
+        "sex",
+        "sab",
+        "dom"
+      ],
+      "abre": "16:00",
+      "fecha": "23:00"
+    }
+  ],
+  "logo": "",
+  "fotos": [],
+  "cardapio": [
+    {
+      "secao": "Petiscos",
+      "itens": [
+        {
+          "nome": "Bolinho de macaxeira",
+          "descricao": "12 unidades, com molho da casa.",
+          "preco": 32,
+          "destaque": true
+        },
+        {
+          "nome": "Batata com carne de sol",
+          "descricao": "Porção para 3.",
+          "preco": 54,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Drinks",
+      "itens": [
+        {
+          "nome": "Caipirinha de cajá",
+          "descricao": "Com cachaça artesanal.",
+          "preco": 22,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": true
+}
