@@ -44,7 +44,13 @@ content:
             - { value: cafe, label: Café }
             - { value: doces, label: Doces e sorvetes }
             - { value: petiscos, label: Bar e petiscos }
-            - { value: pousada, label: Pousada ou hotel }
+            - { value: pousada, label: "Hospedagem (pousada, hotel, casa)" }
+      - name: tipo_hospedagem
+        label: Tipo de hospedagem
+        description: Só para hospedagem. Aparece no lugar da categoria.
+        type: select
+        options:
+          values: [Pousada, Hotel, Chalé, Casa de temporada, Hostel]
       - name: descricao
         label: Descrição curta
         description: Uma ou duas frases sobre o lugar.
