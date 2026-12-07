@@ -28,6 +28,10 @@
   "logo": "",
   "fotos": [
     {
+      "imagem": "/fotos/prato-cafe.jpg",
+      "legenda": "Café da manhã na serra"
+    },
+    {
       "imagem": "/fotos/cafe-expresso.webp",
       "legenda": "Expresso tirado na hora"
     },
