@@ -21,18 +21,31 @@
           "nome": "Quarto casal",
           "descricao": "Com café da manhã sertanejo.",
           "preco": 280,
-          "destaque": false
+          "destaque": false,
+          "info": "Para 2 pessoas, com café da manhã"
         },
         {
           "nome": "Chalé com varanda",
           "descricao": "Vista para a serra, até 3 pessoas.",
           "preco": 390,
-          "destaque": true
+          "destaque": true,
+          "info": "Para até 3 pessoas, com café da manhã"
         }
       ]
     }
   ],
   "publicado": true,
   "exemplo": true,
-  "tipo_hospedagem": "Pousada"
+  "tipo_hospedagem": "Pousada",
+  "comodidades": [
+    "wifi",
+    "cafe_manha",
+    "estacionamento",
+    "vista",
+    "lareira",
+    "pet"
+  ],
+  "checkin": "a partir das 14h",
+  "checkout": "até as 12h",
+  "como_chegar": "Pela Estrada do Mirante, 1,5 km depois do centro, entrada à esquerda com placa."
 }

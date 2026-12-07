@@ -35,7 +35,8 @@
           "nome": "Carne de sol com macaxeira",
           "descricao": "Serve 2. Com manteiga da terra, vinagrete e farofa.",
           "preco": 78,
-          "destaque": true
+          "destaque": true,
+          "info": "Serve 2 pessoas"
         },
         {
           "nome": "Baião de dois",
@@ -47,7 +48,8 @@
           "nome": "Galinha caipira",
           "descricao": "Ao molho, com pirão e arroz.",
           "preco": 52,
-          "destaque": false
+          "destaque": false,
+          "info": "Sob encomenda aos domingos"
         }
       ]
     },
@@ -87,5 +89,17 @@
     }
   ],
   "publicado": true,
-  "exemplo": true
+  "exemplo": true,
+  "especialidades": [
+    "Carne de sol na nata",
+    "Comida no fogão a lenha",
+    "Porções para dividir"
+  ],
+  "comodidades": [
+    "estacionamento",
+    "area_externa",
+    "cartao",
+    "pix"
+  ],
+  "como_chegar": "Na rua principal do Centro, a duas quadras da praça da igreja matriz."
 }

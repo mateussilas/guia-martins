@@ -33,14 +33,42 @@
         {
           "nome": "Carne de sol com nata",
           "descricao": "Muçarela, carne de sol desfiada e nata.",
-          "preco": 62,
-          "destaque": true
+          "preco": 42,
+          "destaque": true,
+          "variacoes": [
+            {
+              "nome": "Broto",
+              "preco": 42
+            },
+            {
+              "nome": "Média",
+              "preco": 54
+            },
+            {
+              "nome": "Grande",
+              "preco": 62
+            }
+          ]
         },
         {
           "nome": "Margherita",
           "descricao": "Molho de tomate, muçarela e manjericão.",
-          "preco": 48,
-          "destaque": false
+          "preco": 32,
+          "destaque": false,
+          "variacoes": [
+            {
+              "nome": "Broto",
+              "preco": 32
+            },
+            {
+              "nome": "Média",
+              "preco": 40
+            },
+            {
+              "nome": "Grande",
+              "preco": 48
+            }
+          ]
         },
         {
           "nome": "Frango com catupiry",
@@ -74,5 +102,15 @@
     }
   ],
   "publicado": true,
-  "exemplo": true
+  "exemplo": true,
+  "especialidades": [
+    "Pizza no forno a lenha",
+    "Massa de fermentação longa"
+  ],
+  "comodidades": [
+    "delivery",
+    "reservas",
+    "cartao",
+    "pix"
+  ]
 }
