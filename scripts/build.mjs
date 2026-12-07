@@ -515,7 +515,8 @@ const FICHA = criarFicha({ ...H, PS, SERRA_ARTE, faixaPreco, notaExemplo, cartao
 // ---------- montar ----------
 // estáticos
 const cp = (from, to) => { fs.mkdirSync(path.dirname(path.join(DIST, to)), { recursive: true }); fs.copyFileSync(from, path.join(DIST, to)); };
-for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'admin.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['painel.js', 'painel.css']) cp(path.join(ROOT, 'src', 'painel', f), 'painel/' + f);
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2');
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2'), 'fonts/geist-latin-ext-wght-normal.woff2');
 for (const v of ['400-normal', '400-italic', '500-normal', '600-normal']) cp(path.join(ROOT, `node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-${v}.woff2`), `fonts/eb-garamond-latin-${v}.woff2`);
@@ -547,10 +548,36 @@ for (const l of lugares) write(`lugar/${l.slug}/index.html`, lugarPage(l));
 write('passeios/index.html', PS.paginaLista(pontos, H));
 for (const p of pontos) write(`passeios/${p.slug}/index.html`, FICHA.ponto(p, pontos));
 write('mapa/index.html', PS.paginaMapa(lugares, pontos, H));
-write('admin/index.html', PS.paginaAdmin(H));
+// painel administrativo (a antiga moderação em /admin/ redireciona para cá)
+write('painel/index.html', `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#193D32">
+<title>Painel | ${esc(SITE.nome)}</title>
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/painel/painel.css?v=${VERSION}">
+</head>
+<body>
+<div id="app" class="pn-login"><noscript>O painel precisa de JavaScript ativado.</noscript></div>
+<script src="/painel/painel.js?v=${VERSION}" defer></script>
+</body>
+</html>
+`);
+write('_redirects', '/admin /painel/ 301\n/admin/ /painel/ 301\n/admin/* /painel/ 301\n');
+// catálogo público resumido, usado pela visão geral do painel
+write('_dados/catalogo.json', JSON.stringify({
+  gerado: new Date().toISOString(),
+  lugares: lugares.map((l) => ({ slug: l.slug, nome: l.nome, cat: l.cat, catLabel: l.catLabel, exemplo: !!l.exemplo })),
+  pontos: pontos.map((p) => ({ slug: p.slug, nome: p.nome, exemplo: !!p.exemplo }))
+}));
 write('404.html', layout({ title: `Página não encontrada | ${SITE.nome}`, desc: 'Página não encontrada.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Essa página não existe.</h1><p>O endereço pode ter mudado. Veja todos os lugares na página inicial.</p><a class="btn btn-pri" href="/">Ver todos os lugares</a></main>${rodape()}` }));
 write('offline.html', layout({ title: `Sem conexão | ${SITE.nome}`, desc: 'Sem conexão.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Você está sem internet.</h1><p>As páginas que você já abriu continuam disponíveis. Tente de novo quando o sinal voltar.</p><a class="btn btn-pri" href="/">Tentar de novo</a></main>` }));
-write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: ${URL_BASE}/sitemap.xml\n`);
+write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /painel/\nDisallow: /_dados/\nDisallow: /api/\nSitemap: ${URL_BASE}/sitemap.xml\n`);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
-write('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n`);
+write('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n/painel/*\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/_dados/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n`);
 console.log('  pronto: dist/');
