@@ -310,8 +310,8 @@ function cartao(l, i) {
       <span class="cartao-cat">${esc(l.catLabel)}</span>
       <span class="cartao-nome">${esc(l.nome)}</span>
       <span class="cartao-info">
-        ${nota ? `<span class="cartao-nota" data-exemplo title="Nota de exemplo" aria-label="Nota de exemplo ${nota.media} de 5">${STAR}<b>${nota.media}</b> (${nota.total})</span>` : ''}
-        ${fx ? `<span class="faixa" title="${esc(fx.txt + (desde ? '. ' + desde : ''))}"><span class="sr">${esc(fx.txt)}</span><span aria-hidden="true">${'$'.repeat(fx.n)}<i>${'$'.repeat(4 - fx.n)}</i></span></span>` : ''}
+        ${nota ? `<span class="cartao-nota" data-exemplo title="Nota de exemplo, só para demonstração" aria-label="Nota de exemplo: ${nota.media} de 5">${STAR}<b>${nota.media}</b><small class="nota-ex">exemplo</small></span>` : ''}
+        ${fx ? `<span class="faixa" role="img" aria-label="Faixa de preço: ${esc(fx.txt)}" title="${esc(fx.txt + (desde ? '. ' + desde : ''))}">${'$'.repeat(fx.n)}</span>` : ''}
         <span class="cartao-local">${ICON.pin}${esc(l.bairro || 'Martins')}</span>
       </span>
       ${desde ? `<span class="cartao-preco">${desde}</span>` : ''}
@@ -422,10 +422,7 @@ function home() {
       <div class="cats" role="group" aria-label="Filtrar por categoria">${chips}</div>
       <ul class="grade" id="grade">${lugares.map(cartao).join('')}</ul>
       <div class="mapa-geral" id="mapa-geral" hidden></div>
-      <div class="vazio" id="vazio" hidden>
-        <p>Nenhum lugar com esses filtros.</p>
-        <button type="button" class="btn btn-pri" id="limpar">Ver todos os lugares</button>
-      </div>
+      <div class="vazio" id="vazio" hidden></div>
     </div>
   </section>
 

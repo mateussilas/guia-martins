@@ -21,7 +21,20 @@ const fmtTel = (n) => {
 };
 
 export function criarFicha(H) {
-  const { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, wa, CAT, dish, PS, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares } = H;
+  const { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, wa, CAT, dish, PS, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares, DIAS, DIAS_NOME } = H;
+  // resumo do horário escrito no HTML (o script troca pelo status de agora: aberto ou fechado)
+  const resumoHorario = (horarios, h24, livre) => {
+    if (h24) return livre ? 'Acesso livre' : 'Aberto 24 horas';
+    const curto = (d) => DIAS_NOME[d].slice(0, 3);
+    return horarios.map((h) => {
+      const idx = DIAS.filter((d) => (h.dias || []).includes(d)).map((d) => DIAS.indexOf(d));
+      let dias;
+      if (idx.length === 7) dias = 'Todos os dias';
+      else if (idx.length > 2 && idx[idx.length - 1] - idx[0] === idx.length - 1) dias = `${curto(DIAS[idx[0]])} a ${curto(DIAS[idx[idx.length - 1]])}`;
+      else dias = idx.map((i) => curto(DIAS[i])).join(', ');
+      return `${dias}, ${h.abre} às ${h.fecha}`;
+    }).join(' · ');
+  };
   const json = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
   const sec = (id, sobre, titulo, conteudo, extra = '') => `<section class="est-sec" id="sec-${id}" aria-labelledby="h-${id}">
         <div class="est-sec-topo"><div><p class="sobretitulo">${sobre}</p><h2 class="est-h2" id="h-${id}">${titulo}</h2></div>${extra}</div>
@@ -84,7 +97,8 @@ export function criarFicha(H) {
       ['local', 'Localização']
     ].filter(Boolean);
 
-    const notaHero = F.nota ? `<span class="est-nota-ex" data-nota-exemplo title="Nota de exemplo, apenas demonstração"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.8z"/></svg><b>${F.nota.media}</b> (${F.nota.total}) <small>exemplo</small></span>` : '';
+    const notaHero = F.nota ? `<span class="est-nota-ex" data-nota-exemplo title="Nota de exemplo, só para demonstração" aria-label="Nota de exemplo: ${F.nota.media} de 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.3l-5.7 3.1 1.2-6.4-4.7-4.5 6.4-.8z"/></svg><b>${F.nota.media}</b> <small>exemplo</small></span>` : '';
+    const horaTxt = semHorario ? '' : esc(resumoHorario(F.horarios, F.h24, F.tipo === 'ponto'));
 
     const hero = `<section class="est-capa ${capa ? 'com-foto' : 'sem-foto'}" aria-labelledby="t-nome">
     <div class="est-capa-fundo" aria-hidden="true">${capa ? `<img src="${capa.l}" srcset="${capa.srcset}" sizes="100vw" width="${capa.w}" height="${capa.h}" alt="" fetchpriority="high" decoding="async">` : (F.arte || SERRA_ARTE)}</div>
@@ -96,9 +110,9 @@ export function criarFicha(H) {
       <h1 id="t-nome">${esc(F.nome)}</h1>
       <div class="est-meta">
         ${PS.notaLinha()}${notaHero}
-        ${F.fx ? `<span class="faixa est-faixa" title="${esc(F.fx.txt)}"><span class="sr">${esc(F.fx.txt)}</span><span aria-hidden="true">${'$'.repeat(F.fx.n)}<i>${'$'.repeat(4 - F.fx.n)}</i></span></span>` : ''}
+        ${F.fx ? `<span class="faixa est-faixa" role="img" aria-label="Faixa de preço: ${esc(F.fx.txt)}" title="${esc(F.fx.txt)}">${'$'.repeat(F.fx.n)}</span>` : ''}
         ${F.bairro ? `<span class="est-local-meta">${ICON.pin}${esc(F.bairro)}</span>` : ''}
-        <p class="status-linha est-status" id="status" data-h='${esc(JSON.stringify(F.horarios))}' ${semHorario ? 'hidden' : ''}><span class="ponto"></span><span class="status-txt">Horário</span><span class="status-sub"></span></p>
+        <p class="status-linha est-status" id="status" data-h='${esc(JSON.stringify(F.horarios))}' ${semHorario ? 'hidden' : ''}><span class="ponto"></span><span class="status-txt">${horaTxt}</span><span class="status-sub"></span></p>
       </div>
       <div class="est-acoes">
         ${waLink ? `<a class="btn btn-ouro btn-grande" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>` : ''}
@@ -153,7 +167,7 @@ export function criarFicha(H) {
         </div>`);
 
     // avaliações (sistema existente, Cloudflare D1)
-    let aval = PS.blocoAvaliacoes(F.alvo, F.nome, esc).replace('<section class="bloco" id="avaliacoes"', `<section class="bloco est-sec est-aval" id="avaliacoes"${F.nota ? ` data-exemplo="${F.nota.media}|${F.nota.total}"` : ''}`);
+    let aval = PS.blocoAvaliacoes(F.alvo, F.nome, esc).replace('<section class="bloco" id="avaliacoes"', `<section class="bloco est-sec est-aval" id="avaliacoes"${F.nota ? ` data-exemplo="${F.nota.media}"` : ''}`);
     aval = aval.replace('<div class="av-topo"><h2 id="t-aval">Avaliações</h2>', '<div class="av-topo"><div><p class="sobretitulo">Avaliações</p><h2 id="t-aval" class="est-h2">O que dizem <em>os visitantes</em></h2></div>');
 
     // localização
@@ -170,7 +184,7 @@ export function criarFicha(H) {
     // lateral e barra do celular
     const lado = `<aside class="est-lado" aria-label="Contato rápido"><div class="est-lado-card">
         <p class="est-lado-nome">${esc(F.nome)}</p>
-        <p class="status-linha" data-espelho ${semHorario ? 'hidden' : ''}><span class="ponto"></span><span class="status-txt"></span></p>
+        <p class="status-linha" data-espelho ${semHorario ? 'hidden' : ''}><span class="ponto"></span><span class="status-txt">${horaTxt}</span></p>
         ${F.desde ? `<p class="est-lado-preco">${esc(F.desde)}</p>` : ''}
         <div class="est-lado-acoes">
           ${waLink ? `<a class="btn btn-ouro" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}Chamar no WhatsApp</a>` : ''}
@@ -250,7 +264,7 @@ ${rodape()}
       endereco: end, lat: l.latitude, lng: l.longitude, whatsapp: l.whatsapp, telefone: l.telefone, instagram: l.instagram, como_chegar: l.como_chegar,
       cardapio: l.cardapio, fx, desde, nota: l.exemplo ? notaExemplo(l.slug) : null, exemplo: !!l.exemplo, alvo: 'lugar/' + l.slug,
       sobreTitulo: hosp ? 'Sobre a <em>hospedagem</em>' : 'Sobre <em>o lugar</em>', infoTitulo: 'Horários e <em>contato</em>',
-      fatos: [['Faixa de preço', fx ? `<span class="faixa">${'$'.repeat(fx.n)}<i>${'$'.repeat(4 - fx.n)}</i></span> ${esc(desde)}` : ''], ['Hoje', l.aberto_24h ? 'Aberto 24 horas' : (l.horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt'], ['Região', esc(l.bairro || '')], ['Tipo', esc(l.catLabel)]],
+      fatos: [['Faixa de preço', fx ? `${esc(fx.txt)}${desde ? `<small>${esc(desde)}</small>` : ''}` : ''], ['Hoje', l.aberto_24h ? 'Aberto 24 horas' : (l.horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt'], ['Região', esc(l.bairro || '')], ['Tipo', esc(l.catLabel)]],
       voltar: '/#lugares', voltarTxt: 'Voltar aos resultados', ativa: 'inicio',
       relacionados: rel.map((x, i) => cartao(x, i)).join(''), maisTitulo: `Mais lugares <em>na serra</em>`, maisLink: '/#lugares', maisLinkTxt: 'Ver todos',
       titulo: hosp ? `${l.nome}: diárias, fotos e contato | ${SITE.nome}` : `${l.nome}: cardápio, preços e fotos | ${SITE.nome}`,
