@@ -72,6 +72,42 @@ content:
             label: Legenda
             description: "Ex.: Salão, Varanda, Carne de sol."
             type: string
+      - name: especialidades
+        label: Especialidades (opcional)
+        description: "Uma por linha. Ex.: Carne de sol, Comida no fogão a lenha."
+        type: string
+        list: true
+      - name: comodidades
+        label: Comodidades e estrutura (opcional)
+        description: Marque o que o lugar oferece. Aparece numa seção própria.
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: wifi, label: Wi-Fi }
+            - { value: estacionamento, label: Estacionamento }
+            - { value: cafe_manha, label: Café da manhã incluso }
+            - { value: piscina, label: Piscina }
+            - { value: ar, label: Ar-condicionado }
+            - { value: lareira, label: Lareira }
+            - { value: vista, label: Vista para a serra }
+            - { value: pet, label: Aceita animais }
+            - { value: acessivel, label: Acessível para cadeirantes }
+            - { value: kids, label: Espaço infantil }
+            - { value: area_externa, label: Área externa }
+            - { value: musica, label: Música ao vivo }
+            - { value: reservas, label: Aceita reservas }
+            - { value: delivery, label: Delivery }
+            - { value: cartao, label: Aceita cartão }
+            - { value: pix, label: Aceita Pix }
+      - name: checkin
+        label: Check-in (só hospedagem)
+        description: "Ex.: a partir das 14h"
+        type: string
+      - name: checkout
+        label: Check-out (só hospedagem)
+        description: "Ex.: até as 12h"
+        type: string
       - name: logo
         label: Logo (opcional)
         description: Aparece na capa do cardápio.
@@ -114,6 +150,27 @@ content:
                 label: Prato da casa
                 description: Marque um item para aparecer em destaque.
                 type: boolean
+              - name: foto
+                label: Foto do item (opcional)
+                type: image
+              - name: info
+                label: Informação extra (opcional)
+                description: "Ex.: Serve 2 pessoas, Contém lactose, Só aos sábados."
+                type: string
+              - name: variacoes
+                label: Tamanhos ou opções com preço (opcional)
+                description: "Ex.: Broto, Média e Grande. Quando preencher, o preço acima vale como o menor."
+                type: object
+                list: true
+                fields:
+                  - name: nome
+                    label: Tamanho ou opção
+                    type: string
+                    required: true
+                  - name: preco
+                    label: Preço (R$)
+                    type: number
+                    required: true
       - name: bairro
         label: Bairro ou região
         type: string
@@ -122,6 +179,10 @@ content:
         label: Endereço
         description: "Rua e ponto de referência. Ex.: Rua Joaquim Correia, ao lado da praça."
         type: string
+      - name: como_chegar
+        label: Como chegar (opcional)
+        description: "Orientação curta. Ex.: Subindo a serra, segunda rua à direita depois do posto."
+        type: text
       - name: latitude
         label: Latitude
         description: "No Google Maps, segure o dedo no local e copie o primeiro número (ex.: -6.0857)."
