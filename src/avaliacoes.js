@@ -42,8 +42,12 @@
   function render(d) {
     sec.hidden = false;
     var resumo = sec.querySelector('.av-resumo'), lista = sec.querySelector('.av-lista');
+    var ex = sec.dataset.exemplo ? sec.dataset.exemplo.split('|') : null;
+    if (d.total) document.querySelectorAll('[data-nota-exemplo]').forEach(function (e) { e.hidden = true; });
     if (!d.total) {
-      resumo.innerHTML = '<p class="av-vazio">Ainda não há avaliações. Seja a primeira pessoa a avaliar.</p>';
+      resumo.innerHTML = (ex ? '<div class="av-media av-exemplo"><span class="av-num">' + ex[0] + '</span>' + estrelas(+ex[0].replace(',', '.'), 'grandes') +
+        '<span class="av-total">Nota de exemplo (' + ex[1] + ' avaliações fictícias), só para demonstração</span></div>' : '') +
+        '<p class="av-vazio">' + (ex ? 'Ainda não há avaliações reais.' : 'Ainda não há avaliações.') + ' Seja a primeira pessoa a avaliar.</p>';
     } else {
       var barras = '';
       for (var i = 5; i >= 1; i--) {
