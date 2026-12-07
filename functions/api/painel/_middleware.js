@@ -7,6 +7,7 @@ export async function onRequest(ctx) {
   await preparar(env.DB);
   const caminho = new URL(request.url).pathname;
   if (request.method !== 'GET' && request.method !== 'HEAD' && !origemOk(request)) return json({ erro: 'origem' }, 403);
+  if (+(request.headers.get('content-length') || 0) > 32768) return json({ erro: 'grande_demais' }, 413);
   if (caminho !== '/api/painel/login') {
     const s = await sessaoValida(request, env);
     if (!s) return json({ erro: 'sessao' }, 401);
