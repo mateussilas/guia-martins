@@ -46,7 +46,7 @@
     if (d.total) document.querySelectorAll('[data-nota-exemplo]').forEach(function (e) { e.hidden = true; });
     if (!d.total) {
       resumo.innerHTML = (ex ? '<div class="av-media av-exemplo"><span class="av-num">' + ex[0] + '</span>' + estrelas(+ex[0].replace(',', '.'), 'grandes') +
-        '<span class="av-total">Nota de exemplo (' + ex[1] + ' avaliações fictícias), só para demonstração</span></div>' : '') +
+        '<span class="av-total">Nota de exemplo, só para demonstração</span></div>' : '') +
         '<p class="av-vazio">' + (ex ? 'Ainda não há avaliações reais.' : 'Ainda não há avaliações.') + ' Seja a primeira pessoa a avaliar.</p>';
     } else {
       var barras = '';

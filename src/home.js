@@ -57,6 +57,7 @@
     vis.forEach(function (l) { set[l.slug] = 1; });
     itens.forEach(function (li) { li.hidden = !set[li.dataset.slug]; });
     contagem.textContent = vis.length;
+    if (!vis.length && !vazio.firstChild) vazio.innerHTML = '<p>Nenhum lugar com esses filtros.</p><button type="button" class="btn btn-pri" id="limpar">Ver todos os lugares</button>';
     vazio.hidden = vis.length > 0;
     grade.hidden = estado.modo !== 'lista' || vis.length === 0;
     mapaEl.hidden = estado.modo !== 'mapa' || vis.length === 0;
@@ -156,7 +157,7 @@
     } else montar();
   }
 
-  $('#limpar').addEventListener('click', function () { estado = { cat: 'todos', q: '', abertos: false, modo: estado.modo }; q.value = ''; chave.setAttribute('aria-checked', 'false'); atualizar(true); });
+  vazio.addEventListener('click', function (e) { if (!e.target.closest('#limpar')) return; estado = { cat: 'todos', q: '', abertos: false, modo: estado.modo }; q.value = ''; chave.setAttribute('aria-checked', 'false'); atualizar(true); });
 
   // entrada animada só na primeira visita da sessão
   var primeira = true;

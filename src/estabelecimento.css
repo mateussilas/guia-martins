@@ -97,31 +97,33 @@ html{scroll-padding-top:136px}
 .est-destaques small{display:block;margin-top:3px;font-size:14.5px;font-weight:600;color:var(--price)}
 
 /* ---------- cardápio ---------- */
-.menu-abas{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:2px 20px 10px}
+.menu-abas{position:sticky;top:122px;z-index:800;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -20px 10px;padding:10px 20px;background:var(--bg);box-shadow:0 1px 0 var(--ln)}
 .menu-abas::-webkit-scrollbar{display:none}
 .menu-abas a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font-size:15px;font-weight:500;text-decoration:none;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 .menu-abas a span{font-size:12.5px;color:var(--mut)}
 .menu-abas a.ativo{background:var(--verde);border-color:var(--verde);color:var(--creme)}
 .menu-abas a.ativo span{color:rgba(245,240,230,.65)}
 [data-theme=dark] .menu-abas a.ativo{background:var(--ouro);border-color:var(--ouro);color:#10201A}
-@media (min-width:700px){.menu-abas{flex-wrap:wrap;margin:0 0 10px;padding:2px 0 10px;overflow:visible}}
-.menu-secao{padding-top:26px}
+@media (min-width:700px){.menu-abas{flex-wrap:wrap;margin:0 0 10px;padding:10px 0;overflow:visible}}
+.menu-secao{padding-top:30px;scroll-margin-top:190px}
 .menu-secao h3{display:flex;align-items:center;gap:14px;margin:0 0 6px;font-family:var(--serif);font-size:27px;font-weight:500;color:var(--tit)}
 .menu-secao h3::after{content:"";flex:1;height:1px;background:var(--ln)}
 .menu-itens{list-style:none;margin:0;padding:0}
 .menu-item{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid color-mix(in srgb,var(--ln) 70%,transparent)}
 .menu-item:last-child{border-bottom:0}
-.menu-item.com-foto{grid-template-columns:88px minmax(0,1fr)}
-@media (min-width:700px){.menu-item.com-foto{grid-template-columns:112px minmax(0,1fr)}}
-.menu-foto-btn{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px;overflow:hidden;align-self:start}
-.menu-foto{display:block;width:100%;aspect-ratio:1;object-fit:cover;transition:transform .5s var(--e-out)}
+.menu-item.com-foto{grid-template-columns:minmax(0,1fr) 112px;align-items:start}
+@media (min-width:700px){.menu-item.com-foto{grid-template-columns:minmax(0,1fr) 168px;gap:24px}}
+.menu-item.com-foto .menu-foto-btn{order:2}
+.menu-foto-btn{padding:0;border:0;background:var(--sf2);cursor:zoom-in;border-radius:var(--r-m);overflow:hidden;align-self:start;box-shadow:0 6px 18px rgba(25,61,50,.1)}
+.menu-foto{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;transition:transform .6s var(--e-out)}
+@media (min-width:700px){.menu-foto{aspect-ratio:4/3}}
 .menu-foto-btn:hover .menu-foto{transform:scale(1.05)}
 .menu-linha{display:flex;align-items:baseline;gap:10px}
-.menu-nome{margin:0;font-family:var(--serif);font-size:21px;font-weight:500;line-height:1.2;color:var(--ink)}
+.menu-nome{margin:0;font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.2;color:var(--tit)}
 .menu-pontos{flex:1;min-width:20px;border-bottom:1.5px dotted color-mix(in srgb,var(--mut) 55%,transparent);transform:translateY(-5px)}
-.menu-preco{flex:none;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--price);white-space:nowrap}
+.menu-preco{flex:none;font-size:16.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--price);white-space:nowrap}
 .menu-selo{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:4px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:color-mix(in srgb,var(--ouro) 24%,transparent);color:var(--sobre)}
-.menu-desc{margin:6px 0 0;font-size:15.5px;line-height:1.55;color:var(--mut);max-width:620px}
+.menu-desc{margin:6px 0 0;font-size:16px;line-height:1.6;color:color-mix(in srgb,var(--ink) 80%,var(--bg));max-width:620px}
 .menu-info{margin:8px 0 0;font-size:14px;color:var(--mut);font-style:italic}
 .menu-var{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .menu-var li{display:inline-flex;align-items:baseline;gap:8px;padding:7px 12px;border-radius:8px;background:var(--sf);border:1px solid var(--ln);font-size:14.5px}

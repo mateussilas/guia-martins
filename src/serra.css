@@ -403,3 +403,6 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 .menu-cats a{font-size:15.5px;min-height:44px}
 .rodape nav a{font-size:15.5px;min-height:40px}
 .abas a{font-size:12px}
+
+/* nota de exemplo nos cartões */
+.cartao-nota .nota-ex{margin-left:5px;padding:1px 5px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--sf2);color:var(--mut)}
