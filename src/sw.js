@@ -13,6 +13,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // painel, API e dados internos nunca ficam guardados no aparelho
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/painel') || url.pathname.startsWith('/_dados/') || url.pathname.startsWith('/admin')) return;
   if (req.mode === 'navigate') {
     // páginas: rede primeiro, cópia guardada se não houver sinal
     e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(req, c)); return r; })
