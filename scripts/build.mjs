@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import * as PS from './passeios.mjs';
+import { criarFicha, precoItem, COMODIDADES } from './ficha.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -47,6 +48,8 @@ const ICON = {
   rota: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
   insta: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  compartilhar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v6a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6M12 3v12M7.5 7.5 12 3l4.5 4.5"/></svg>',
   livro: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
   relogio: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -96,7 +99,12 @@ for (const f of files) {
   d.cardapio = (d.cardapio || []).filter((s) => s && s.secao && (s.itens || []).length);
   d.fotos = (d.fotos || []).filter((x) => x && x.imagem);
   d.horarios = (d.horarios || []).filter((x) => x && x.abre && x.fecha);
-  const precos = d.cardapio.flatMap((s) => s.itens.map((i) => +i.preco).filter((n) => n > 0));
+  // "a partir de": desconsidera bebidas quando há outros itens com preço
+  const naoBebida = d.cardapio.filter((s) => !/bebida|drink|suco|refrigerante/i.test(s.secao));
+  const precos = (naoBebida.length ? naoBebida : d.cardapio).flatMap((s) => s.itens.map(precoItem).filter((n) => n > 0));
+  d.especialidades = (d.especialidades || []).map((x) => String(x || '').trim()).filter(Boolean);
+  d.comodidades = (d.comodidades || []).filter((x) => COMODIDADES[x]);
+  for (const s of d.cardapio) for (const it of s.itens) it.fotoOk = it.foto ? await img(it.foto) : null;
   d.desde = precos.length ? Math.min(...precos) : null;
   d.casa = d.cardapio.flatMap((s) => s.itens).find((i) => i.destaque) || (d.cardapio[0] && d.cardapio[0].itens[0]) || null;
   d.fotosOk = [];
@@ -220,7 +228,7 @@ const arteSerraPonto = (tp, i = 0) => {
 };
 
 function faixaPreco(l) {
-  const precos = l.cardapio.flatMap((s) => s.itens.map((i) => +i.preco).filter((n) => n > 0));
+  const precos = l.cardapio.flatMap((s) => s.itens.map(precoItem).filter((n) => n > 0));
   if (!precos.length) return null;
   const media = precos.reduce((a, b) => a + b, 0) / precos.length;
   const lim = l.cat === 'pousada' ? [150, 300, 500] : [25, 50, 90];
@@ -501,120 +509,16 @@ function horariosTexto(l) {
 }
 
 function lugarPage(l) {
-  const c = CAT[l.cat];
-  const fotos = l.fotosOk;
-  const slides = fotos.length
-    ? fotos.map((f, i) => `<button type="button" class="slide" data-foto="${i}" aria-label="Ampliar foto ${i + 1} de ${fotos.length}: ${esc(f.legenda)}">${picture(f, f.legenda, '(min-width: 900px) 60vw, 100vw', '', i === 0)}</button>`).join('')
-    : `<div class="slide slide-arte" style="--tile:${c.cor}">${dish(l.cat)}</div>`;
-  const lbData = JSON.stringify(fotos.map((f) => ({ src: f.l, srcset: f.srcset, w: f.w, h: f.h, alt: f.legenda }))).replace(/</g, '\\u003c');
-  const hor = horariosTexto(l);
-  const end = [l.endereco, l.bairro && !String(l.endereco || '').includes(l.bairro) ? l.bairro : '', SITE.cidade].filter(Boolean).join(', ');
-  const rota = `https://www.google.com/maps/dir/?api=1&destination=${l.latitude},${l.longitude}`;
-  const acoes = [
-    l.whatsapp ? `<a class="acao acao-pri" href="${wa(l.whatsapp, `Olá! Vi vocês no ${SITE.nome}.`)}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp</span></a>` : '',
-    `<a class="acao" href="${rota}" target="_blank" rel="noopener">${ICON.rota}<span>Como chegar</span></a>`,
-    (l.telefone || l.whatsapp) ? `<a class="acao" href="tel:+${String(l.telefone || l.whatsapp).replace(/\D/g, '')}">${ICON.tel}<span>Ligar</span></a>` : '',
-    l.instagram ? `<a class="acao" href="https://instagram.com/${esc(l.instagram.replace('@', ''))}" target="_blank" rel="noopener">${ICON.insta}<span>Instagram</span></a>` : ''
-  ].filter(Boolean).join('');
-  const nItens = l.cardapio.reduce((a, s) => a + s.itens.length, 0);
-  const folhas = [
-    `<div class="folha capa" style="--tile:${c.cor}"><div class="folha-in"><span class="capa-moldura"></span>${l.logoOk ? `<img class="capa-logo" src="${l.logoOk.s}" alt="" width="120" height="120">` : `<span class="capa-prato">${dish(l.cat)}</span>`}<span class="capa-nome">${esc(l.nome)}</span><span class="capa-traco"></span><span class="capa-sub">${l.cat === 'pousada' ? 'Diárias' : 'Cardápio'}</span><span class="capa-local">${esc(SITE.cidade)}</span></div></div>`,
-    ...l.cardapio.map((s, i) => `<div class="folha papel"><div class="folha-in"><span class="papel-moldura"></span><span class="papel-topo">${esc(l.nome)}</span><h3>${esc(s.secao)}</h3><span class="ornamento"><i></i><b></b><i></i></span><ul class="pratos-lista">${s.itens.map((it) => `<li><div class="linha-prato"><span class="nome-prato">${esc(it.nome)}</span><span class="pontos"></span><span class="preco">${brl(it.preco)}</span></div>${it.descricao ? `<p>${esc(it.descricao)}</p>` : ''}</li>`).join('')}</ul><span class="folio">${i + 1}</span></div></div>`),
-    `<div class="folha papel fim"><div class="folha-in"><span class="papel-moldura"></span><span class="fim-titulo">Bom apetite</span><p>${hor.filter((h) => h.txt !== 'Fechado').slice(0, 3).map((h) => esc(`${h.dia}: ${h.txt}`)).join('<br>')}</p><p>${esc(end)}</p>${l.exemplo ? '<p class="fim-nota">Preços de exemplo.</p>' : '<p class="fim-nota">Preços sujeitos a alteração.</p>'}</div></div>`
-  ].join('');
-  const lista = l.cardapio.map((s) => `<h3>${esc(s.secao)}</h3><ul>${s.itens.map((it) => `<li><span><strong>${esc(it.nome)}</strong>${it.descricao ? `<small>${esc(it.descricao)}</small>` : ''}</span><span class="preco">${brl(it.preco)}</span></li>`).join('')}</ul>`).join('');
-
-  const body = `${topo(true)}
-<main id="conteudo" class="lugar" data-lat="${+l.latitude}" data-lng="${+l.longitude}" data-nome="${esc(l.nome)}" data-h24="${l.aberto_24h ? 1 : 0}">
-  <section class="galeria ${fotos.length >= 3 ? 'galeria-mosaico' : ''}" aria-label="Fotos de ${esc(l.nome)}">
-    <div class="galeria-trilho" id="trilho">${slides}</div>
-    ${fotos.length > 1 ? `<span class="galeria-contador" id="contador">1 de ${fotos.length}</span>` : ''}
-    ${fotos.length > 5 ? `<button type="button" class="btn galeria-todas" data-foto="0">Ver as ${fotos.length} fotos</button>` : ''}
-  </section>
-
-  <div class="wrap lugar-grade">
-    <div class="lugar-principal">
-      <p class="lugar-cat">${esc(l.catLabel)}, ${esc(l.bairro)}</p>
-      <h1>${esc(l.nome)}</h1>
-      ${PS.notaLinha()}
-      <p class="status-linha" id="status" data-h='${esc(JSON.stringify(l.horarios))}'><span class="ponto"></span><span class="status-txt">Horário</span><span class="status-sub"></span></p>
-      ${l.descricao ? `<p class="lugar-desc">${esc(l.descricao)}</p>` : ''}
-      <div class="acoes">${acoes}</div>
-
-      ${l.casa ? `<div class="casa"><span class="casa-arte" style="--tile:${c.cor}">${dish(l.cat)}</span><span class="casa-txt"><span class="casa-rotulo">${l.cat === 'pousada' ? 'Destaque' : 'Prato da casa'}</span><span class="casa-nome">${esc(l.casa.nome)}</span><span class="casa-preco">${brl(l.casa.preco)}</span></span></div>` : ''}
-
-      ${l.cardapio.length ? `<section class="bloco" aria-labelledby="t-cardapio">
-        <h2 id="t-cardapio">${l.cat === 'pousada' ? 'Preços' : 'Cardápio'}</h2>
-        <button type="button" class="capa-botao" id="abrir-livro">
-          <span class="mini-livro" aria-hidden="true"><span>${esc(l.nome)}</span></span>
-          <span class="capa-botao-txt"><span class="capa-botao-titulo">${l.cat === 'pousada' ? 'Ver diárias e preços' : 'Abrir o cardápio'}</span><span class="capa-botao-sub">${l.cardapio.length} ${l.cardapio.length === 1 ? 'seção' : 'seções'}, ${nItens} itens. ${l.cat === 'pousada' ? 'Folheie como um livro.' : 'Folheie como um cardápio de verdade.'}</span></span>
-          ${ICON.livro}
-        </button>
-        <details class="cardapio-lista"><summary>${l.cat === 'pousada' ? 'Ver preços em lista' : 'Ver cardápio em lista'}</summary>${lista}</details>
-      </section>` : ''}
-
-      <section class="bloco" aria-labelledby="t-horario">
-        <h2 id="t-horario">Horário</h2>
-        <dl class="horarios">${hor.map((h) => `<div${h.d ? ` data-dia="${h.d}"` : ''}><dt>${h.dia}</dt><dd>${esc(h.txt)}</dd></div>`).join('')}</dl>
-      </section>
-
-      ${PS.blocoAvaliacoes('lugar/' + l.slug, l.nome, esc)}
-
-      <section class="bloco" aria-labelledby="t-local">
-        <h2 id="t-local">Onde fica</h2>
-        <div class="mapa-lugar" id="mapa-lugar" role="img" aria-label="Mapa com a localização de ${esc(l.nome)}"></div>
-        <p class="endereco">${ICON.pin}${esc(end)}</p>
-        <a class="btn btn-sec" href="${rota}" target="_blank" rel="noopener">${ICON.rota}Abrir rota no Google Maps</a>
-      </section>
-      ${l.exemplo ? '<p class="aviso-exemplo">Este lugar mostra dados de exemplo.</p>' : ''}
-    </div>
-    <aside class="lugar-lado" aria-label="Contato rápido">
-      <div class="lado-card">
-        <p class="lado-nome">${esc(l.nome)}</p>
-        <p class="status-linha" data-espelho><span class="ponto"></span><span class="status-txt"></span></p>
-        <div class="acoes acoes-col">${acoes}</div>
-      </div>
-    </aside>
-  </div>
-</main>
-
-<dialog class="livro" id="livro" aria-label="Cardápio de ${esc(l.nome)}">
-  <div class="livro-topo"><span>${esc(l.nome)}</span><button type="button" class="btn-icone claro" data-fechar aria-label="Fechar cardápio">${ICON.fechar}</button></div>
-  <div class="livro-palco"><div class="livro-bloco" id="bloco">${folhas}</div></div>
-  <div class="livro-ctrl"><button type="button" class="btn-icone claro grande" data-ant aria-label="Página anterior">${ICON.voltar}</button><span id="pagina" aria-live="polite">Capa</span><button type="button" class="btn-icone cheio grande" data-prox aria-label="Próxima página">${ICON.prox}</button></div>
-</dialog>
-
-<dialog class="lightbox" id="lightbox" aria-label="Fotos de ${esc(l.nome)}">
-  <div class="livro-topo"><span id="lb-txt"></span><button type="button" class="btn-icone claro" data-fechar aria-label="Fechar fotos">${ICON.fechar}</button></div>
-  <div class="lb-palco"><img id="lb-img" alt=""></div>
-  <div class="livro-ctrl"><button type="button" class="btn-icone claro grande" data-ant aria-label="Foto anterior">${ICON.voltar}</button><span id="lb-num"></span><button type="button" class="btn-icone cheio grande" data-prox aria-label="Próxima foto">${ICON.prox}</button></div>
-</dialog>
-${rodape()}
-<script id="fotos" type="application/json">${lbData}</script>`;
-
-  const ld = {
-    '@context': 'https://schema.org', '@type': c.tipo, name: l.nome, description: l.descricao || undefined,
-    address: { '@type': 'PostalAddress', streetAddress: l.endereco || undefined, addressLocality: 'Martins', addressRegion: 'RN', addressCountry: 'BR' },
-    geo: { '@type': 'GeoCoordinates', latitude: +l.latitude, longitude: +l.longitude },
-    telephone: l.telefone || (l.whatsapp ? '+' + l.whatsapp : undefined),
-    image: fotos.map((f) => URL_BASE + f.l), url: `${URL_BASE}/lugar/${l.slug}/`,
-    servesCuisine: c.tipo === 'LodgingBusiness' ? undefined : c.frase,
-    hasMenu: l.cardapio.length && c.tipo !== 'LodgingBusiness' ? { '@type': 'Menu', hasMenuSection: l.cardapio.map((s) => ({ '@type': 'MenuSection', name: s.secao, hasMenuItem: s.itens.map((it) => ({ '@type': 'MenuItem', name: it.nome, description: it.descricao || undefined, offers: { '@type': 'Offer', price: +it.preco, priceCurrency: 'BRL' } })) })) } : undefined
-  };
-  return layout({
-    title: `${l.nome}: cardápio, preços e fotos | ${SITE.nome}`,
-    desc: `${l.catLabel} em ${l.bairro}, Martins RN. ${l.descricao || ''} Veja o cardápio com preços, fotos, horário, WhatsApp e como chegar.`.trim(),
-    body, canonical: `/lugar/${l.slug}/`, og: fotos[0] ? fotos[0].og : '/og.jpg', jsonld: JSON.stringify(ld), bodyClass: 'pg-lugar',
-    scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><script src="/vendor/leaflet.js" defer></script><script src="/lugar.js?v=${VERSION}" defer></script>`
-  });
+  return FICHA.lugar(l);
 }
 
 const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish, marcaHTML };
+const FICHA = criarFicha({ ...H, PS, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares });
 
 // ---------- montar ----------
 // estáticos
 const cp = (from, to) => { fs.mkdirSync(path.dirname(path.join(DIST, to)), { recursive: true }); fs.copyFileSync(from, path.join(DIST, to)); };
-for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'admin.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'admin.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2');
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2'), 'fonts/geist-latin-ext-wght-normal.woff2');
 for (const v of ['400-normal', '400-italic', '500-normal', '600-normal']) cp(path.join(ROOT, `node_modules/@fontsource/eb-garamond/files/eb-garamond-latin-${v}.woff2`), `fonts/eb-garamond-latin-${v}.woff2`);
@@ -644,7 +548,7 @@ write('manifest.webmanifest', JSON.stringify({
 write('index.html', home());
 for (const l of lugares) write(`lugar/${l.slug}/index.html`, lugarPage(l));
 write('passeios/index.html', PS.paginaLista(pontos, H));
-for (const p of pontos) write(`passeios/${p.slug}/index.html`, PS.paginaPonto(p, H));
+for (const p of pontos) write(`passeios/${p.slug}/index.html`, FICHA.ponto(p, pontos));
 write('mapa/index.html', PS.paginaMapa(lugares, pontos, H));
 write('admin/index.html', PS.paginaAdmin(H));
 write('404.html', layout({ title: `Página não encontrada | ${SITE.nome}`, desc: 'Página não encontrada.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Essa página não existe.</h1><p>O endereço pode ter mudado. Veja todos os lugares na página inicial.</p><a class="btn btn-pri" href="/">Ver todos os lugares</a></main>${rodape()}` }));
