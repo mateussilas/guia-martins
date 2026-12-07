@@ -14,16 +14,26 @@
     sair: svg('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>'),
     site: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
     olho: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+    pessoas: svg('<path d="M4 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1"/><circle cx="10" cy="8" r="3.5"/><path d="M17 11a3 3 0 1 0-1-5.8M20 20v-1a4 4 0 0 0-3-3.9"/>'),
+    dinheiro: svg('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/>'),
+    mais: svg('<path d="M12 5v14M5 12h14"/>'),
+    voltar: svg('<path d="M15 5l-7 7 7 7"/>'),
+    baixar: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
     cadeado: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
   };
   var ROTAS = {
-    inicio: { titulo: 'Visão geral', icone: IC.inicio, render: telaInicio },
+    inicio: { titulo: 'Visão geral', curto: 'Início', icone: IC.inicio, render: telaInicio },
+    assinantes: { titulo: 'Assinantes', icone: IC.pessoas, render: telaAssinantes },
+    financeiro: { titulo: 'Financeiro', icone: IC.dinheiro, render: telaFinanceiro },
+    planos: { titulo: 'Planos', icone: IC.pessoas, render: telaPlanos, grupo: 'assinantes', oculta: true },
     avaliacoes: { titulo: 'Avaliações', icone: IC.aval, render: telaAvaliacoes },
-    atividades: { titulo: 'Registro de atividades', icone: IC.ativ, render: telaAtividades }
+    atividades: { titulo: 'Registro de atividades', curto: 'Atividades', icone: IC.ativ, render: telaAtividades }
   };
   var ACOES = {
     login: 'Entrou no painel', login_falhou: 'Tentativa com senha incorreta', login_bloqueado: 'Acesso bloqueado por excesso de tentativas',
-    logout: 'Saiu do painel', avaliacao_aprovar: 'Aprovou um comentário', avaliacao_ocultar: 'Ocultou um comentário', avaliacao_apagar: 'Apagou uma avaliação'
+    logout: 'Saiu do painel', avaliacao_aprovar: 'Aprovou um comentário', avaliacao_ocultar: 'Ocultou um comentário', avaliacao_apagar: 'Apagou uma avaliação',
+    plano_criar: 'Criou um plano', plano_editar: 'Editou um plano', assinante_criar: 'Cadastrou um assinante', assinante_editar: 'Editou um assinante',
+    assinante_status: 'Mudou a situação de um assinante', assinante_apagar: 'Apagou um assinante', pagamento_registrar: 'Registrou um pagamento', pagamento_estornar: 'Estornou um pagamento'
   };
   var sessao = null;
 
@@ -88,8 +98,9 @@
 
   // ---------- estrutura do painel ----------
   function navLinks(cls) {
-    return Object.keys(ROTAS).map(function (k) {
-      return '<a class="' + cls + '" href="#/' + k + '" data-rota="' + k + '">' + ROTAS[k].icone + '<span>' + esc(ROTAS[k].titulo === 'Registro de atividades' && cls === 'pn-aba' ? 'Atividades' : ROTAS[k].titulo) + '</span>' + (k === 'avaliacoes' ? '<b class="pn-badge" data-badge hidden></b>' : '') + '</a>';
+    return Object.keys(ROTAS).filter(function (k) { return !ROTAS[k].oculta; }).map(function (k) {
+      return '<a class="' + cls + '" href="#/' + k + '" data-rota="' + k + '">' + ROTAS[k].icone + '<span>' + esc(cls === 'pn-aba' && ROTAS[k].curto ? ROTAS[k].curto : ROTAS[k].titulo) + '</span>' +
+        (k === 'avaliacoes' ? '<b class="pn-badge" data-badge hidden></b>' : k === 'assinantes' ? '<b class="pn-badge pn-badge-alerta" data-badge-ass hidden></b>' : '') + '</a>';
     }).join('');
   }
   function montar() {
@@ -110,33 +121,43 @@
     api('sair', { method: 'POST' }).then(function () { sessao = null; location.hash = ''; telaLogin('Você saiu do painel.'); }).catch(function () {});
   }
   function rota() {
-    var k = (location.hash.replace(/^#\/?/, '') || 'inicio').split('?')[0];
-    if (!ROTAS[k]) k = 'inicio';
-    return k;
+    var partes = (location.hash.replace(/^#\/?/, '') || 'inicio').split('?')[0].split('/');
+    var k = ROTAS[partes[0]] ? partes[0] : 'inicio';
+    return { k: k, p: partes[1] || '' };
   }
   function render() {
     if (!sessao) return;
-    var k = rota(), R = ROTAS[k];
+    var rt = rota(), k = rt.k, R = ROTAS[k], grupo = R.grupo || k;
     document.title = R.titulo + ' | Painel Guia Martins';
     var t = document.getElementById('pn-titulo'); t.textContent = R.titulo;
-    app.querySelectorAll('[data-rota]').forEach(function (a) { if (a.dataset.rota === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    app.querySelectorAll('[data-rota]').forEach(function (a) { if (a.dataset.rota === grupo) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var main = document.getElementById('pn-main');
     main.innerHTML = '<div class="pn-carregando">Carregando…</div>';
-    R.render(main);
+    window.scrollTo(0, 0);
+    R.render(main, rt.p);
   }
-  function badge(n) {
-    app.querySelectorAll('[data-badge]').forEach(function (b) { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; });
+  function badge(n, attr) {
+    app.querySelectorAll('[' + (attr || 'data-badge') + ']').forEach(function (b) { b.hidden = !n; b.textContent = n > 99 ? '99+' : n; });
   }
 
   // ---------- visão geral ----------
   function telaInicio(main) {
-    api('resumo').then(function (x) {
+    Promise.all([api('resumo'), api('financeiro')]).then(function (rs) {
+      var x = rs[0], f = rs[1].dados || {};
       var d = x.dados, a = d.avaliacoes || {};
+      var atr = (f.atrasadas || []).length;
+      badge(atr, 'data-badge-ass');
       badge(a.pendentes);
       var cats = Object.keys(d.porCategoria || {}).sort(function (p, q) { return d.porCategoria[q] - d.porCategoria[p]; });
       var maxCat = cats.length ? d.porCategoria[cats[0]] : 1;
       main.innerHTML =
-        '<section class="pn-kpis" aria-label="Indicadores">' +
+        '<section class="pn-kpis" aria-label="Assinaturas e recebimentos">' +
+        kpi('Assinantes ativos', (f.contagem || {}).ativa || 0, ((f.contagem || {}).teste ? f.contagem.teste + ' em teste · ' : '') + '<a href="#/assinantes">Ver assinantes</a>') +
+        kpi('Recebido em ' + nomeMes(f.mes), brl(f.recebidoMes || 0), (f.pagamentosMes || 0) + ' pagamento(s) registrado(s)', '', true) +
+        kpi('Em atraso', brl(f.emAberto || 0), atr ? atr + ' empresa(s) · <a href="#/financeiro">Ver quem</a>' : 'nenhuma empresa atrasada', atr ? 'perigo' : '', true) +
+        kpi('Vencem nos próximos 7 dias', (f.vencendo || []).length, 'assinatura(s)') +
+        '</section>' +
+        '<section class="pn-kpis" aria-label="Site">' +
         kpi('Estabelecimentos no site', d.lugares, d.lugaresExemplo ? d.lugaresExemplo + ' de exemplo' : 'todos reais') +
         kpi('Passeios e pontos turísticos', d.pontos, 'publicados') +
         kpi('Comentários aguardando', a.pendentes, a.pendentes ? '<a href="#/avaliacoes">Moderar agora</a>' : 'nada pendente', a.pendentes ? 'alerta' : '') +
@@ -151,12 +172,12 @@
         '</section></div>' +
         '<section class="pn-cartao pn-cartao-verde"><div><h2>Conteúdo do site</h2><p>Lugares, fotos, cardápios, preços e passeios continuam sendo editados no Pages CMS. Cada alteração salva publica o site em cerca de 1 minuto.</p></div>' +
         '<a class="pn-btn pn-btn-ouro" href="https://app.pagescms.org/mateussilas/guia-martins" target="_blank" rel="noopener">Abrir o Pages CMS</a></section>' +
-        '<p class="pn-nota">Próximas etapas do painel: assinantes e pagamentos, e estatísticas de acesso.</p>';
+        '<p class="pn-nota">Próxima etapa do painel: estatísticas de acesso ao site.</p>';
       main.querySelectorAll('.pn-barra i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
     }).catch(function () {});
   }
-  function kpi(rot, valor, sub, cls) {
-    return '<article class="pn-kpi ' + (cls || '') + '"><p class="pn-kpi-rot">' + esc(rot) + '</p><p class="pn-kpi-num">' + esc(valor == null ? '–' : valor) + '</p><p class="pn-kpi-sub">' + sub + '</p></article>';
+  function kpi(rot, valor, sub, cls, dinheiro) {
+    return '<article class="pn-kpi ' + (cls || '') + (dinheiro ? ' pn-kpi-din' : '') + '"><p class="pn-kpi-rot">' + esc(rot) + '</p><p class="pn-kpi-num">' + esc(valor == null ? '–' : valor) + '</p><p class="pn-kpi-sub">' + sub + '</p></article>';
   }
 
   // ---------- avaliações ----------
@@ -206,6 +227,383 @@
             var alerta = r.acao === 'login_falhou' || r.acao === 'login_bloqueado';
             return '<tr' + (alerta ? ' class="alerta"' : '') + '><td>' + esc(data(r.quando)) + '</td><td>' + esc(ACOES[r.acao] || r.acao) + '</td><td>' + esc(r.alvo || '–') + '</td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="pn-cartao pn-vazio-grande">Nada registrado ainda.</div>');
+    }).catch(function () {});
+  }
+
+  // ---------- utilidades de dinheiro e datas ----------
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var PERIODOS = { mensal: ['Mensal', 1], trimestral: ['Trimestral', 3], semestral: ['Semestral', 6], anual: ['Anual', 12] };
+  var FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', transferencia: 'Transferência', cartao: 'Cartão', boleto: 'Boleto', outro: 'Outro' };
+  var STATUS = { ativa: 'Ativa', teste: 'Em teste', pausada: 'Pausada', cancelada: 'Cancelada' };
+  var SIT = { em_dia: ['Em dia', 'ok'], vence_logo: ['Vence em breve', 'aviso'], atrasada: ['Atrasada', 'perigo'], cortesia: ['Cortesia', 'neutro'], teste: ['Em teste', 'neutro'], pausada: ['Pausada', 'neutro'], cancelada: ['Cancelada', 'apagado'] };
+  function brl(c) { return (Number(c || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  // "1.234,56", "1234,56", "1234.56", "R$ 50" -> centavos; null se não der para ler sem ambiguidade
+  function lerValor(txt) {
+    var s = String(txt || '').replace(/R\$|\s/g, '');
+    if (!s) return null;
+    if (s.indexOf(',') >= 0) { if (!/^\d{1,3}(\.\d{3})*,\d{1,2}$|^\d+,\d{1,2}$/.test(s)) return null; s = s.replace(/\./g, '').replace(',', '.'); }
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    else if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+    var c = Math.round(parseFloat(s) * 100);
+    return isFinite(c) && c <= 100000000 ? c : null;
+  }
+  function valorCampo(c) { return c == null ? '' : (c / 100).toFixed(2).replace('.', ','); }
+  function dataBR(iso) { if (!iso) return '–'; var p = String(iso).slice(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function nomeMes(ym, longo) { if (!ym) return ''; var p = ym.split('-'); return (longo ? MESES_LONGOS : MESES)[+p[1] - 1] + (longo ? ' de ' : '/') + p[0]; }
+  function somaMeses(ym, n) { var p = ym.split('-'), t = +p[0] * 12 + (+p[1] - 1) + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); }
+  function nomeComp(ym, per) {
+    var n = (PERIODOS[per] || [0, 1])[1];
+    if (n === 1) return nomeMes(ym);
+    var fim = somaMeses(ym, n - 1), a = ym.split('-'), b = fim.split('-');
+    return MESES[+a[1] - 1] + (a[0] !== b[0] ? '/' + a[0] : '') + ' a ' + MESES[+b[1] - 1] + '/' + b[0];
+  }
+  function hojeISO() { return new Date().toLocaleDateString('en-CA', { timeZone: TZ }); }
+  function chaveNova() { return (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, '0'); }).join('')); }
+  function selo(sit) { var s = SIT[sit] || [sit, 'neutro']; return '<span class="pn-selo pn-selo-' + s[1] + '">' + esc(s[0]) + '</span>'; }
+  function opcoes(obj, atual) { return Object.keys(obj).map(function (k) { var v = obj[k]; return '<option value="' + esc(k) + '"' + (k === atual ? ' selected' : '') + '>' + esc(Array.isArray(v) ? v[0] : v) + '</option>'; }).join(''); }
+  function situacaoTexto(a) {
+    if (a.situacao === 'atrasada') return 'Venceu em ' + dataBR(a.vencimento) + ' (' + (-a.dias) + ' dia' + (a.dias === -1 ? '' : 's') + ')';
+    if (a.situacao === 'vence_logo') return a.dias === 0 ? 'Vence hoje' : 'Vence em ' + dataBR(a.vencimento) + ' (' + a.dias + ' dia' + (a.dias === 1 ? '' : 's') + ')';
+    if (a.situacao === 'em_dia') return 'Próximo vencimento: ' + dataBR(a.vencimento);
+    if (a.situacao === 'cortesia') return 'Sem cobrança';
+    return STATUS[a.status] || '';
+  }
+
+  // ---------- janela de formulário ----------
+  function janela(titulo, corpoHTML, aoEnviar, rotuloOk, perigo) {
+    var d = document.createElement('dialog');
+    d.className = 'pn-janela';
+    d.innerHTML = '<form method="dialog" novalidate><header><h2>' + esc(titulo) + '</h2><button type="button" class="pn-fechar" aria-label="Fechar">×</button></header>' +
+      '<div class="pn-janela-corpo">' + corpoHTML + '<p class="pn-msg" role="alert" data-msg></p></div>' +
+      '<footer><button type="button" class="pn-btn pn-btn-sec" data-cancelar>Cancelar</button><button type="submit" class="pn-btn ' + (perigo ? 'pn-btn-perigo-cheio' : 'pn-btn-pri') + '">' + esc(rotuloOk || 'Salvar') + '</button></footer></form>';
+    document.body.appendChild(d);
+    var f = d.querySelector('form'), msg = d.querySelector('[data-msg]'), ok = f.querySelector('[type=submit]');
+    var fechar = function () { d.close(); };
+    d.addEventListener('close', function () { d.remove(); });
+    d.querySelector('.pn-fechar').addEventListener('click', fechar);
+    d.querySelector('[data-cancelar]').addEventListener('click', fechar);
+    var ctl = {
+      el: d, form: f, fechar: fechar,
+      erro: function (t, campo) {
+        msg.textContent = t || ''; f.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+        if (campo && f.elements[campo]) { f.elements[campo].setAttribute('aria-invalid', 'true'); f.elements[campo].focus(); }
+      },
+      ocupado: function (sim) { ok.disabled = sim; ok.dataset.txt = ok.dataset.txt || ok.textContent; ok.textContent = sim ? 'Salvando…' : ok.dataset.txt; }
+    };
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (!ok.disabled) aoEnviar(ctl); });
+    d.showModal();
+    var primeiro = f.querySelector('input:not([type=hidden]):not([disabled]), select, textarea'); if (primeiro) primeiro.focus();
+    return ctl;
+  }
+  function campo(rot, html, ajuda, largo) { return '<label class="pn-campo' + (largo ? ' pn-campo-largo' : '') + '"><span>' + rot + '</span>' + html + (ajuda ? '<small>' + ajuda + '</small>' : '') + '</label>'; }
+  function entrada(nome, valor, extra) { return '<input name="' + nome + '" value="' + esc(valor == null ? '' : valor) + '" ' + (extra || '') + '>'; }
+  // mostra, ao lado do campo de valor, como o painel entendeu o número digitado
+  function previaValor(input) {
+    var p = input.parentNode.querySelector('.pn-previa');
+    var at = function () { var c = lerValor(input.value); p.textContent = input.value.trim() === '' ? '' : c == null ? 'Valor não reconhecido. Use, por exemplo, 150,00' : '= ' + brl(c); p.classList.toggle('erro', input.value.trim() !== '' && c == null); };
+    input.addEventListener('input', at); at();
+  }
+  function tratarErro(ctl, x) {
+    var d = x.dados || {};
+    if (d.erro === 'campo') ctl.erro(d.msg, d.campo);
+    else if (d.msg) ctl.erro(d.msg);
+    else if (x.status === 404) ctl.erro('Registro não encontrado. Atualize a página.');
+    else ctl.erro('Não foi possível salvar. Tente de novo.');
+  }
+
+  // ---------- assinantes ----------
+  var filtroAss = 'todos', buscaAss = '';
+  function telaAssinantes(main, param) {
+    if (param) return telaAssinante(main, +param);
+    api('assinantes').then(function (x) {
+      var itens = x.dados.itens || [];
+      var cont = { todos: itens.length, atrasada: 0, vence_logo: 0, em_dia: 0, outros: 0 };
+      itens.forEach(function (a) { if (cont[a.situacao] != null) cont[a.situacao]++; else cont.outros++; });
+      badge(cont.atrasada, 'data-badge-ass');
+      var filtros = [['todos', 'Todos'], ['atrasada', 'Atrasados'], ['vence_logo', 'Vencem em breve'], ['em_dia', 'Em dia'], ['outros', 'Teste, pausados e cancelados']];
+      main.innerHTML = '<div class="pn-barra-acoes"><div class="pn-busca"><input type="search" id="busca-ass" placeholder="Buscar empresa, responsável ou telefone" value="' + esc(buscaAss) + '" aria-label="Buscar assinante"></div>' +
+        '<a class="pn-btn pn-btn-sec" href="#/planos">Planos</a><button type="button" class="pn-btn pn-btn-pri" id="novo-ass">' + IC.mais + 'Novo assinante</button></div>' +
+        '<div class="pn-seg pn-seg-rolar" role="group" aria-label="Filtrar assinantes">' + filtros.map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filtroAss) + '">' + f[1] + ' <b>' + cont[f[0]] + '</b></button>'; }).join('') + '</div>' +
+        '<div id="lista-ass"></div>';
+      var lista = document.getElementById('lista-ass');
+      var desenhar = function () {
+        var q = buscaAss.toLowerCase().trim();
+        var vis = itens.filter(function (a) {
+          var okF = filtroAss === 'todos' || a.situacao === filtroAss || (filtroAss === 'outros' && ['atrasada', 'vence_logo', 'em_dia'].indexOf(a.situacao) < 0);
+          return okF && (!q || [a.empresa, a.responsavel, a.telefone, a.email].join(' ').toLowerCase().indexOf(q) >= 0);
+        });
+        if (!itens.length) { lista.innerHTML = '<div class="pn-cartao pn-vazio-grande"><p>Nenhum assinante cadastrado ainda.</p><p class="pn-ajuda">Cadastre a primeira empresa com o botão "Novo assinante". Se quiser, crie antes os planos em "Planos".</p></div>'; return; }
+        if (!vis.length) { lista.innerHTML = '<div class="pn-cartao pn-vazio-grande">Nenhum assinante com esse filtro.</div>'; return; }
+        lista.innerHTML = '<div class="pn-cartao pn-tabela-caixa"><table class="pn-tabela pn-tabela-ass"><thead><tr><th scope="col">Empresa</th><th scope="col">Contrato</th><th scope="col">Situação</th><th scope="col" class="pn-num">Em aberto</th><th scope="col"><span class="pn-so-leitor">Ações</span></th></tr></thead><tbody>' +
+          vis.map(function (a) {
+            return '<tr><td data-r="Empresa"><a class="pn-forte" href="#/assinantes/' + a.id + '">' + esc(a.empresa) + '</a>' + (a.responsavel ? '<small>' + esc(a.responsavel) + '</small>' : '') + '</td>' +
+              '<td data-r="Contrato">' + brl(a.valor_centavos) + ' <small>' + esc((PERIODOS[a.periodicidade] || [''])[0].toLowerCase()) + (a.plano_nome ? ' · ' + esc(a.plano_nome) : '') + '</small></td>' +
+              '<td data-r="Situação">' + selo(a.situacao) + '<small>' + esc(situacaoTexto(a)) + '</small></td>' +
+              '<td data-r="Em aberto" class="pn-num">' + (a.emAberto ? '<b class="pn-txt-perigo">' + brl(a.emAberto) + '</b>' : '–') + '</td>' +
+              '<td class="pn-acao-linha">' + (a.status === 'ativa' && a.valor_centavos > 0 ? '<button type="button" class="pn-btn pn-btn-sec pn-btn-peq" data-pagar="' + a.id + '">Registrar pagamento</button>' : '') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      };
+      desenhar();
+      document.getElementById('busca-ass').addEventListener('input', function (e) { buscaAss = e.target.value; desenhar(); });
+      main.querySelectorAll('[data-f]').forEach(function (b) { b.addEventListener('click', function () { filtroAss = b.dataset.f; main.querySelectorAll('[data-f]').forEach(function (o) { o.setAttribute('aria-pressed', o === b); }); desenhar(); }); });
+      document.getElementById('novo-ass').addEventListener('click', function () { formAssinante(null, function (id) { location.hash = '#/assinantes/' + id; }); });
+      lista.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pagar]'); if (!b) return;
+        var a = itens.filter(function (i) { return i.id === +b.dataset.pagar; })[0];
+        if (a) formPagamento(a, function () { telaAssinantes(main); });
+      });
+    }).catch(function () {});
+  }
+
+  function telaAssinante(main, id) {
+    api('assinantes?id=' + id).then(function (x) {
+      if (x.status !== 200) { main.innerHTML = '<div class="pn-cartao pn-vazio-grande">Assinante não encontrado. <a href="#/assinantes">Voltar à lista</a></div>'; return; }
+      var a = x.dados.assinante, pags = x.dados.pagamentos || [];
+      document.getElementById('pn-titulo').textContent = a.empresa;
+      var info = function (r, v) { return '<div><dt>' + r + '</dt><dd>' + v + '</dd></div>'; };
+      var podeApagar = !pags.length;
+      main.innerHTML = '<div id="ficha-ass"><a class="pn-voltar" href="#/assinantes">' + IC.voltar + 'Todos os assinantes</a>' +
+        '<section class="pn-cartao pn-ficha"><div class="pn-ficha-topo"><div>' + selo(a.situacao) + '<p class="pn-ficha-sit">' + esc(situacaoTexto(a)) + '</p></div>' +
+        '<div class="pn-acoes">' + (a.status === 'ativa' && a.valor_centavos > 0 ? '<button type="button" class="pn-btn pn-btn-pri" data-x="pagar">Registrar pagamento</button>' : '') +
+        '<button type="button" class="pn-btn pn-btn-sec" data-x="editar">Editar dados</button><button type="button" class="pn-btn pn-btn-sec" data-x="status">Mudar situação</button>' +
+        (podeApagar ? '<button type="button" class="pn-btn pn-btn-perigo" data-x="apagar">Apagar</button>' : '') + '</div></div>' +
+        '<dl class="pn-dados">' +
+        info('Valor contratado', brl(a.valor_centavos) + ' <small>' + esc((PERIODOS[a.periodicidade] || [''])[0].toLowerCase()) + '</small>') +
+        info('Plano', esc(a.plano_nome || '–')) +
+        info('Vencimento', 'todo dia ' + a.dia_vencimento) +
+        info('Início', dataBR(a.inicio)) +
+        info('Pago até', a.pagoAte ? esc(nomeComp(a.pagoAte, a.periodicidade)) : 'nenhum período quitado') +
+        info('Em aberto', a.emAberto ? '<b class="pn-txt-perigo">' + brl(a.emAberto) + '</b> <small>' + a.periodosAbertos + ' período(s)</small>' : brl(0)) +
+        info('Total já recebido', brl(x.dados.totalPago)) +
+        info('Responsável', esc(a.responsavel || '–')) +
+        info('Telefone', a.telefone ? '<a href="tel:' + esc(a.telefone.replace(/[^\d+]/g, '')) + '">' + esc(a.telefone) + '</a>' : '–') +
+        info('E-mail', a.email ? '<a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a>' : '–') +
+        info('CNPJ ou CPF', esc(a.documento || '–')) +
+        info('Página no site', a.lugar_slug ? '<a href="/lugar/' + esc(a.lugar_slug) + '/" target="_blank" rel="noopener">/lugar/' + esc(a.lugar_slug) + '/</a>' : '–') +
+        '</dl>' + (a.observacoes ? '<p class="pn-obs">' + esc(a.observacoes) + '</p>' : '') + '</section>' +
+        '<section class="pn-cartao pn-tabela-caixa"><h2 class="pn-tabela-tit">Pagamentos registrados</h2>' +
+        (pags.length ? '<table class="pn-tabela"><thead><tr><th scope="col">Referente a</th><th scope="col">Pago em</th><th scope="col">Forma</th><th scope="col" class="pn-num">Valor</th><th scope="col"><span class="pn-so-leitor">Ações</span></th></tr></thead><tbody>' +
+          pags.map(function (p) {
+            var aviso = !p.estornado && p.valor_devido_centavos && p.valor_centavos < p.valor_devido_centavos ? ' <small class="pn-txt-aviso">parcial: contrato era ' + brl(p.valor_devido_centavos) + '</small>' : '';
+            return '<tr class="' + (p.estornado ? 'estornado' : '') + '"><td data-r="Referente a">' + esc(nomeComp(p.competencia, a.periodicidade)) + (p.observacao ? '<small>' + esc(p.observacao) + '</small>' : '') + (p.estornado ? '<small class="pn-txt-perigo">Estornado: ' + esc(p.estorno_motivo || '') + '</small>' : '') + '</td>' +
+              '<td data-r="Pago em">' + dataBR(p.data_pagamento) + '</td><td data-r="Forma">' + esc(FORMAS[p.forma] || p.forma) + '</td>' +
+              '<td data-r="Valor" class="pn-num"><b>' + brl(p.valor_centavos) + '</b>' + aviso + '</td>' +
+              '<td class="pn-acao-linha">' + (p.estornado ? '' : '<button type="button" class="pn-btn pn-btn-perigo pn-btn-peq" data-estornar="' + p.id + '">Estornar</button>') + '</td></tr>';
+          }).join('') + '</tbody></table>' : '<p class="pn-vazio pn-pad">Nenhum pagamento registrado.</p>') + '</section></div>';
+      document.getElementById('ficha-ass').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-x],[data-estornar]'); if (!b) return;
+        var volta = function () { telaAssinante(main, id); };
+        if (b.dataset.estornar) { var p = pags.filter(function (q) { return q.id === +b.dataset.estornar; })[0]; if (p) formEstorno(p, a, volta); return; }
+        if (b.dataset.x === 'pagar') formPagamento(a, volta);
+        else if (b.dataset.x === 'editar') formAssinante(a, volta, !!pags.filter(function (q) { return !q.estornado; }).length);
+        else if (b.dataset.x === 'status') formStatus(a, volta);
+        else if (b.dataset.x === 'apagar') formApagar(a, function () { location.hash = '#/assinantes'; });
+      });
+    }).catch(function () {});
+  }
+
+  function formAssinante(a, depois, travado) {
+    a = a || {};
+    Promise.all([api('planos'), fetch('/_dados/catalogo.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { lugares: [] }; }).catch(function () { return { lugares: [] }; })]).then(function (rs) {
+      var planos = (rs[0].dados.itens || []).filter(function (p) { return p.ativo || p.id === a.plano_id; });
+      var lugares = rs[1].lugares || [];
+      var html = '<div class="pn-grade-form">' +
+        campo('Empresa *', entrada('empresa', a.empresa, 'required maxlength="120" autocomplete="off"'), '', true) +
+        campo('Responsável', entrada('responsavel', a.responsavel, 'maxlength="80" autocomplete="off"')) +
+        campo('Telefone ou WhatsApp', entrada('telefone', a.telefone, 'maxlength="30" inputmode="tel" autocomplete="off"')) +
+        campo('E-mail', entrada('email', a.email, 'type="email" maxlength="120" autocomplete="off"')) +
+        campo('CNPJ ou CPF', entrada('documento', a.documento, 'maxlength="30" autocomplete="off"')) +
+        campo('Página no site', '<select name="lugar_slug"><option value="">Nenhuma</option>' + lugares.map(function (l) { return '<option value="' + esc(l.slug) + '"' + (l.slug === a.lugar_slug ? ' selected' : '') + '>' + esc(l.nome) + (l.exemplo ? ' (exemplo)' : '') + '</option>'; }).join('') + '</select>', '', true) +
+        '<h3 class="pn-campo-largo pn-sub-form">Contrato</h3>' +
+        campo('Plano', '<select name="plano_id"><option value="">Sem plano</option>' + planos.map(function (p) { return '<option value="' + p.id + '"' + (p.id === a.plano_id ? ' selected' : '') + '>' + esc(p.nome) + '</option>'; }).join('') + '</select>', planos.length ? '' : 'Nenhum plano criado. Você pode criar em "Planos".') +
+        campo('Valor contratado (R$) *', entrada('valor', valorCampo(a.valor_centavos), 'required inputmode="decimal" autocomplete="off" placeholder="0,00"') + '<span class="pn-previa"></span>', 'Use 0 para cortesia (sem cobrança).') +
+        campo('Periodicidade *', '<select name="periodicidade"' + (travado ? ' disabled' : '') + '>' + opcoes(PERIODOS, a.periodicidade || 'mensal') + '</select>', travado ? 'Não pode mudar: já há pagamentos.' : '') +
+        campo('Dia do vencimento *', entrada('dia_vencimento', a.dia_vencimento || '', 'type="number" min="1" max="31" required inputmode="numeric"'), 'Em meses mais curtos, vence no último dia.') +
+        campo('Início da assinatura *', entrada('inicio', a.inicio || hojeISO(), 'type="date" required' + (travado ? ' disabled' : '')), travado ? 'Não pode mudar: já há pagamentos.' : 'O primeiro período cobrado começa neste mês.') +
+        campo('Situação *', '<select name="status">' + opcoes(STATUS, a.status || 'ativa') + '</select>', 'Só assinaturas ativas geram cobrança.') +
+        campo('Observações', '<textarea name="observacoes" rows="3" maxlength="1000">' + esc(a.observacoes || '') + '</textarea>', '', true) + '</div>';
+      var ctl = janela(a.id ? 'Editar assinante' : 'Novo assinante', html, function (c) {
+        var f = c.form.elements, valor = lerValor(f.valor.value);
+        if (f.empresa.value.trim().length < 2) return c.erro('Informe o nome da empresa.', 'empresa');
+        if (valor == null) return c.erro('Valor contratado inválido. Exemplo: 150,00', 'valor');
+        var dia = parseInt(f.dia_vencimento.value, 10);
+        if (!(dia >= 1 && dia <= 31)) return c.erro('Dia do vencimento entre 1 e 31.', 'dia_vencimento');
+        if (!f.inicio.value) return c.erro('Informe a data de início.', 'inicio');
+        var corpo = { acao: 'salvar', id: a.id || undefined, empresa: f.empresa.value, responsavel: f.responsavel.value, telefone: f.telefone.value, email: f.email.value, documento: f.documento.value,
+          lugar_slug: f.lugar_slug.value, plano_id: f.plano_id.value ? +f.plano_id.value : null, valor: valor, periodicidade: f.periodicidade.value, dia_vencimento: dia, inicio: f.inicio.value, status: f.status.value, observacoes: f.observacoes.value };
+        c.ocupado(true);
+        api('assinantes', { method: 'POST', corpo: corpo }).then(function (x) {
+          c.ocupado(false);
+          if (x.status === 200) { c.fechar(); aviso(a.id ? 'Dados atualizados.' : 'Assinante cadastrado.'); depois(x.dados.id); }
+          else tratarErro(c, x);
+        }).catch(function () { c.ocupado(false); });
+      }, a.id ? 'Salvar alterações' : 'Cadastrar');
+      var f = ctl.form.elements;
+      previaValor(f.valor);
+      f.plano_id.addEventListener('change', function () {
+        var p = planos.filter(function (q) { return q.id === +f.plano_id.value; })[0]; if (!p) return;
+        if (p.valor_centavos != null) { f.valor.value = valorCampo(p.valor_centavos); f.valor.dispatchEvent(new Event('input')); }
+        if (!travado) f.periodicidade.value = p.periodicidade;
+      });
+    }).catch(function () {});
+  }
+
+  function formPagamento(a, depois) {
+    var n = (PERIODOS[a.periodicidade] || [0, 1])[1], comps = [], c = a.inicio.slice(0, 7);
+    var limite = somaMeses(a.proxima || c, n * 12);
+    while (c <= limite && comps.length < 400) { comps.push(c); c = somaMeses(c, n); }
+    var sugerido = a.proxima || comps[0];
+    var faltando = a.parcial ? null : a.valor_centavos;
+    var chave = chaveNova();
+    var html = '<p class="pn-janela-sub"><b>' + esc(a.empresa) + '</b> · contrato de ' + brl(a.valor_centavos) + ' ' + esc((PERIODOS[a.periodicidade] || [''])[0].toLowerCase()) + '</p><div class="pn-grade-form">' +
+      campo('Valor recebido (R$) *', entrada('valor', faltando != null ? valorCampo(faltando) : '', 'required inputmode="decimal" autocomplete="off" placeholder="0,00"') + '<span class="pn-previa"></span>') +
+      campo('Data em que recebeu *', entrada('data', hojeISO(), 'type="date" required max="' + hojeISO() + '"')) +
+      campo('Referente ao período *', '<select name="competencia">' + comps.map(function (m) { return '<option value="' + m + '"' + (m === sugerido ? ' selected' : '') + '>' + esc(nomeComp(m, a.periodicidade)) + (m === sugerido ? ' (próximo em aberto)' : m < sugerido ? ' (já quitado)' : '') + '</option>'; }).join('') + '</select>') +
+      campo('Forma de pagamento *', '<select name="forma">' + opcoes(FORMAS, 'pix') + '</select>') +
+      campo('Observação', entrada('observacao', '', 'maxlength="300" autocomplete="off" placeholder="Ex.: comprovante enviado no WhatsApp"'), '', true) +
+      '<label class="pn-check pn-campo-largo" hidden data-dup><input type="checkbox" name="confirmar_duplicado"> Sim, é um pagamento a mais para um período já quitado</label></div>';
+    var ctl = janela('Registrar pagamento', html, function (c) {
+      var f = c.form.elements, valor = lerValor(f.valor.value);
+      if (!valor) return c.erro('Informe o valor recebido. Exemplo: 150,00', 'valor');
+      if (!f.data.value || f.data.value > hojeISO()) return c.erro('Data do pagamento inválida (não pode ser no futuro).', 'data');
+      c.ocupado(true);
+      api('pagamentos', { method: 'POST', corpo: { acao: 'registrar', assinante_id: a.id, valor: valor, data: f.data.value, competencia: f.competencia.value, forma: f.forma.value, observacao: f.observacao.value, chave: chave, confirmar_duplicado: f.confirmar_duplicado.checked } }).then(function (x) {
+        c.ocupado(false);
+        if (x.status === 200) { c.fechar(); aviso('Pagamento de ' + brl(valor) + ' registrado.'); depois(); }
+        else if (x.status === 409 && x.dados.erro === 'duplicado') { c.form.querySelector('[data-dup]').hidden = false; c.erro(x.dados.msg + ' Já registrado: ' + brl(x.dados.jaPago) + '.'); }
+        else tratarErro(c, x);
+      }).catch(function () { c.ocupado(false); });
+    }, 'Registrar pagamento');
+    previaValor(ctl.form.elements.valor);
+  }
+
+  function formEstorno(p, a, depois) {
+    janela('Estornar pagamento', '<p class="pn-janela-sub">' + brl(p.valor_centavos) + ' de <b>' + esc(a.empresa) + '</b>, referente a ' + esc(nomeComp(p.competencia, a.periodicidade)) + ', pago em ' + dataBR(p.data_pagamento) + '.</p>' +
+      '<p class="pn-ajuda">O lançamento não é apagado: ele fica no histórico marcado como estornado e deixa de contar como recebido.</p>' +
+      campo('Motivo do estorno *', entrada('motivo', '', 'required maxlength="300" autocomplete="off" placeholder="Ex.: lançado em duplicidade"'), '', true),
+    function (c) {
+      var m = c.form.elements.motivo.value.trim(); if (m.length < 3) return c.erro('Escreva o motivo do estorno.', 'motivo');
+      c.ocupado(true);
+      api('pagamentos', { method: 'POST', corpo: { acao: 'estornar', id: p.id, motivo: m } }).then(function (x) {
+        c.ocupado(false); if (x.status === 200) { c.fechar(); aviso('Pagamento estornado.'); depois(); } else tratarErro(c, x);
+      }).catch(function () { c.ocupado(false); });
+    }, 'Estornar', true);
+  }
+
+  function formStatus(a, depois) {
+    janela('Mudar situação', '<p class="pn-janela-sub"><b>' + esc(a.empresa) + '</b> está hoje como <b>' + esc(STATUS[a.status]) + '</b>.</p>' +
+      campo('Nova situação', '<select name="status">' + opcoes(STATUS, a.status) + '</select>', 'Pausadas e canceladas não geram cobrança nem atraso.') +
+      campo('Motivo (opcional)', entrada('motivo', '', 'maxlength="300" autocomplete="off"'), '', true),
+    function (c) {
+      var f = c.form.elements; if (f.status.value === a.status) return c.fechar();
+      c.ocupado(true);
+      api('assinantes', { method: 'POST', corpo: { acao: 'status', id: a.id, status: f.status.value, motivo: f.motivo.value } }).then(function (x) {
+        c.ocupado(false); if (x.status === 200) { c.fechar(); aviso('Situação atualizada.'); depois(); } else tratarErro(c, x);
+      }).catch(function () { c.ocupado(false); });
+    }, 'Salvar');
+  }
+
+  function formApagar(a, depois) {
+    janela('Apagar assinante', '<p class="pn-janela-sub">Isso apaga <b>' + esc(a.empresa) + '</b> do painel. Só é possível porque não há pagamentos registrados.</p>' +
+      campo('Para confirmar, digite o nome da empresa', entrada('confirmacao', '', 'required autocomplete="off"'), '', true),
+    function (c) {
+      var v = c.form.elements.confirmacao.value.trim(); if (v !== a.empresa) return c.erro('O nome não confere.', 'confirmacao');
+      c.ocupado(true);
+      api('assinantes', { method: 'POST', corpo: { acao: 'apagar', id: a.id, confirmacao: v } }).then(function (x) {
+        c.ocupado(false); if (x.status === 200) { c.fechar(); aviso('Assinante apagado.'); depois(); } else tratarErro(c, x);
+      }).catch(function () { c.ocupado(false); });
+    }, 'Apagar definitivamente', true);
+  }
+
+  // ---------- planos ----------
+  function telaPlanos(main) {
+    api('planos').then(function (x) {
+      var itens = x.dados.itens || [];
+      main.innerHTML = '<a class="pn-voltar" href="#/assinantes">' + IC.voltar + 'Assinantes</a>' +
+        '<div class="pn-barra-acoes"><p class="pn-ajuda">Os planos são modelos: ao cadastrar um assinante, o valor e a periodicidade do plano são sugeridos, e você pode ajustar para cada empresa. Mudar um plano não altera contratos já cadastrados.</p>' +
+        '<button type="button" class="pn-btn pn-btn-pri" id="novo-plano">' + IC.mais + 'Novo plano</button></div>' +
+        (itens.length ? '<div class="pn-planos">' + itens.map(function (p) {
+          return '<article class="pn-cartao pn-plano' + (p.ativo ? '' : ' inativo') + '"><div class="pn-plano-topo"><h2>' + esc(p.nome) + '</h2>' + (p.ativo ? '' : '<span class="pn-selo pn-selo-apagado">Inativo</span>') + '</div>' +
+            '<p class="pn-plano-valor">' + (p.valor_centavos != null ? brl(p.valor_centavos) + ' <small>' + esc((PERIODOS[p.periodicidade] || [''])[0].toLowerCase()) + '</small>' : '<small>Valor ainda não definido · ' + esc((PERIODOS[p.periodicidade] || [''])[0].toLowerCase()) + '</small>') + '</p>' +
+            (p.descricao ? '<p class="pn-plano-desc">' + esc(p.descricao) + '</p>' : '') +
+            '<p class="pn-plano-pe"><span>' + p.assinantes + ' assinante(s) ativo(s) ou em teste</span><button type="button" class="pn-btn pn-btn-sec pn-btn-peq" data-editar="' + p.id + '">Editar</button></p></article>';
+        }).join('') + '</div>' : '<div class="pn-cartao pn-vazio-grande">Nenhum plano criado ainda.</div>');
+      var abrir = function (p) {
+        p = p || {};
+        janela(p.id ? 'Editar plano' : 'Novo plano', '<div class="pn-grade-form">' +
+          campo('Nome do plano *', entrada('nome', p.nome, 'required maxlength="80" autocomplete="off" placeholder="Ex.: Destaque"'), '', true) +
+          campo('Valor (R$)', entrada('valor', valorCampo(p.valor_centavos), 'inputmode="decimal" autocomplete="off" placeholder="Deixe vazio se ainda não definiu"') + '<span class="pn-previa"></span>') +
+          campo('Periodicidade *', '<select name="periodicidade">' + opcoes(PERIODOS, p.periodicidade || 'mensal') + '</select>') +
+          campo('O que inclui', '<textarea name="descricao" rows="3" maxlength="400">' + esc(p.descricao || '') + '</textarea>', '', true) +
+          '<label class="pn-check pn-campo-largo"><input type="checkbox" name="ativo"' + (p.id && !p.ativo ? '' : ' checked') + '> Plano ativo (aparece ao cadastrar assinantes)</label></div>',
+        function (c) {
+          var f = c.form.elements, v = f.valor.value.trim() === '' ? null : lerValor(f.valor.value);
+          if (f.nome.value.trim().length < 2) return c.erro('Dê um nome ao plano.', 'nome');
+          if (f.valor.value.trim() !== '' && v == null) return c.erro('Valor inválido. Exemplo: 99,90', 'valor');
+          c.ocupado(true);
+          api('planos', { method: 'POST', corpo: { acao: 'salvar', id: p.id || undefined, nome: f.nome.value, valor: v, periodicidade: f.periodicidade.value, descricao: f.descricao.value, ativo: f.ativo.checked } }).then(function (x) {
+            c.ocupado(false); if (x.status === 200) { c.fechar(); aviso('Plano salvo.'); telaPlanos(main); } else tratarErro(c, x);
+          }).catch(function () { c.ocupado(false); });
+        }, p.id ? 'Salvar alterações' : 'Criar plano');
+        previaValor(document.querySelector('.pn-janela [name=valor]'));
+      };
+      document.getElementById('novo-plano').addEventListener('click', function () { abrir(); });
+      main.querySelectorAll('[data-editar]').forEach(function (b) { b.addEventListener('click', function () { abrir(itens.filter(function (p) { return p.id === +b.dataset.editar; })[0]); }); });
+    }).catch(function () {});
+  }
+
+  // ---------- financeiro ----------
+  var mesFin = null;
+  function telaFinanceiro(main) {
+    api('financeiro').then(function (x) {
+      var f = x.dados; mesFin = mesFin || f.mes;
+      badge((f.atrasadas || []).length, 'data-badge-ass');
+      var max = Math.max.apply(null, f.meses.map(function (m) { return m.total; }).concat([1]));
+      var linhaLista = function (l, atr) {
+        return '<li><a href="#/assinantes/' + l.id + '">' + esc(l.empresa) + '</a><span>' + (atr ? 'venceu ' + dataBR(l.vencimento) + ' · ' + l.dias + ' dia(s)' : (l.dias === 0 ? 'vence hoje' : 'vence ' + dataBR(l.vencimento))) + '</span><b class="' + (atr ? 'pn-txt-perigo' : '') + '">' + brl(atr ? l.emAberto : l.valor) + '</b></li>';
+      };
+      main.innerHTML =
+        '<section class="pn-kpis" aria-label="Resumo financeiro">' +
+        kpi('Recebido em ' + nomeMes(f.mes, true), brl(f.recebidoMes), f.pagamentosMes + ' pagamento(s) registrado(s)', '', true) +
+        kpi('Recebido em ' + f.ano, brl(f.recebidoAno), 'soma dos pagamentos registrados', '', true) +
+        kpi('Em atraso', brl(f.emAberto), f.atrasadas.length ? f.atrasadas.length + ' empresa(s)' : 'nenhuma empresa atrasada', f.atrasadas.length ? 'perigo' : '', true) +
+        kpi('Receita mensal contratada', brl(f.contratadoMensal), 'valor dos contratos ativos por mês. Não é dinheiro recebido.', 'neutro', true) +
+        '</section>' +
+        '<section class="pn-cartao pn-grafico-caixa"><h2>Recebido nos últimos 12 meses</h2>' +
+        (f.meses.some(function (m) { return m.total; }) ? '<ol class="pn-grafico" aria-label="Valores recebidos por mês">' + f.meses.map(function (m) {
+          return '<li title="' + esc(nomeMes(m.mes, true) + ': ' + brl(m.total) + ' em ' + m.n + ' pagamento(s)') + '"><span class="pn-gr-val">' + (m.total ? esc(brl(m.total).replace(/,00$/, '')) : '') + '</span><span class="pn-gr-barra"><i data-h="' + Math.round(m.total / max * 100) + '"' + (m.mes === f.mes ? ' class="atual"' : '') + '></i></span><span class="pn-gr-mes">' + esc(nomeMes(m.mes).split('/')[0]) + '</span></li>';
+        }).join('') + '</ol>' : '<p class="pn-vazio">Nenhum pagamento registrado nos últimos 12 meses.</p>') + '</section>' +
+        '<div class="pn-grade2">' +
+        '<section class="pn-cartao"><h2>Atrasados</h2>' + (f.atrasadas.length ? '<ul class="pn-lista-fin">' + f.atrasadas.map(function (l) { return linhaLista(l, true); }).join('') + '</ul>' : '<p class="pn-vazio">Nenhuma assinatura atrasada.</p>') + '</section>' +
+        '<section class="pn-cartao"><h2>Vencem nos próximos 7 dias</h2>' + (f.vencendo.length ? '<ul class="pn-lista-fin">' + f.vencendo.map(function (l) { return linhaLista(l, false); }).join('') + '</ul>' : '<p class="pn-vazio">Nenhum vencimento nos próximos 7 dias.</p>') + '</section></div>' +
+        '<section class="pn-cartao pn-tabela-caixa"><div class="pn-tabela-cab"><h2 class="pn-tabela-tit">Lançamentos do mês</h2><div class="pn-acoes"><input type="month" id="mes-fin" value="' + esc(mesFin) + '" max="' + esc(f.mes) + '" aria-label="Mês"><button type="button" class="pn-btn pn-btn-sec pn-btn-peq" id="csv">' + IC.baixar + 'Baixar planilha</button></div></div><div id="lanc"></div></section>';
+      main.querySelectorAll('.pn-gr-barra i').forEach(function (i) { i.style.height = i.dataset.h + '%'; });
+      var lanc = document.getElementById('lanc'), dados = [];
+      var carregar = function () {
+        lanc.innerHTML = '<div class="pn-carregando pn-pad">Carregando…</div>';
+        api('pagamentos?mes=' + mesFin).then(function (r) {
+          dados = r.dados.itens || [];
+          var validos = dados.filter(function (p) { return !p.estornado; });
+          lanc.innerHTML = dados.length ? '<table class="pn-tabela"><thead><tr><th scope="col">Pago em</th><th scope="col">Empresa</th><th scope="col">Forma</th><th scope="col" class="pn-num">Valor</th></tr></thead><tbody>' +
+            dados.map(function (p) {
+              return '<tr class="' + (p.estornado ? 'estornado' : '') + '"><td data-r="Pago em">' + dataBR(p.data_pagamento) + '</td><td data-r="Empresa"><a href="#/assinantes/' + p.assinante_id + '">' + esc(p.empresa) + '</a>' + (p.estornado ? '<small class="pn-txt-perigo">Estornado</small>' : '') + '</td><td data-r="Forma">' + esc(FORMAS[p.forma] || p.forma) + '</td><td data-r="Valor" class="pn-num"><b>' + brl(p.valor_centavos) + '</b></td></tr>';
+            }).join('') + '</tbody><tfoot><tr><td colspan="3">Total recebido (sem estornos)</td><td class="pn-num"><b>' + brl(validos.reduce(function (s, p) { return s + p.valor_centavos; }, 0)) + '</b></td></tr></tfoot></table>' : '<p class="pn-vazio pn-pad">Nenhum pagamento registrado em ' + esc(nomeMes(mesFin, true)) + '.</p>';
+        }).catch(function () {});
+      };
+      carregar();
+      document.getElementById('mes-fin').addEventListener('change', function (e) { if (/^\d{4}-\d{2}$/.test(e.target.value)) { mesFin = e.target.value; carregar(); } });
+      document.getElementById('csv').addEventListener('click', function () {
+        if (!dados.length) { aviso('Não há lançamentos neste mês.', true); return; }
+        var cel = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+        var linhas = [['Data do pagamento', 'Empresa', 'Referente a', 'Forma', 'Valor (R$)', 'Situação', 'Observação']].concat(dados.map(function (p) {
+          return [dataBR(p.data_pagamento), p.empresa, nomeMes(p.competencia), FORMAS[p.forma] || p.forma, (p.valor_centavos / 100).toFixed(2).replace('.', ','), p.estornado ? 'Estornado: ' + (p.estorno_motivo || '') : 'Recebido', p.observacao || ''];
+        }));
+        var csv = String.fromCharCode(0xFEFF) + linhas.map(function (l) { return l.map(cel).join(';'); }).join('\r\n');
+        var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        var a = document.createElement('a'); a.href = url; a.download = 'pagamentos-' + mesFin + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      });
     }).catch(function () {});
   }
 
