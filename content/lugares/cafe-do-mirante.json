@@ -50,7 +50,8 @@
           "nome": "Expresso",
           "descricao": "Curto ou longo.",
           "preco": 7,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-expresso.webp"
         },
         {
           "nome": "Cappuccino",
