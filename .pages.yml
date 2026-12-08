@@ -108,6 +108,67 @@ content:
         label: Check-out (só hospedagem)
         description: "Ex.: até as 12h"
         type: string
+      - name: quartos
+        label: Quartos e chalés (só hospedagem)
+        description: "Cada tipo de quarto com fotos, capacidade e diária. Não precisa informar quartos livres: o site mostra um botão para o hóspede consultar a disponibilidade pelo WhatsApp."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.nome}"
+        fields:
+          - name: nome
+            label: Nome do quarto ou chalé
+            description: "Ex.: Chalé com varanda, Quarto casal, Suíte família"
+            type: string
+            required: true
+          - name: fotos
+            label: Fotos do quarto
+            description: A primeira aparece primeiro.
+            type: object
+            list: true
+            fields:
+              - name: imagem
+                label: Foto
+                type: image
+                required: true
+              - name: legenda
+                label: Legenda (opcional)
+                type: string
+          - name: capacidade
+            label: Para quantas pessoas
+            type: number
+          - name: camas
+            label: Camas
+            description: "Ex.: 1 cama de casal e 1 de solteiro"
+            type: string
+          - name: diaria
+            label: Diária a partir de (R$)
+            description: Deixe em branco se preferir não mostrar valor.
+            type: number
+          - name: descricao
+            label: Descrição
+            type: text
+          - name: comodidades
+            label: No quarto
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: ar, label: Ar-condicionado }
+                - { value: ventilador, label: Ventilador }
+                - { value: tv, label: TV }
+                - { value: frigobar, label: Frigobar }
+                - { value: banheiro, label: Banheiro privativo }
+                - { value: agua_quente, label: Água quente }
+                - { value: varanda, label: Varanda }
+                - { value: vista, label: Vista para a serra }
+                - { value: wifi, label: Wi-Fi }
+                - { value: cafe, label: Café da manhã incluso }
+                - { value: cozinha, label: Cozinha }
+                - { value: hidro, label: Banheira de hidromassagem }
+                - { value: lareira, label: Lareira }
+                - { value: rede, label: Rede de descanso }
       - name: logo
         label: Logo (opcional)
         description: Aparece na capa do cardápio.
