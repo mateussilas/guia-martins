@@ -100,6 +100,7 @@
           dlg.querySelector('.av-obrigado p').textContent = x.j.moderacao ? 'Sua nota já está valendo. O comentário aparece aqui depois de aprovado.' : 'Sua nota já está valendo.';
           carregar();
         } else if (x.s === 409) { msg.textContent = 'Você já avaliou este lugar este mês.'; }
+        else if (x.s === 429) { msg.textContent = 'Muitas avaliações seguidas deste aparelho. Tente de novo mais tarde.'; }
         else { msg.textContent = 'Não foi possível enviar agora. Tente de novo em instantes.'; }
       }).catch(function () { bt.disabled = false; msg.textContent = 'Sem conexão. Tente de novo quando o sinal voltar.'; });
   });
