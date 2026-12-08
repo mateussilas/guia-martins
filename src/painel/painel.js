@@ -171,7 +171,7 @@
         (d.atividade && d.atividade.length ? '<ul class="pn-ativ">' + d.atividade.map(function (r) { return '<li><span>' + esc(ACOES[r.acao] || r.acao) + (r.alvo ? ' <small>' + esc(r.alvo) + '</small>' : '') + '</span><time>' + esc(data(r.quando)) + '</time></li>'; }).join('') + '</ul><a class="pn-link-mais" href="#/atividades">Ver todo o registro</a>' : '<p class="pn-vazio">Nada registrado ainda.</p>') +
         '</section></div>' +
         '<section class="pn-cartao pn-cartao-verde"><div><h2>Conteúdo do site</h2><p>Lugares, fotos, cardápios, preços e passeios continuam sendo editados no Pages CMS. Cada alteração salva publica o site em cerca de 1 minuto.</p></div>' +
-        '<a class="pn-btn pn-btn-ouro" href="https://app.pagescms.org/mateussilas/guia-martins" target="_blank" rel="noopener">Abrir o Pages CMS</a></section>' +
+        '<a class="pn-btn pn-btn-ouro" href="https://app.pagescms.org/mateussilas/guia-martins/main" target="_blank" rel="noopener">Abrir o Pages CMS</a></section>' +
         '<p class="pn-nota">Próxima etapa do painel: estatísticas de acesso ao site.</p>';
       main.querySelectorAll('.pn-barra i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
     }).catch(function () {});
