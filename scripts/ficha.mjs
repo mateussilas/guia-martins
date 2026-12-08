@@ -21,7 +21,7 @@ const fmtTel = (n) => {
 };
 
 export function criarFicha(H) {
-  const { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, wa, CAT, dish, PS, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares, DIAS, DIAS_NOME } = H;
+  const { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, wa, CAT, dish, PS, PZ, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares, DIAS, DIAS_NOME } = H;
   // resumo do horário escrito no HTML (o script troca pelo status de agora: aberto ou fechado)
   const resumoHorario = (horarios, h24, livre) => {
     if (h24) return livre ? 'Acesso livre' : 'Aberto 24 horas';
@@ -107,12 +107,14 @@ export function criarFicha(H) {
     const waLink = F.whatsapp ? wa(F.whatsapp, `Olá! Vi vocês no ${SITE.nome}.`) : '';
     const tel = F.telefone || F.whatsapp;
     const semHorario = !F.h24 && !F.horarios.length;
+    const QT = PZ && F.quartos && F.quartos.length ? PZ.secaoQuartos(F, H) : { html: '', json: '[]' };
 
     // atalhos (só para as seções que existem)
     const temSobre = F.descricao || F.historia || F.especialidades.length || F.destaques.length || F.fatos.some((x) => x && x[1]);
     const temEstrutura = F.comodidades.length || F.checkin || F.checkout;
     const atalhos = [
       temSobre && ['sobre', 'Visão geral'],
+      QT.html && ['quartos', 'Quartos'],
       F.cardapio.length && ['cardapio', F.hosp ? 'Diárias' : 'Cardápio'],
       n >= 2 && ['fotos', 'Fotos'],
       temEstrutura && ['estrutura', F.hosp ? 'Estrutura' : 'Comodidades'],
@@ -210,6 +212,7 @@ export function criarFicha(H) {
           ${waLink ? `<a class="btn btn-ouro" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}Chamar no WhatsApp</a>` : ''}
           ${tel ? `<a class="btn btn-sec" href="tel:+${String(tel).replace(/\D/g, '')}">${ICON.tel}Ligar</a>` : ''}
           <a class="btn btn-sec" href="${rota}" target="_blank" rel="noopener">${ICON.rota}Como chegar</a>
+          ${QT.html ? `<a class="btn btn-sec" href="#sec-quartos">${ICON.livro}Ver quartos</a>` : ''}
           ${F.cardapio.length ? `<a class="btn btn-sec" href="#sec-cardapio" data-abrir-cardapio>${ICON.livro}${F.hosp ? 'Ver diárias' : 'Ver cardápio'}</a>` : ''}
         </div>
         <button type="button" class="est-lado-comp" data-compartilhar>${ICON.compartilhar}Compartilhar esta página</button>
@@ -218,6 +221,7 @@ export function criarFicha(H) {
     ${waLink ? `<a class="ba-pri" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp</span></a>` : ''}
     ${tel ? `<a href="tel:+${String(tel).replace(/\D/g, '')}">${ICON.tel}<span>Ligar</span></a>` : ''}
     <a href="${rota}" target="_blank" rel="noopener"${waLink ? '' : ' class="ba-pri"'}>${ICON.rota}<span>Rota</span></a>
+    ${QT.html ? `<a href="#sec-quartos">${ICON.livro}<span>Quartos</span></a>` : ''}
     ${F.cardapio.length ? `<a href="#sec-cardapio" data-abrir-cardapio>${ICON.livro}<span>${F.hosp ? 'Diárias' : 'Cardápio'}</span></a>` : ''}
     <button type="button" data-compartilhar>${ICON.compartilhar}<span>Enviar</span></button>
   </nav>`;
@@ -234,6 +238,7 @@ export function criarFicha(H) {
   <div class="wrap est-grade">
     <div class="est-principal">
       ${sobre}
+      ${QT.html}
       ${cardapio}
       ${galeria}
       ${estrutura}
@@ -255,11 +260,12 @@ ${F.cardapio.length ? livro(F) : ''}
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 ${rodape()}
+${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</script>` : ''}
 <script id="fotos" type="application/json">${json(fotos.map((f) => ({ src: f.l, srcset: f.srcset, w: f.w, h: f.h, alt: f.legenda })))}</script>`;
 
     const migalhas = { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Início', item: URL_BASE + '/' },
-      { '@type': 'ListItem', position: 2, name: F.tipo === 'ponto' ? 'Passeios' : F.rotulo, item: URL_BASE + (F.tipo === 'ponto' ? '/passeios/' : '/#lugares') },
+      { '@type': 'ListItem', position: 2, name: F.tipo === 'ponto' ? 'Passeios' : (F.hosp ? 'Pousadas' : F.rotulo), item: URL_BASE + (F.tipo === 'ponto' ? '/passeios/' : (F.hosp ? '/pousadas/' : '/#lugares')) },
       { '@type': 'ListItem', position: 3, name: F.nome, item: URL_BASE + F.url }
     ] };
     return layout({
@@ -275,19 +281,22 @@ ${rodape()}
     const desde = l.desde ? `${hosp ? 'Diárias a partir de' : 'A partir de'} ${brl(l.desde)}` : '';
     const end = [l.endereco, l.bairro && !String(l.endereco || '').includes(l.bairro) ? l.bairro : '', SITE.cidade].filter(Boolean).join(', ');
     const rel = [...lugares.filter((x) => x.slug !== l.slug && x.cat === l.cat), ...lugares.filter((x) => x.slug !== l.slug && x.cat !== l.cat)].slice(0, 3);
-    const itens = l.cardapio.flatMap((s) => s.itens);
+    // hospedagem com quartos cadastrados: os quartos substituem a lista de diárias (sem informação repetida)
+    const quartos = hosp ? (l.quartosOk || []) : [];
+    const cardapio = quartos.length ? [] : l.cardapio;
+    const itens = cardapio.flatMap((s) => s.itens);
     return pagina({
-      tipo: 'lugar', cat: l.cat, slug: l.slug, url: `/lugar/${l.slug}/`, nome: l.nome, rotulo: l.catLabel, bairro: l.bairro, hosp,
+      tipo: 'lugar', cat: l.cat, slug: l.slug, url: `/lugar/${l.slug}/`, nome: l.nome, rotulo: l.catLabel, bairro: l.bairro, hosp, quartos, tipoHosp: hosp ? l.catLabel : '',
       descricao: l.descricao, historia: '', dica: '', especialidades: l.especialidades, comodidades: l.comodidades, checkin: l.checkin, checkout: l.checkout,
       destaques: itens.filter((i) => i.destaque), fotos: l.fotosOk, ilustra: ILUSTRA[l.slug] || null, arte: '', logo: l.logoOk,
       horarios: l.horarios, h24: !!l.aberto_24h, hor: horariosTexto(l), horarioTitulo: 'Horário de funcionamento',
       endereco: end, lat: l.latitude, lng: l.longitude, whatsapp: l.whatsapp, telefone: l.telefone, instagram: l.instagram, como_chegar: l.como_chegar,
-      cardapio: l.cardapio, fx, desde, nota: l.exemplo ? notaExemplo(l.slug) : null, exemplo: !!l.exemplo, alvo: 'lugar/' + l.slug,
+      cardapio, fx, desde, nota: l.exemplo ? notaExemplo(l.slug) : null, exemplo: !!l.exemplo, alvo: 'lugar/' + l.slug,
       sobreTitulo: hosp ? 'Sobre a <em>hospedagem</em>' : 'Sobre <em>o lugar</em>', infoTitulo: 'Horários e <em>contato</em>',
       fatos: [['Faixa de preço', fx ? `${esc(fx.txt)}${desde ? `<small>${esc(desde)}</small>` : ''}` : ''], ['Hoje', l.aberto_24h ? 'Aberto 24 horas' : (l.horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt'], ['Região', esc(l.bairro || '')], ['Tipo', esc(l.catLabel)]],
-      voltar: '/#lugares', voltarTxt: 'Voltar aos resultados', ativa: 'inicio',
-      relacionados: rel.map((x, i) => cartao(x, i)).join(''), maisTitulo: `Mais lugares <em>na serra</em>`, maisLink: '/#lugares', maisLinkTxt: 'Ver todos',
-      titulo: hosp ? `${l.nome}: diárias, fotos e contato | ${SITE.nome}` : `${l.nome}: cardápio, preços e fotos | ${SITE.nome}`,
+      voltar: hosp ? '/pousadas/' : '/#lugares', voltarTxt: hosp ? 'Voltar às pousadas' : 'Voltar aos resultados', ativa: hosp ? 'pousadas' : 'inicio',
+      relacionados: rel.map((x, i) => cartao(x, i)).join(''), maisTitulo: hosp ? `Mais lugares <em>na serra</em>` : `Mais lugares <em>na serra</em>`, maisLink: hosp ? '/pousadas/' : '/#lugares', maisLinkTxt: hosp ? 'Ver pousadas' : 'Ver todos',
+      titulo: hosp ? `${l.nome}: quartos, diárias, fotos e contato | ${SITE.nome}` : `${l.nome}: cardápio, preços e fotos | ${SITE.nome}`,
       desc: `${l.catLabel} em ${l.bairro}, Martins RN. ${l.descricao || ''} ${hosp ? 'Veja diárias, fotos, comodidades, WhatsApp e como chegar.' : 'Veja o cardápio com preços, fotos, horário, WhatsApp e como chegar.'}`.replace(/\s+/g, ' ').trim(),
       ld: {
         '@type': c.tipo, name: l.nome, description: l.descricao || undefined, url: `${URL_BASE}/lugar/${l.slug}/`,

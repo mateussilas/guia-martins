@@ -246,7 +246,8 @@ export function paginaMapa(lugares, pontos, h) {
 }
 
 export const abasCelular = (ativa, ICON) => `<nav class="abas" aria-label="Seções">
-  <a href="/" ${ativa === 'inicio' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Comer e ficar</span></a>
+  <a href="/" ${ativa === 'inicio' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+  <a href="/pousadas/" ${ativa === 'pousadas' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10" r="1.8"/></svg><span>Pousadas</span></a>
   <a href="/passeios/" ${ativa === 'passeios' ? 'aria-current="page"' : ''}>${iconeTipo('museu')}<span>Passeios</span></a>
   <a href="/mapa/" ${ativa === 'mapa' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mapa</span></a>
 </nav>`;

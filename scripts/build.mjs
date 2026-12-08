@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import * as PS from './passeios.mjs';
+import * as PZ from './pousadas.mjs';
 import { criarFicha, precoItem, COMODIDADES } from './ficha.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -110,6 +111,10 @@ for (const f of files) {
   d.fotosOk = [];
   for (const ft of d.fotos) { const r = await img(ft.imagem); if (r) d.fotosOk.push({ ...r, legenda: ft.legenda || d.nome }); }
   d.logoOk = d.logo ? await img(d.logo) : null;
+  // hospedagem: quartos com fotos; a diária mínima dos quartos vale como "a partir de"
+  d.quartosOk = d.cat === 'pousada' ? await PZ.carregarQuartos(d, img) : [];
+  const diarias = d.quartosOk.map((q) => q.diaria).filter((n) => n > 0);
+  if (diarias.length) d.desde = Math.min(...diarias);
   lugares.push(d);
 }
 const temExemplo = lugares.some((l) => l.exemplo);
@@ -248,6 +253,7 @@ const topo = (voltar = false, ativa = 'inicio', voltarHref = '/', sobre = false)
     <nav class="topo-nav" aria-label="Principal">
       <a href="/#lugares" ${ativa === 'inicio' ? 'aria-current="page"' : ''}>Onde comer e ficar</a>
       <a href="/#categorias">Categorias</a>
+      <a href="/pousadas/" ${ativa === 'pousadas' ? 'aria-current="page"' : ''}>Pousadas</a>
       <a href="/passeios/" ${ativa === 'passeios' ? 'aria-current="page"' : ''}>Passeios</a>
       <a href="/mapa/" ${ativa === 'mapa' ? 'aria-current="page"' : ''}>Mapa</a>
     </nav>
@@ -260,11 +266,12 @@ const topo = (voltar = false, ativa = 'inicio', voltarHref = '/', sobre = false)
   <div class="menu-topo">${marcaHTML()}<button class="btn-icone" type="button" data-fechar-menu aria-label="Fechar menu">${ICON.fechar}</button></div>
   <nav class="menu-links" aria-label="Seções">
     <a href="/#lugares"><span>Onde comer e ficar</span><small>${plural(lugares.length, 'lugar', 'lugares')}</small></a>
+    <a href="/pousadas/"><span>Pousadas</span><small>${plural(lugares.filter((l) => l.cat === 'pousada').length, 'hospedagem', 'hospedagens')}</small></a>
     <a href="/passeios/"><span>Passeios</span><small>${plural(pontos.length, 'ponto turístico', 'pontos turísticos')}</small></a>
     <a href="/mapa/"><span>Mapa</span><small>Tudo em um só mapa</small></a>
   </nav>
   <p class="menu-rot">Categorias</p>
-  <div class="menu-cats">${CATS.map((c) => `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}<a href="/passeios/?tipo=mirante">Mirantes</a></div>
+  <div class="menu-cats">${CATS.map((c) => c.id === 'pousada' ? `<a href="/pousadas/">${esc(NOME_CAT[c.id])}</a>` : `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}<a href="/passeios/?tipo=mirante">Mirantes</a></div>
   <a class="btn btn-ouro btn-grande menu-cta" href="/#cadastro">Cadastrar meu estabelecimento</a>
 </dialog>
 ${PS.abasCelular(ativa, ICON)}`;
@@ -279,7 +286,7 @@ const rodape = () => {
         <p>${esc(SITE.slogan)}. Cardápios com preços, fotos, horários e o caminho até a porta.</p>
         <p class="rodape-local">${ICON.pin}Martins, Rio Grande do Norte</p>
       </div>
-      <nav aria-label="Comer e ficar"><p class="rodape-tit">Comer e ficar</p>${CATS.map((c) => `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}</nav>
+      <nav aria-label="Comer e ficar"><p class="rodape-tit">Comer e ficar</p>${CATS.map((c) => c.id === 'pousada' ? `<a href="/pousadas/">${esc(NOME_CAT[c.id])}</a>` : `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}</nav>
       <nav aria-label="Passeios"><p class="rodape-tit">Passeios</p><a href="/passeios/">Todos os passeios</a>${tiposP.map((t) => `<a href="/passeios/?tipo=${t.id}">${esc(t.plural)}</a>`).join('')}</nav>
       <nav aria-label="O guia"><p class="rodape-tit">O guia</p><a href="/mapa/">Mapa de Martins</a><a href="/#cadastro">Cadastre seu negócio</a>${SITE.whatsapp_contato ? `<a href="${wa(SITE.whatsapp_contato, `Olá! Vim pelo ${SITE.nome}.`)}" target="_blank" rel="noopener">Fale com a gente</a>` : ''}${SITE.instagram ? `<a href="https://instagram.com/${esc(SITE.instagram.replace('@', ''))}" rel="noopener" target="_blank">Instagram</a>` : ''}</nav>
     </div>
@@ -338,7 +345,7 @@ function home() {
   const mirantes = pontos.filter((p) => p.tp === 'mirante');
   const fotoPonto = (lista) => (lista.find((p) => p.fotosOk.length) || {}).fotosOk?.[0] || null;
   const catCards = [
-    ...['regional', 'pizza', 'burger', 'cafe', 'doces', 'pousada'].map((id) => ({ id, nome: NOME_CAT[id], href: `/?cat=${id}#lugares`, filtro: id, foto: CAT[id].fotoOk, arte: `<span class="cartao-arte" style="--tile:${CAT[id].cor}">${dish(id)}</span>`, n: nCat(id) ? plural(nCat(id), 'lugar', 'lugares') : 'Em breve' })),
+    ...['regional', 'pizza', 'burger', 'cafe', 'doces', 'pousada'].map((id) => ({ id, nome: NOME_CAT[id], href: id === 'pousada' ? '/pousadas/' : `/?cat=${id}#lugares`, filtro: id === 'pousada' ? '' : id, foto: CAT[id].fotoOk, arte: `<span class="cartao-arte" style="--tile:${CAT[id].cor}">${dish(id)}</span>`, n: nCat(id) ? plural(nCat(id), 'lugar', 'lugares') : 'Em breve' })),
     { id: 'mirante', nome: 'Mirantes', href: '/passeios/?tipo=mirante', foto: fotoPonto(mirantes) || IL.mirantes, arte: arteSerraPonto('mirante', 0), n: mirantes.length ? plural(mirantes.length, 'mirante', 'mirantes') : 'Em breve' },
     { id: 'passeios', nome: 'Passeios', href: '/passeios/', foto: fotoPonto(pontos) || IL.passeios, arte: arteSerraPonto('museu', 2), n: pontos.length ? plural(pontos.length, 'passeio', 'passeios') : 'Em breve' }
   ].map((c, i) => `<li><a class="cat-card" href="${c.href}"${c.filtro ? ` data-filtro="${c.filtro}"` : ''} style="--i:${i}">
@@ -510,12 +517,12 @@ function lugarPage(l) {
 }
 
 const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish, marcaHTML };
-const FICHA = criarFicha({ ...H, PS, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares });
+const FICHA = criarFicha({ ...H, PS, PZ, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares });
 
 // ---------- montar ----------
 // estáticos
 const cp = (from, to) => { fs.mkdirSync(path.dirname(path.join(DIST, to)), { recursive: true }); fs.copyFileSync(from, path.join(DIST, to)); };
-for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'cardapio.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'cardapio.js', 'pousadas.css', 'pousadas.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
 for (const f of ['painel.js', 'painel.css']) cp(path.join(ROOT, 'src', 'painel', f), 'painel/' + f);
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2');
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2'), 'fonts/geist-latin-ext-wght-normal.woff2');
@@ -546,6 +553,7 @@ write('manifest.webmanifest', JSON.stringify({
 write('index.html', home());
 for (const l of lugares) write(`lugar/${l.slug}/index.html`, lugarPage(l));
 write('passeios/index.html', PS.paginaLista(pontos, H));
+write('pousadas/index.html', PZ.paginaPousadas(lugares.filter((l) => l.cat === 'pousada').sort((a, b) => (a.exemplo ? 1 : 0) - (b.exemplo ? 1 : 0) || a.nome.localeCompare(b.nome, 'pt-BR')), { ...H, ILUSTRA, notaExemplo }));
 for (const p of pontos) write(`passeios/${p.slug}/index.html`, FICHA.ponto(p, pontos));
 write('mapa/index.html', PS.paginaMapa(lugares, pontos, H));
 // painel administrativo (a antiga moderação em /admin/ redireciona para cá)
@@ -578,6 +586,6 @@ write('_dados/catalogo.json', JSON.stringify({
 write('404.html', layout({ title: `Página não encontrada | ${SITE.nome}`, desc: 'Página não encontrada.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Essa página não existe.</h1><p>O endereço pode ter mudado. Veja todos os lugares na página inicial.</p><a class="btn btn-pri" href="/">Ver todos os lugares</a></main>${rodape()}` }));
 write('offline.html', layout({ title: `Sem conexão | ${SITE.nome}`, desc: 'Sem conexão.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Você está sem internet.</h1><p>As páginas que você já abriu continuam disponíveis. Tente de novo quando o sinal voltar.</p><a class="btn btn-pri" href="/">Tentar de novo</a></main>` }));
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /painel/\nDisallow: /_dados/\nDisallow: /api/\nSitemap: ${URL_BASE}/sitemap.xml\n`);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/pousadas/</loc></url>\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
 write('_headers', `/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n/painel/*\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/_dados/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n`);
 console.log('  pronto: dist/');
