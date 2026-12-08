@@ -1,0 +1,30 @@
+{
+  "nome": "Igreja Matriz de Nossa Senhora da Conceição",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "igreja",
+  "resumo": "A igreja matriz de Martins, no coração do Centro, dedicada à padroeira da cidade, Nossa Senhora da Conceição.",
+  "historia": "A devoção a Nossa Senhora da Conceição acompanha Martins desde a origem da cidade. Segundo o histórico do IBGE, ao tomar posse das terras da Data Telha, entre os rios Apodi e Umari, Francisco Martins se responsabilizou pela construção de uma capela dedicada a Nossa Senhora da Conceição.\n\nHoje a Igreja Matriz é um dos principais cartões-postais do Centro. A fachada em tons de creme e amarelo-ouro tem duas torres com sinos, frontão com relógio e cruz no alto, além de portas e janelas de madeira emolduradas. Em frente, a escadaria larga e a praça fazem do lugar um ponto de encontro da cidade.",
+  "dica": "O fim da tarde deixa a fachada dourada, ótimo para fotos. O dia da padroeira é 8 de dezembro. Durante as missas, visite em silêncio e respeite as celebrações.",
+  "fotos": [
+    {
+      "imagem": "/fotos/igreja-matriz-martins.jpg",
+      "legenda": "Fachada da Igreja Matriz de Nossa Senhora da Conceição"
+    }
+  ],
+  "entrada_gratuita": true,
+  "entrada_valor": null,
+  "entrada_obs": "",
+  "tempo_visita": "20 a 30 minutos",
+  "acessibilidade": "Escadaria na entrada principal, com corrimão",
+  "bairro": "Centro",
+  "endereco": "Centro, Martins (RN)",
+  "latitude": -6.0866,
+  "longitude": -37.9108,
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [],
+  "exemplo": false
+}

@@ -1,0 +1,30 @@
+{
+  "nome": "Casa Amarela",
+  "publicado": true,
+  "destaque": false,
+  "tipo": "historico",
+  "resumo": "Casarão de fachada amarela e branca, um dos imóveis mais fotografados do Centro de Martins.",
+  "historia": "A Casa Amarela chama atenção de quem passa pelo Centro. A fachada é pintada de amarelo com frisos e ornamentos brancos: arcos sobre as portas e janelas, venezianas de madeira, lampiões de ferro, monograma no arco central e uma platibanda com balaustradas e pináculos no alto.\n\nÉ um exemplo bem conservado da arquitetura antiga da cidade e mostra o capricho com que os casarões de Martins eram construídos.",
+  "dica": "É uma residência: aprecie e fotografe a fachada da calçada, sem incomodar os moradores. A luz da manhã realça o amarelo.",
+  "fotos": [
+    {
+      "imagem": "/fotos/casa-amarela-martins.jpg",
+      "legenda": "Fachada da Casa Amarela"
+    }
+  ],
+  "entrada_gratuita": true,
+  "entrada_valor": null,
+  "entrada_obs": "Visita apenas pela fachada",
+  "tempo_visita": "10 minutos",
+  "acessibilidade": "Vista da calçada",
+  "bairro": "Centro",
+  "endereco": "Centro, Martins (RN)",
+  "latitude": -6.0866,
+  "longitude": -37.9108,
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [],
+  "exemplo": false
+}
