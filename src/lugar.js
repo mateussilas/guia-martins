@@ -42,26 +42,34 @@
     return function () { return moveu; };
   }
 
-  // fotos em tela cheia
-  var fotos = [];
-  try { fotos = JSON.parse($('#fotos').textContent); } catch (e) {}
+  // fotos em tela cheia (galeria principal e, nas pousadas, as fotos de cada quarto)
+  var principal = [], quartos = [];
+  try { principal = JSON.parse($('#fotos').textContent); } catch (e) {}
+  try { quartos = JSON.parse(($('#fotos-quartos') || {}).textContent || '[]'); } catch (e) {}
+  var fotos = principal;
   var lb = $('#lightbox'), lbImg = $('#lb-img'), lbNum = $('#lb-num'), lbTxt = $('#lb-txt'), fi = 0;
   function mostrar(i) {
     if (!fotos.length) return;
     fi = (i + fotos.length) % fotos.length;
     var f = fotos[fi];
     lbImg.src = f.src; lbImg.srcset = f.srcset; lbImg.sizes = '100vw'; lbImg.alt = f.alt;
-    lbNum.textContent = (fi + 1) + ' de ' + fotos.length;
+    lbNum.textContent = fotos.length > 1 ? (fi + 1) + ' de ' + fotos.length : '';
     lbTxt.textContent = f.alt;
   }
-  if (fotos.length) {
-    $$('[data-foto]').forEach(function (b) {
-      b.addEventListener('click', function () { mostrar(+b.dataset.foto); lb.showModal(); });
-    });
+  function abrirFotos(lista, i) {
+    if (!lista || !lista.length) return;
+    fotos = lista; mostrar(i);
+    lb.classList.toggle('so-uma', lista.length < 2);
+    lb.showModal();
+  }
+  if (lb && (principal.length || quartos.length)) {
+    $$('[data-foto]').forEach(function (b) { b.addEventListener('click', function () { abrirFotos(principal, +b.dataset.foto); }); });
+    $$('[data-quarto]').forEach(function (b) { b.addEventListener('click', function () { abrirFotos(quartos[+b.dataset.quarto], +b.dataset.qi); }); });
     $('[data-prox]', lb).addEventListener('click', function () { mostrar(fi + 1); });
     $('[data-ant]', lb).addEventListener('click', function () { mostrar(fi - 1); });
     swipe($('.lb-palco', lb), function () { mostrar(fi + 1); }, function () { mostrar(fi - 1); });
     lb.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') mostrar(fi + 1); if (e.key === 'ArrowLeft') mostrar(fi - 1); });
+    lb.addEventListener('close', function () { lb.classList.remove('so-uma'); });
   }
   $$('[data-fechar]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
 

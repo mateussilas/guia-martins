@@ -1,0 +1,40 @@
+/* ============ Pousadas: lista de hospedagens ============ */
+.pz-hero{padding:40px 0 18px}
+@media (min-width:900px){.pz-hero{padding:72px 0 28px}}
+.pz-hero h1{margin:6px 0 0;font-family:var(--serif);font-weight:500;font-size:clamp(40px,9vw,72px);line-height:1;letter-spacing:-.02em;color:var(--tit)}
+.pz-hero h1 em{font-style:italic;color:var(--terra)}
+.pz-hero .hero-linha{max-width:560px;margin:14px 0 0;font-size:17px;line-height:1.55;color:var(--mut)}
+.pz-mapa{align-self:center}
+.pz-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 22px}
+.pz-filtro{min-height:42px;padding:0 15px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:500 14.5px Geist,system-ui,sans-serif;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.pz-filtro[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:var(--creme)}
+[data-theme=dark] .pz-filtro[aria-pressed=true]{background:var(--ouro);border-color:var(--ouro);color:#10201A}
+.pz-grade{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+@media (min-width:760px){.pz-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
+.pz-item[hidden]{display:none}
+.pz-cartao{display:flex;flex-direction:column;height:100%;border-radius:20px;overflow:hidden;background:var(--sf);border:1px solid var(--ln);color:inherit;text-decoration:none;transition:transform .35s var(--e-out),box-shadow .35s var(--e-out)}
+@media (hover:hover) and (pointer:fine){.pz-cartao:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(25,61,50,.14)}}
+.pz-midia{position:relative;display:block;aspect-ratio:16/11;background:var(--sf2);overflow:hidden}
+.pz-midia img{display:block;width:100%;height:100%;object-fit:cover}
+.pz-mosaico{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;width:100%;height:100%}
+.pz-mosaico img{width:100%;height:100%;object-fit:cover}
+.pz-mosaico .pz-m1{grid-row:1/3}
+.pz-midia .cartao-arte{position:absolute;inset:0}
+.pz-nfotos{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(12,24,19,.62);color:#F5F0E6;font-size:13px;font-weight:600;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pz-nfotos svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.pz-corpo{display:flex;flex-direction:column;gap:8px;flex:1;padding:20px 20px 22px}
+.pz-tipo{font-size:12.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sobre,var(--terra))}
+.pz-nome{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.05;color:var(--tit)}
+.pz-desc{font-size:15.5px;line-height:1.5;color:var(--mut)}
+.pz-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.pz-tags span{padding:4px 10px;border-radius:999px;background:var(--sf2);font-size:13px;font-weight:500;color:var(--ink)}
+.pz-pe{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:auto;padding-top:10px;border-top:1px solid var(--ln)}
+.pz-preco{font-size:14.5px;color:var(--mut)}
+.pz-preco b{font-size:17px;color:var(--price,var(--ink))}
+.pz-nq{font-size:14px;color:var(--mut)}
+.pz-nota{font-size:14px;font-weight:600;color:var(--ink)}
+.pz-nota small{margin-left:3px;padding:1px 5px;border-radius:4px;background:var(--sf2);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.pz-dica{margin:36px 0 0;padding:20px 22px;border-radius:16px;background:var(--sf2);max-width:720px}
+.pz-dica-tit{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sobre,var(--terra))}
+.pz-dica p{margin:0;font-size:15.5px;line-height:1.55}
+.pz-vazio-geral{color:var(--mut)}

@@ -83,6 +83,13 @@
     }, { passive: true });
   }
 
+  // pousadas: contador das fotos de cada quarto
+  $$('[data-qt-trilho]').forEach(function (t) {
+    var n = t.parentNode.querySelector('[data-qt-n]'), fs = $$('.qt-foto', t);
+    if (!n || fs.length < 2) return;
+    t.addEventListener('scroll', function () { n.textContent = Math.min(fs.length, Math.round(t.scrollLeft / t.clientWidth) + 1); }, { passive: true });
+  });
+
   // foto de item do cardápio em tela cheia
   $$('[data-ampliar]').forEach(function (b) {
     b.addEventListener('click', function () {
