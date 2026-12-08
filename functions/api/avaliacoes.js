@@ -53,17 +53,39 @@ export async function onRequestGet({ request, env }) {
   return json({ media: agg.results[0].media || 0, total: agg.results[0].total || 0, distribuicao: d, comentarios: coms.results }, 200, { 'cache-control': 'public, max-age=30' });
 }
 
+// limite por aparelho: no máximo 6 avaliações por hora, somando todas as páginas
+const LIMITE_HORA = 6;
+
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ erro: 'sem_banco' }, 503);
+  // só aceita envios feitos pelo próprio site
+  const origem = request.headers.get('origin');
+  if (origem && origem !== new URL(request.url).origin) return json({ erro: 'origem' }, 403);
+  if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return json({ erro: 'formato' }, 415);
+  if (+(request.headers.get('content-length') || 0) > 4096) return json({ erro: 'grande_demais' }, 413);
   let b;
   try { b = await request.json(); } catch (e) { return json({ erro: 'formato' }, 400); }
   if (b.site) return json({ ok: true }); // campo-isca: robôs preenchem, pessoas não veem
   const alvo = String(b.alvo || ''), nota = Math.round(+b.nota);
   if (!ALVO.test(alvo) || !(nota >= 1 && nota <= 5)) return json({ erro: 'dados_invalidos' }, 400);
   if (!(await alvoExiste(env, request, alvo))) return json({ erro: 'alvo_inexistente' }, 404);
-  const nome = String(b.nome || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-  const texto = String(b.texto || '').trim().replace(/\n{3,}/g, '\n\n').slice(0, 500);
+  const limpa = (v) => String(v || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
+  const nome = limpa(b.nome).trim().replace(/\s+/g, ' ').slice(0, 40);
+  const texto = limpa(b.texto).trim().replace(/\n{3,}/g, '\n\n').slice(0, 500);
   const ip = request.headers.get('cf-connecting-ip') || '0';
+  // freio contra envio em massa (o endereço do aparelho é guardado só como código, nunca em texto)
+  const ipH = (await hash(ip + '|' + (env.SAL || 'guia-martins'))).slice(0, 32);
+  const agora = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS avaliacoes_envios (id INTEGER PRIMARY KEY AUTOINCREMENT, ip_hash TEXT NOT NULL, quando TEXT NOT NULL)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_av_envios ON avaliacoes_envios (ip_hash, quando)')
+  ]);
+  const [, recentes] = await env.DB.batch([
+    env.DB.prepare('DELETE FROM avaliacoes_envios WHERE quando < ?').bind(new Date(agora - 864e5).toISOString()),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM avaliacoes_envios WHERE ip_hash = ? AND quando > ?').bind(ipH, new Date(agora - 36e5).toISOString())
+  ]);
+  if (recentes.results[0].n >= LIMITE_HORA) return json({ erro: 'muitas_tentativas' }, 429);
+  await env.DB.prepare('INSERT INTO avaliacoes_envios (ip_hash, quando) VALUES (?, ?)').bind(ipH, new Date(agora).toISOString()).run();
   const mes = new Date().toISOString().slice(0, 7);
   const chave = await hash([ip, alvo, mes, env.SAL || 'guia-martins'].join('|'));
   await preparar(env.DB);
