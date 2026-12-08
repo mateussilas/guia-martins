@@ -77,8 +77,21 @@
     history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
   }
 
+  // a biblioteca do mapa (pesada) só é baixada quando um mapa vai aparecer
+  var filaL = null;
+  function comL(fn) {
+    if (window.L) return fn();
+    if (filaL) return filaL.push(fn);
+    filaL = [fn];
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/leaflet.css'; document.head.appendChild(css);
+    var js = document.createElement('script'); js.src = '/vendor/leaflet.js'; js.async = true;
+    js.onload = function () { var f = filaL; filaL = null; f.forEach(function (x) { x(); }); };
+    js.onerror = function () { filaL = null; };
+    document.head.appendChild(js);
+  }
+
   function desenharMapa(vis) {
-    if (!window.L) { setTimeout(function () { desenharMapa(vis); }, 120); return; }
+    if (!window.L) { comL(function () { desenharMapa(vis); }); return; }
     if (!mapa) {
       mapa = L.map(mapaEl, { scrollWheelZoom: false, zoomControl: true }).setView([-6.0862, -37.9100], 15);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
@@ -139,7 +152,7 @@
     var feito = false;
     var montar = function () {
       if (feito) return;
-      if (!window.L) { setTimeout(montar, 150); return; }
+      if (!window.L) { comL(montar); return; }
       feito = true;
       var pts = JSON.parse(document.getElementById('dados-previa').textContent);
       var m = L.map(previa, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false }).setView([-6.0862, -37.91], 15);

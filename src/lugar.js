@@ -74,8 +74,18 @@
   $$('[data-fechar]').forEach(function (b) { b.addEventListener('click', function () { b.closest('dialog').close(); }); });
 
   // mapa do lugar
+  // a biblioteca do mapa (pesada) só é baixada quando o mapa chega perto da tela
+  var pedindoL = false;
   function mapa() {
-    if (!window.L) { setTimeout(mapa, 120); return; }
+    if (!window.L) {
+      if (pedindoL) return;
+      pedindoL = true;
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/vendor/leaflet.css'; document.head.appendChild(css);
+      var js = document.createElement('script'); js.src = '/vendor/leaflet.js'; js.async = true;
+      js.onload = mapa; js.onerror = function () { pedindoL = false; };
+      document.head.appendChild(js);
+      return;
+    }
     var lat = +main.dataset.lat, lng = +main.dataset.lng;
     if (!isFinite(lat) || !isFinite(lng)) return;
     var m = L.map('mapa-lugar', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false }).setView([lat, lng], 16);

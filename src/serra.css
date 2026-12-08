@@ -415,3 +415,20 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 }
 /* teclado aberto: esconde as barras fixas de baixo para não cobrir os campos */
 @media (max-width:899px){html.teclado .abas,html.teclado .barra-acoes{display:none}}
+
+/* ---------- Perguntas frequentes ---------- */
+.faq-sec{background:var(--sf)}
+.faq-in{display:grid;gap:8px}
+.faq-lista{border-top:1px solid var(--ln)}
+.faq{border-bottom:1px solid var(--ln)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:16px 0;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq h3{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(21px,2.6vw,25px);line-height:1.2;color:var(--tit)}
+.faq-ico{flex:none;position:relative;width:32px;height:32px;border:1px solid var(--ln);border-radius:50%}
+.faq-ico::before,.faq-ico::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--terra);transform:translate(-50%,-50%);transition:transform .2s}
+.faq-ico::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq[open] .faq-ico::after{transform:translate(-50%,-50%) rotate(0)}
+.faq p{margin:0 0 22px;max-width:680px;font-size:17px;line-height:1.6;color:var(--ink)}
+.faq p a{color:var(--tit);font-weight:600;text-underline-offset:3px}
+@media (min-width:900px){.faq-in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}.faq-in .cabeca{position:sticky;top:96px}}
+@media (prefers-reduced-motion:reduce){.faq-ico::before,.faq-ico::after{transition:none}}
