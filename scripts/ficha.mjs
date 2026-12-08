@@ -271,7 +271,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
     return layout({
       title: F.titulo, desc: F.desc, body, canonical: F.url, og: capa ? capa.og : '/og.jpg',
       jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': [F.ld, migalhas] }), bodyClass: 'pg-lugar pg-estab',
-      scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/vendor/leaflet.js" defer></script><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>${F.cardapio.length ? `<script src="/cardapio.js?v=${VERSION}" defer></script>` : ''}`
+      scripts: `<link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>${F.cardapio.length ? `<script src="/cardapio.js?v=${VERSION}" defer></script>` : ''}`
     });
   }
 

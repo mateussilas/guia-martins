@@ -126,6 +126,19 @@ console.log(`  ${lugares.length} lugares`);
 
 // ---------- layout ----------
 const URL_BASE = (SITE.url || '').replace(/\/$/, '');
+// Perguntas frequentes da página inicial (texto visível + dados para o Google).
+// Só fatos conferidos em fontes públicas; números arredondados de propósito.
+const FAQ = [
+  ['Onde fica Martins?', 'Martins fica no Alto Oeste do Rio Grande do Norte, no alto de uma serra a cerca de 700 metros de altitude. Está a uns 370 km de Natal e a uns 115 km de Mossoró.'],
+  ['Como chegar a Martins?', 'O jeito mais prático é de carro. Saindo de Natal, a viagem leva de cinco a seis horas: BR-304, depois BR-226 e, no fim, a RN-117, que sobe a serra. Saindo de Mossoró, são cerca de duas horas.'],
+  ['Faz frio em Martins?', 'Por causa da altitude, Martins é bem mais fresca que o resto do sertão. As madrugadas costumam ficar perto de 18 °C e as tardes perto de 28 °C. No inverno esfria mais e às vezes aparece neblina, então vale levar um casaco para a noite.'],
+  ['Qual a melhor época para visitar Martins?', 'De junho a agosto, quando faz mais frio e venta mais. Nesse período costuma acontecer o Festival Gastronômico e Cultural de Martins, geralmente em julho. Se for nessa época, reserve a hospedagem com antecedência.'],
+  ['O que fazer em Martins?', 'Subir aos mirantes para ver o sertão lá de cima, caminhar pelo centro histórico, com a Igreja Matriz e a Casa Amarela na Praça Almino Afonso, fazer trilhas e aproveitar a comida da serra. Veja todos em <a href="/passeios/">Passeios</a>, com horário, entrada e rota.'],
+  ['Onde comer e onde ficar em Martins?', 'Aqui no guia você encontra <a href="/#lugares">restaurantes, cafés e bares</a> com cardápio e preços, e <a href="/pousadas/">pousadas</a> com fotos dos quartos e contato direto pelo WhatsApp. Tudo também aparece no <a href="/mapa/">mapa</a>.'],
+  ['Como colocar meu negócio no Guia Martins?', 'Fale com a gente pelo botão <a href="#cadastro">Cadastrar meu negócio</a>, aqui embaixo. Restaurantes, cafés, pousadas e passeios de Martins ganham uma página com fotos, cardápio, localização e contato.']
+];
+const semTags = (h) => h.replace(/<[^>]+>/g, '');
+
 function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '', scripts = '', bodyClass = '' }) {
   return `<!doctype html>
 <html lang="pt-BR" data-theme="light">
@@ -469,6 +482,17 @@ function home() {
     <script id="dados-previa" type="application/json">${JSON.stringify(prev).replace(/</g, '\\u003c')}</script>
   </section>
 
+  <section class="secao faq-sec" id="perguntas" aria-labelledby="t-faq">
+    <div class="wrap faq-in">
+      <div class="cabeca">
+        <p class="sobretitulo">Antes de subir a serra</p>
+        <h2 id="t-faq">Perguntas <em>frequentes</em></h2>
+        <p class="cabeca-txt">O básico para planejar a visita a Martins.</p>
+      </div>
+      <div class="faq-lista">${FAQ.map(([q, r], i) => `<details class="faq"${i === 0 ? ' open' : ''}><summary><h3>${q}</h3><span class="faq-ico" aria-hidden="true"></span></summary><p>${r}</p></details>`).join('')}</div>
+    </div>
+  </section>
+
   <section class="negocio" id="cadastro" aria-labelledby="t-negocio">
     <div class="wrap">
       <div class="negocio-in">
@@ -494,12 +518,15 @@ function home() {
 ${rodape()}
 <script id="dados" type="application/json">${JSON.stringify({ lugares: dados, cats: catsJson }).replace(/</g, '\\u003c')}</script>`;
 
-  const jsonld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, url: URL_BASE + '/', inLanguage: 'pt-BR' });
+  const jsonld = JSON.stringify([
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, url: URL_BASE + '/', inLanguage: 'pt-BR' },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: semTags(r) } })) }
+  ]);
   return layout({
     title: `${SITE.nome}: onde comer, ficar e passear em Martins, RN`,
     desc: `${SITE.slogan}. Cardápios com preços, fotos, horários, passeios e mapa de ${lugares.length} lugares.`,
     body, jsonld, bodyClass: 'pg-home', og: CAPA ? CAPA.og : '/og.jpg',
-    scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><script src="/vendor/leaflet.js" defer></script><script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
+    scripts: `<script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
   });
 }
 

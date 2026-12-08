@@ -211,7 +211,7 @@ ${h.rodape()}
     title: `${p.nome}: horário, entrada e como chegar | ${h.SITE.nome}`,
     desc: `${p.tipoLabel} em Martins, RN. ${p.resumo || ''} Veja fotos, história, horário de visita e como chegar.`.trim(),
     body, canonical: `/passeios/${p.slug}/`, og: fotos[0] ? fotos[0].og : '/og.jpg', jsonld: JSON.stringify(ld), bodyClass: 'pg-lugar',
-    scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><script src="/vendor/leaflet.js" defer></script><script src="/lugar.js?v=${h.VERSION}" defer></script>`
+    scripts: `<script src="/lugar.js?v=${h.VERSION}" defer></script>`
   });
 }
 
