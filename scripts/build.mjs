@@ -145,6 +145,7 @@ function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-site-verification" content="-7zQ1MN8xdl16eMcGkWWloD14x-6POCKtnZMlu1kZuo">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${URL_BASE}${canonical}">
