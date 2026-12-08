@@ -47,5 +47,40 @@
   ],
   "checkin": "a partir das 14h",
   "checkout": "até as 12h",
-  "como_chegar": "Pela Estrada do Mirante, 1,5 km depois do centro, entrada à esquerda com placa."
+  "como_chegar": "Pela Estrada do Mirante, 1,5 km depois do centro, entrada à esquerda com placa.",
+  "quartos": [
+    {
+      "nome": "Quarto casal",
+      "capacidade": 2,
+      "camas": "1 cama de casal",
+      "diaria": 280,
+      "descricao": "Quarto aconchegante com café da manhã sertanejo incluso.",
+      "comodidades": [
+        "ventilador",
+        "banheiro",
+        "agua_quente",
+        "wifi",
+        "cafe"
+      ],
+      "fotos": []
+    },
+    {
+      "nome": "Chalé com varanda",
+      "capacidade": 3,
+      "camas": "1 cama de casal e 1 de solteiro",
+      "diaria": 390,
+      "descricao": "Chalé com varanda e vista para a serra, ideal para ver o pôr do sol.",
+      "comodidades": [
+        "varanda",
+        "vista",
+        "banheiro",
+        "agua_quente",
+        "frigobar",
+        "wifi",
+        "cafe",
+        "rede"
+      ],
+      "fotos": []
+    }
+  ]
 }
