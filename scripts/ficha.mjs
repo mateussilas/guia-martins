@@ -45,33 +45,57 @@ export function criarFicha(H) {
     return l.length ? `<dl class="est-fatos">${l.map(([dt, dd, id]) => `<div><dt>${dt}</dt><dd${id ? ` id="${id}"` : ''}>${dd}</dd></div>`).join('')}</dl>` : '';
   };
 
-  // ---------- itens do cardápio ----------
-  const itemHTML = (it) => {
-    const v = (it.variacoes || []).filter((x) => x && x.nome && +x.preco > 0);
-    return `<li class="menu-item${it.fotoOk ? ' com-foto' : ''}${it.destaque ? ' destaque' : ''}">
-          ${it.fotoOk ? `<button type="button" class="menu-foto-btn" data-ampliar="${it.fotoOk.l}" aria-label="Ampliar foto de ${esc(it.nome)}"><img class="menu-foto" src="${it.fotoOk.s}" width="480" height="${Math.round(480 * it.fotoOk.h / it.fotoOk.w)}" alt="${esc(it.nome)}" loading="lazy" decoding="async"></button>` : ''}
-          <div class="menu-txt">
-            <div class="menu-linha"><h4 class="menu-nome">${esc(it.nome)}</h4>${v.length ? '' : `<span class="menu-pontos" aria-hidden="true"></span><span class="menu-preco">${brl(it.preco)}</span>`}</div>
-            ${it.destaque ? '<span class="menu-selo">Destaque da casa</span>' : ''}
-            ${it.descricao ? `<p class="menu-desc">${esc(it.descricao)}</p>` : ''}
-            ${v.length ? `<ul class="menu-var" aria-label="Tamanhos e preços">${v.map((x) => `<li><span>${esc(x.nome)}</span><b>${brl(x.preco)}</b></li>`).join('')}</ul>` : ''}
-            ${it.info ? `<p class="menu-info">${esc(it.info)}</p>` : ''}
+  // ---------- cardápio em formato de livro ----------
+  // O servidor entrega o conteúdo (bom para o Google e para leitores de tela);
+  // o cardapio.js monta as páginas no aparelho, conforme o tamanho da tela, sem cortar nada.
+  const SINAL = '<svg class="cl-sinal" viewBox="0 0 32 32" aria-hidden="true"><circle cx="22.5" cy="9" r="3.8"/><path d="M1.5 27 11.6 12.4l5.8 7.9 3.7-4.8L30.5 27z"/></svg>';
+  const temVar = (it) => (it.variacoes || []).filter((x) => x && x.nome && +x.preco > 0);
+  const itemLivro = (it) => {
+    const v = temVar(it);
+    return `<article class="cl-item${it.fotoOk ? ' com-foto' : ''}${it.destaque ? ' destaque' : ''}">
+          ${it.fotoOk ? `<img class="cl-foto" src="${it.fotoOk.s}" width="72" height="72" alt="" loading="lazy" decoding="async">` : ''}
+          <div class="cl-txt">
+            <div class="cl-linha"><h4>${esc(it.nome)}</h4>${v.length ? '' : `<span class="cl-pontos" aria-hidden="true"></span><span class="cl-preco">${brl(it.preco)}</span>`}</div>
+            ${it.destaque ? '<p class="cl-selo">Destaque da casa</p>' : ''}
+            ${it.descricao ? `<p class="cl-desc">${esc(it.descricao)}</p>` : ''}
+            ${v.length ? `<ul class="cl-var" aria-label="Tamanhos e preços">${v.map((x) => `<li><span>${esc(x.nome)}</span><span class="cl-pontos" aria-hidden="true"></span><b>${brl(x.preco)}</b></li>`).join('')}</ul>` : ''}
+            ${it.info ? `<p class="cl-info">${esc(it.info)}</p>` : ''}
           </div>
-        </li>`;
+        </article>`;
   };
-
-  // ---------- livro (cardápio folheável) ----------
+  const capaArte = (F) => F.logo ? `<img class="cl-logo" src="${F.logo.s}" alt="" width="96" height="96">` : SINAL;
+  // representação do livro fechado, na página do estabelecimento
+  const livroFechado = (F) => `<div class="cl-mesa">
+        <button type="button" class="cl-fechado" id="abrir-cardapio" aria-haspopup="dialog" aria-controls="cardapio-livro" aria-label="Abrir ${F.hosp ? 'as diárias' : 'o cardápio'} de ${esc(F.nome)}">
+          <span class="cl-fechado-capa">
+            <span class="cl-moldura" aria-hidden="true"></span>
+            ${capaArte(F)}
+            <span class="cl-capa-nome">${esc(F.nome)}</span>
+            <span class="cl-capa-traco" aria-hidden="true"></span>
+            <span class="cl-capa-sub">${F.hosp ? 'Diárias' : 'Cardápio'}</span>
+            <span class="cl-capa-abrir" aria-hidden="true">Abrir ${ICON.prox}</span>
+          </span>
+        </button>
+      </div>`;
   const livro = (F) => {
-    const c = CAT[F.cat] || {};
-    const folhas = [
-      `<div class="folha capa" style="--tile:${c.cor}"><div class="folha-in"><span class="capa-moldura"></span>${F.logo ? `<img class="capa-logo" src="${F.logo.s}" alt="" width="120" height="120">` : `<span class="capa-prato">${dish(F.cat)}</span>`}<span class="capa-nome">${esc(F.nome)}</span><span class="capa-traco"></span><span class="capa-sub">${F.hosp ? 'Diárias' : 'Cardápio'}</span><span class="capa-local">${esc(SITE.cidade)}</span></div></div>`,
-      ...F.cardapio.map((s, i) => `<div class="folha papel"><div class="folha-in"><span class="papel-moldura"></span><span class="papel-topo">${esc(F.nome)}</span><h3>${esc(s.secao)}</h3><span class="ornamento"><i></i><b></b><i></i></span><ul class="pratos-lista">${s.itens.map((it) => `<li><div class="linha-prato"><span class="nome-prato">${esc(it.nome)}</span><span class="pontos"></span><span class="preco">${(it.variacoes || []).some((x) => x && +x.preco > 0) ? 'a partir de ' + brl(precoItem(it)) : brl(it.preco)}</span></div>${it.descricao ? `<p>${esc(it.descricao)}</p>` : ''}</li>`).join('')}</ul><span class="folio">${i + 1}</span></div></div>`),
-      `<div class="folha papel fim"><div class="folha-in"><span class="papel-moldura"></span><span class="fim-titulo">Bom apetite</span><p>${F.hor.filter((h) => h.txt !== 'Fechado').slice(0, 3).map((h) => esc(`${h.dia}: ${h.txt}`)).join('<br>')}</p><p>${esc(F.endereco)}</p>${F.exemplo ? '<p class="fim-nota">Preços de exemplo.</p>' : '<p class="fim-nota">Preços sujeitos a alteração.</p>'}</div></div>`
-    ].join('');
-    return `<dialog class="livro" id="livro" aria-label="${F.hosp ? 'Diárias' : 'Cardápio'} de ${esc(F.nome)}">
-  <div class="livro-topo"><span>${esc(F.nome)}</span><button type="button" class="btn-icone claro" data-fechar aria-label="Fechar">${ICON.fechar}</button></div>
-  <div class="livro-palco"><div class="livro-bloco" id="bloco">${folhas}</div></div>
-  <div class="livro-ctrl"><button type="button" class="btn-icone claro grande" data-ant aria-label="Página anterior">${ICON.voltar}</button><span id="pagina" aria-live="polite">Capa</span><button type="button" class="btn-icone cheio grande" data-prox aria-label="Próxima página">${ICON.prox}</button></div>
+    const fim = F.hor.filter((h) => h.txt !== 'Fechado').slice(0, 4).map((h) => `<li><span>${esc(h.dia)}</span><span>${esc(h.txt)}</span></li>`).join('');
+    return `<dialog class="cardapio-livro" id="cardapio-livro" aria-label="${F.hosp ? 'Diárias' : 'Cardápio'} de ${esc(F.nome)}">
+  <div class="cl-topo">
+    <p class="cl-titulo"><b>${esc(F.nome)}</b><span>${F.hosp ? 'Diárias' : 'Cardápio'}</span></p>
+    ${F.cardapio.length > 1 ? `<button type="button" class="cl-btn-sum" data-cl-sumario>${ICON.livro}<span>Índice</span></button>` : ''}
+    <button type="button" class="btn-icone claro" data-fechar aria-label="Fechar e voltar à página">${ICON.fechar}</button>
+  </div>
+  <div class="cl-palco"><div class="cl-livro" aria-live="polite"></div></div>
+  <div class="cl-ctrl">
+    <button type="button" class="cl-seta" data-cl-ant aria-label="Página anterior">${ICON.voltar}</button>
+    <p class="cl-pos"></p>
+    <button type="button" class="cl-seta cl-seta-pri" data-cl-prox aria-label="Próxima página">${ICON.prox}</button>
+  </div>
+  <div class="cl-fonte" hidden>
+    <div class="cl-capa-fonte"><span class="cl-moldura" aria-hidden="true"></span>${capaArte(F)}<span class="cl-capa-nome">${esc(F.nome)}</span><span class="cl-capa-traco" aria-hidden="true"></span><span class="cl-capa-sub">${F.hosp ? 'Diárias' : 'Cardápio'}</span><span class="cl-capa-local">${esc(SITE.cidade)}</span>${F.exemplo ? '<span class="cl-capa-ex">Preços de exemplo</span>' : ''}</div>
+    ${F.cardapio.map((s) => `<section class="cl-sec"><h3>${esc(s.secao)}</h3>${s.itens.map(itemLivro).join('')}</section>`).join('')}
+    <div class="cl-fim-fonte"><p class="cl-fim-tit">${F.hosp ? 'Boa estadia' : 'Bom apetite'}</p>${fim ? `<ul class="cl-fim-hor">${fim}</ul>` : ''}${F.endereco ? `<p class="cl-fim-end">${esc(F.endereco)}</p>` : ''}<p class="cl-fim-nota">${F.exemplo ? 'Preços de exemplo, apenas para demonstração.' : 'Preços informados pelo estabelecimento e sujeitos a alteração.'}</p></div>
+  </div>
 </dialog>`;
   };
 
@@ -103,9 +127,9 @@ export function criarFicha(H) {
     const hero = `<section class="est-capa ${capa ? 'com-foto' : 'sem-foto'}" aria-labelledby="t-nome">
     <div class="est-capa-fundo" aria-hidden="true">${capa ? `<img src="${capa.l}" srcset="${capa.srcset}" sizes="100vw" width="${capa.w}" height="${capa.h}" alt="" fetchpriority="high" decoding="async">` : (F.arte || SERRA_ARTE)}</div>
     ${!fotos.length && F.ilustra ? '<span class="tag-ilustra est-tag">Imagem ilustrativa</span>' : ''}
-    ${n ? `<button type="button" class="est-ampliar" data-foto="0">${ICON.busca}<span>${n > 1 ? `Ver as ${n} fotos` : 'Ampliar foto'}</span></button>` : ''}
+    ${n ? `<button type="button" class="est-ampliar" data-foto="0">${ICON.busca}<span class="txt-longo">${n > 1 ? `Ver as ${n} fotos` : 'Ampliar foto'}</span><span class="txt-curto">${n > 1 ? `${n} fotos` : 'Ampliar'}</span></button>` : ''}
     <div class="wrap est-capa-in">
-      <a class="est-voltar" href="${F.voltar}" data-voltar>${ICON.voltar}<span>${F.voltarTxt}</span></a>
+      <a class="est-voltar" href="${F.voltar}" data-voltar>${ICON.voltar}<span class="txt-longo">${F.voltarTxt}</span><span class="txt-curto">Voltar</span></a>
       <p class="sobretitulo">${esc(F.rotulo)}${F.bairro ? ` <span aria-hidden="true">·</span> ${esc(F.bairro)}` : ''}</p>
       <h1 id="t-nome">${esc(F.nome)}</h1>
       <div class="est-meta">
@@ -136,11 +160,7 @@ export function criarFicha(H) {
         ${destaques}`) : '';
 
     // cardápio
-    const cardapio = F.cardapio.length ? sec('cardapio', F.hosp ? 'Valores' : 'Cardápio', F.hosp ? 'Diárias e <em>valores</em>' : 'O que tem <em>no cardápio</em>',
-      `${F.cardapio.length > 1 ? `<nav class="menu-abas" aria-label="Seções do cardápio">${F.cardapio.map((s, i) => `<a href="#cm-${i}" data-cm>${esc(s.secao)}<span>${s.itens.length}</span></a>`).join('')}</nav>` : ''}
-        ${F.cardapio.map((s, i) => `<div class="menu-secao" id="cm-${i}"><h3>${esc(s.secao)}</h3><ul class="menu-itens">${s.itens.map(itemHTML).join('')}</ul></div>`).join('')}
-        <p class="est-obs">${F.exemplo ? 'Preços de exemplo, apenas para demonstração.' : 'Preços informados pelo estabelecimento e sujeitos a alteração.'}</p>`,
-      `<button type="button" class="btn btn-sec" id="abrir-livro">${ICON.livro}Ver em modo livro</button>`) : '';
+    const cardapio = F.cardapio.length ? sec('cardapio', F.hosp ? 'Valores' : 'Cardápio', F.hosp ? 'Diárias e <em>valores</em>' : 'O que tem <em>no cardápio</em>', livroFechado(F)) : '';
 
     // fotos
     const galeria = n >= 2 ? sec('fotos', 'Galeria', `Fotos <span class="contagem">${n}</span>`,
@@ -190,7 +210,7 @@ export function criarFicha(H) {
           ${waLink ? `<a class="btn btn-ouro" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}Chamar no WhatsApp</a>` : ''}
           ${tel ? `<a class="btn btn-sec" href="tel:+${String(tel).replace(/\D/g, '')}">${ICON.tel}Ligar</a>` : ''}
           <a class="btn btn-sec" href="${rota}" target="_blank" rel="noopener">${ICON.rota}Como chegar</a>
-          ${F.cardapio.length ? `<a class="btn btn-sec" href="#sec-cardapio">${ICON.livro}${F.hosp ? 'Ver diárias' : 'Ver cardápio'}</a>` : ''}
+          ${F.cardapio.length ? `<a class="btn btn-sec" href="#sec-cardapio" data-abrir-cardapio>${ICON.livro}${F.hosp ? 'Ver diárias' : 'Ver cardápio'}</a>` : ''}
         </div>
         <button type="button" class="est-lado-comp" data-compartilhar>${ICON.compartilhar}Compartilhar esta página</button>
       </div></aside>`;
@@ -198,7 +218,7 @@ export function criarFicha(H) {
     ${waLink ? `<a class="ba-pri" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp</span></a>` : ''}
     ${tel ? `<a href="tel:+${String(tel).replace(/\D/g, '')}">${ICON.tel}<span>Ligar</span></a>` : ''}
     <a href="${rota}" target="_blank" rel="noopener"${waLink ? '' : ' class="ba-pri"'}>${ICON.rota}<span>Rota</span></a>
-    ${F.cardapio.length ? `<a href="#sec-cardapio">${ICON.livro}<span>${F.hosp ? 'Diárias' : 'Cardápio'}</span></a>` : ''}
+    ${F.cardapio.length ? `<a href="#sec-cardapio" data-abrir-cardapio>${ICON.livro}<span>${F.hosp ? 'Diárias' : 'Cardápio'}</span></a>` : ''}
     <button type="button" data-compartilhar>${ICON.compartilhar}<span>Enviar</span></button>
   </nav>`;
 
@@ -245,7 +265,7 @@ ${rodape()}
     return layout({
       title: F.titulo, desc: F.desc, body, canonical: F.url, og: capa ? capa.og : '/og.jpg',
       jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': [F.ld, migalhas] }), bodyClass: 'pg-lugar pg-estab',
-      scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/vendor/leaflet.js" defer></script><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>`
+      scripts: `<link rel="stylesheet" href="/vendor/leaflet.css"><link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/vendor/leaflet.js" defer></script><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>${F.cardapio.length ? `<script src="/cardapio.js?v=${VERSION}" defer></script>` : ''}`
     });
   }
 
