@@ -72,22 +72,6 @@
     alvos.forEach(function (el) { if (el) io.observe(el); });
   }
 
-  // abas do cardápio
-  var abas = $$('[data-cm]'), abasBox = $('.menu-abas');
-  var secoes = abas.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
-  if (abas.length && 'IntersectionObserver' in window) {
-    var io2 = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        var i = secoes.indexOf(e.target);
-        abas.forEach(function (a, k) { a.classList.toggle('ativo', k === i); });
-        var a = abas[i];
-        if (a && abasBox && abasBox.scrollWidth > abasBox.clientWidth) abasBox.scrollTo({ left: a.offsetLeft - 20, behavior: suave });
-      });
-    }, { rootMargin: '-150px 0px -60% 0px' });
-    secoes.forEach(function (s) { if (s) io2.observe(s); });
-  }
-
   // contador da galeria no celular
   var gal = $('#galeria-est'), cont = $('#est-contador');
   if (gal && cont) {

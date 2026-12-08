@@ -376,7 +376,7 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 }
 
 /* estabelecimentos: imagens ilustrativas sinalizadas e textos mais confortáveis */
-.tag-ilustra{position:absolute;right:10px;bottom:10px;padding:4px 8px;border-radius:5px;background:rgba(12,24,19,.6);color:#F5F0E6;font-size:11.5px;font-weight:500;letter-spacing:.02em;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.tag-ilustra{position:absolute;right:10px;bottom:10px;padding:4px 8px;border-radius:5px;background:rgba(12,24,19,.6);color:#F5F0E6;font-size:12px;font-weight:500;letter-spacing:.02em;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .grade{gap:40px 24px}
 @media (min-width:1000px){.grade{gap:52px 30px}}
 .cartao-cat{font-size:12px}
@@ -405,4 +405,13 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 .abas a{font-size:12px}
 
 /* nota de exemplo nos cartões */
-.cartao-nota .nota-ex{margin-left:5px;padding:1px 5px;border-radius:4px;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--sf2);color:var(--mut)}
+.cartao-nota .nota-ex{margin-left:5px;padding:1px 5px;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:var(--sf2);color:var(--mut)}
+
+/* ============ Ajustes de celular (auditoria) ============ */
+/* a faixa da barra inferior fica na cor do rodapé, sem sobra creme no fim da página */
+@media (max-width:899px){
+  body:has(.rodape){padding-bottom:0}
+  .rodape{padding-bottom:calc(36px + 72px + env(safe-area-inset-bottom))}
+}
+/* teclado aberto: esconde as barras fixas de baixo para não cobrir os campos */
+@media (max-width:899px){html.teclado .abas,html.teclado .barra-acoes{display:none}}

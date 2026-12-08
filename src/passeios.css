@@ -70,3 +70,25 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
 /* Topo e abas sempre acima do mapa */
 .topo{z-index:1100}
+
+/* ============ Mapa no celular ============ */
+.pin-rot{position:relative}
+.pin-mapa.sel .pin-rot{outline:3px solid var(--terra);outline-offset:1px}
+.pins-compactos .pin-nome{display:none}
+.pins-compactos .pin-rot{padding:4px;gap:0}
+.pins-compactos .pin-rot .mini{width:28px;height:28px}
+.pins-compactos .pin-rot::before{content:"";position:absolute;inset:-6px}
+.pg-mapa{position:relative}
+.mapa-card{position:absolute;left:12px;right:12px;bottom:12px;z-index:1050;max-width:420px;margin:0 auto;padding:16px 16px 14px;border-radius:16px;background:var(--sf);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.mapa-card[hidden]{display:none}
+.mapa-card-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--mut);font-size:26px;line-height:1;cursor:pointer}
+.mapa-card-topo{display:flex;gap:12px;align-items:flex-start;padding-right:36px}
+.mapa-card-topo .mini{flex:none;width:44px;height:44px;border-radius:50%;background:var(--tile);display:flex;align-items:center;justify-content:center}
+.mapa-card-topo .mini svg{width:30px;height:30px}
+.mapa-card-sub{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sobre,var(--mut))}
+.mapa-card-nome{margin:2px 0 0;font-family:var(--serif,Georgia),serif;font-size:22px;font-weight:500;line-height:1.15;color:var(--tit,var(--ink))}
+.mapa-card-st{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:14px;color:var(--mut)}
+.mapa-card-st i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.mapa-card-st.fechado i{background:var(--no)}
+.mapa-card-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mapa-card-acoes .btn{justify-content:center;min-height:46px}

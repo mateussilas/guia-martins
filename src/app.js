@@ -68,6 +68,10 @@
     return { aberto: false, txt: 'Fechado', sub: '' };
   }
   window.GM = { status: status, agora: agora, DIAS: DIAS };
+  // teclado do celular aberto: as barras fixas de baixo saem da frente dos campos
+  var campo = function (el) { return el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type))); };
+  document.addEventListener('focusin', function (e) { if (campo(e.target)) root.classList.add('teclado'); });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (!campo(document.activeElement)) root.classList.remove('teclado'); }, 60); });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });

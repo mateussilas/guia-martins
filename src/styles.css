@@ -313,7 +313,7 @@ dialog[open]{display:flex;flex-direction:column;animation:abrir .32s var(--e-out
 .leaflet-container{font:inherit;background:var(--sf2)}
 [data-theme=dark] .leaflet-tile{filter:invert(1) hue-rotate(190deg) saturate(.35) brightness(.85) contrast(.95)}
 .pin-mapa{display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-100%);width:max-content}
-.pin-mapa a{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border-radius:999px;background:var(--sf);color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.22);font:700 13px Geist,sans-serif;text-decoration:none;white-space:nowrap}
+.pin-mapa a,.pin-rot{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border-radius:999px;background:var(--sf);color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.22);font:700 13px Geist,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
 .pin-mapa .mini{width:24px;height:24px;border-radius:50%;background:var(--tile);display:flex;align-items:center;justify-content:center}
 .pin-mapa .mini svg{width:20px;height:20px}
 .pin-mapa i{width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--sf)}
@@ -326,3 +326,6 @@ dialog[open]{display:flex;flex-direction:column;animation:abrir .32s var(--e-out
   *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
   .prato{transition:opacity .2s ease !important}
 }
+
+/* botões de zoom dos mapas maiores para o dedo */
+.leaflet-container.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
