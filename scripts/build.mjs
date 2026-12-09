@@ -1,5 +1,6 @@
 // Gera o site estático em dist/ a partir de content/ e public/.
 // Rode com: npm run build
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -67,19 +68,30 @@ async function img(src) {
   if (!fs.existsSync(file)) { console.warn('  ! imagem não encontrada:', src); return null; }
   const base = path.basename(src).replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-');
   const meta = await sharp(file).rotate().metadata();
-  const ratio = (meta.height || 1) / (meta.width || 1);
+  const larg = meta.autoOrient ? meta.autoOrient.width : (meta.orientation >= 5 ? meta.height : meta.width) || 1600;
+  const alt = meta.autoOrient ? meta.autoOrient.height : (meta.orientation >= 5 ? meta.width : meta.height) || 1600;
+  const ratio = alt / larg;
+  // o nome leva uma impressão digital do arquivo: foto trocada = nome novo,
+  // então ninguém fica preso numa versão antiga guardada no navegador
+  const dig = crypto.createHash('sha1').update(fs.readFileSync(file)).update('q86').digest('hex').slice(0, 8);
+  // tamanhos gerados: nunca maiores que a foto original (sem ampliar e borrar)
+  const ws = [480, 960, 1600, 2400].filter((w) => w < larg);
+  ws.push(Math.min(larg, 2400));
   const out = {};
-  for (const w of [480, 960, 1600]) {
-    const rel = `img/${base}-${w}.webp`;
+  for (const w of ws) {
+    const rel = `img/${base}-${dig}-${w}.webp`;
     if (!fs.existsSync(path.join(DIST, rel))) {
       fs.mkdirSync(path.join(DIST, 'img'), { recursive: true });
-      await sharp(file).rotate().resize({ width: Math.min(w, meta.width || w), withoutEnlargement: true }).webp({ quality: 78 }).toFile(path.join(DIST, rel));
+      await sharp(file).rotate().resize({ width: w, withoutEnlargement: true })
+        .webp({ quality: 86, smartSubsample: true, effort: 5 }).toFile(path.join(DIST, rel));
     }
     out[w] = '/' + rel;
   }
-  const og = `img/${base}-og.jpg`;
-  if (!fs.existsSync(path.join(DIST, og))) await sharp(file).rotate().resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(path.join(DIST, og));
-  const r = { s: out[480], m: out[960], l: out[1600], og: '/' + og, w: 1600, h: Math.round(1600 * ratio), srcset: `${out[480]} 480w, ${out[960]} 960w, ${out[1600]} 1600w` };
+  const og = `img/${base}-${dig}-og.jpg`;
+  if (!fs.existsSync(path.join(DIST, og))) await sharp(file).rotate().resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(DIST, og));
+  const ate = (lim) => out[ws.filter((w) => w <= lim).pop() || ws[0]];
+  const maior = ws[ws.length - 1];
+  const r = { s: out[ws[0]], m: ate(960), l: ate(1600), og: '/' + og, w: maior, h: Math.round(maior * ratio), srcset: ws.map((w) => `${out[w]} ${w}w`).join(', ') };
   imgCache.set(src, r);
   return r;
 }
