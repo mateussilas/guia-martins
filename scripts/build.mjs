@@ -158,6 +158,7 @@ function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F5F0E6" id="theme-color">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -520,12 +521,12 @@ ${rodape()}
 <script id="dados" type="application/json">${JSON.stringify({ lugares: dados, cats: catsJson }).replace(/</g, '\\u003c')}</script>`;
 
   const jsonld = JSON.stringify([
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, url: URL_BASE + '/', inLanguage: 'pt-BR' },
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, alternateName: ['Guia de Martins', 'Guia Martins RN'], url: URL_BASE + '/', inLanguage: 'pt-BR' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: semTags(r) } })) }
   ]);
   return layout({
     title: `${SITE.nome}: onde comer, ficar e passear em Martins, RN`,
-    desc: `${SITE.slogan}. Cardápios com preços, fotos, horários, passeios e mapa de ${lugares.length} lugares.`,
+    desc: `${SITE.nome}: o guia de ${SITE.cidade}. Onde comer, onde ficar e o que fazer na serra, com cardápios e preços, pousadas, passeios e mapa.`,
     body, jsonld, bodyClass: 'pg-home', og: CAPA ? CAPA.og : '/og.jpg',
     scripts: `<script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
   });
@@ -565,7 +566,7 @@ const sinal = (cor) => `<circle cx="22.5" cy="9" r="3.8" fill="#C5A66B"/><path d
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#193D32"/><g transform="translate(96 92) scale(10)">${sinal('#F5F0E6')}</g></svg>`;
 write('icons/icon.svg', iconSvg);
 const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#193D32"/><g transform="translate(144 140) scale(7)">${sinal('#F5F0E6')}</g></svg>`;
-for (const [n, s, svg] of [['icon-192.png', 192, iconSvg], ['icon-512.png', 512, iconSvg], ['apple-touch-icon.png', 180, maskSvg], ['maskable-512.png', 512, maskSvg]]) {
+for (const [n, s, svg] of [['icon-48.png', 48, iconSvg], ['icon-96.png', 96, iconSvg], ['icon-192.png', 192, iconSvg], ['icon-512.png', 512, iconSvg], ['apple-touch-icon.png', 180, maskSvg], ['maskable-512.png', 512, maskSvg]]) {
   write('icons/' + n, await sharp(Buffer.from(svg)).resize(s, s).png().toBuffer());
 }
 // imagem de compartilhamento padrão
