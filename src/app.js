@@ -77,3 +77,104 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
 })();
+
+// "Onde estou" nos mapas: mostra a posição da pessoa junto do local.
+// A localização fica só no aparelho: não é guardada nem enviada a lugar nenhum.
+(function () {
+  var MARTINS = [-6.0862, -37.91];
+  function km(a, b) {
+    var R = 6371, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+    var x = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  function dist(k) {
+    if (k < 1) return Math.max(10, Math.round(k * 1000 / 10) * 10) + ' m';
+    return (k < 10 ? k.toFixed(1).replace('.', ',') : Math.round(k)) + ' km';
+  }
+  var ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7"/></svg>';
+
+  // alvo: [lat, lng] do local da página, ou nada no mapa geral
+  window.GM = window.GM || {};
+  window.GM.ondeEstou = function (mapa, alvo) {
+    if (!window.L || !mapa || !('geolocation' in navigator)) return;
+    var caixa = mapa.getContainer();
+    var aviso = document.createElement('div');
+    aviso.className = 'onde-aviso';
+    aviso.setAttribute('role', 'status');
+    aviso.setAttribute('aria-live', 'polite');
+    aviso.hidden = true;
+    caixa.appendChild(aviso);
+    L.DomEvent.disableClickPropagation(aviso);
+    var tAviso = 0;
+    function avisar(txt, some) {
+      clearTimeout(tAviso);
+      aviso.textContent = txt; aviso.hidden = !txt;
+      if (some) tAviso = setTimeout(function () { aviso.hidden = true; }, 6000);
+    }
+
+    var eu = null, raio = null, vigia = null, ligado = false, primeira = true, bt = null;
+    function desligar() {
+      ligado = false;
+      if (vigia !== null) navigator.geolocation.clearWatch(vigia);
+      vigia = null;
+      if (eu) mapa.removeLayer(eu);
+      if (raio) mapa.removeLayer(raio);
+      eu = raio = null;
+      bt.classList.remove('ativo', 'buscando');
+      bt.setAttribute('aria-pressed', 'false');
+      avisar('');
+    }
+    function posicao(p) {
+      if (!ligado) return;
+      var aqui = [p.coords.latitude, p.coords.longitude];
+      bt.classList.remove('buscando');
+      if (!eu) {
+        raio = L.circle(aqui, { radius: p.coords.accuracy, className: 'onde-raio', interactive: false }).addTo(mapa);
+        eu = L.marker(aqui, { icon: L.divIcon({ html: '<span class="onde-ponto"></span>', className: '', iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(mapa);
+      } else { eu.setLatLng(aqui); raio.setLatLng(aqui).setRadius(p.coords.accuracy); }
+      var ref = alvo || MARTINS, k = km(aqui, ref);
+      if (alvo) {
+        avisar(k > 60 ? 'Você está a ' + dist(k) + ' daqui. Use "Como chegar" para ver a rota.' : 'Você está a ' + dist(k) + ' daqui, em linha reta.');
+      } else {
+        avisar(k > 30 ? 'Você está a ' + dist(k) + ' de Martins.' : 'O ponto azul é você.');
+      }
+      if (primeira) {
+        primeira = false;
+        if (k <= 60) {
+          if (alvo) mapa.fitBounds([aqui, alvo], { padding: [56, 56], maxZoom: 17 });
+          else mapa.setView(aqui, Math.max(mapa.getZoom(), 16));
+        }
+      }
+    }
+    function erro(e) {
+      if (!ligado) return;
+      var negado = e && e.code === 1;
+      desligar();
+      avisar(negado ? 'A localização está bloqueada. Para usar, permita a localização para este site no navegador.' : 'Não foi possível achar sua localização agora. Tente de novo em um lugar aberto.', true);
+    }
+
+    var Ctrl = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var div = L.DomUtil.create('div', 'leaflet-bar onde-ctrl');
+        bt = L.DomUtil.create('button', 'onde-bt', div);
+        bt.type = 'button';
+        bt.innerHTML = ICONE;
+        bt.title = 'Mostrar onde estou';
+        bt.setAttribute('aria-label', 'Mostrar onde estou');
+        bt.setAttribute('aria-pressed', 'false');
+        L.DomEvent.disableClickPropagation(div);
+        L.DomEvent.on(bt, 'click', function () {
+          if (ligado) { desligar(); return; }
+          ligado = true; primeira = true;
+          bt.classList.add('ativo', 'buscando');
+          bt.setAttribute('aria-pressed', 'true');
+          avisar('Procurando sua localização…');
+          vigia = navigator.geolocation.watchPosition(posicao, erro, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+        });
+        return div;
+      }
+    });
+    mapa.addControl(new Ctrl());
+  };
+})();

@@ -432,3 +432,15 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 .faq p a{color:var(--tit);font-weight:600;text-underline-offset:3px}
 @media (min-width:900px){.faq-in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}.faq-in .cabeca{position:sticky;top:96px}}
 @media (prefers-reduced-motion:reduce){.faq-ico::before,.faq-ico::after{transition:none}}
+
+/* ---------- Mapas: "onde estou" ---------- */
+.onde-ctrl .onde-bt{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:4px;background:#fff;color:#193D32;cursor:pointer}
+.onde-ctrl .onde-bt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.onde-ctrl .onde-bt svg circle:first-child{fill:currentColor;stroke:none}
+.onde-ctrl .onde-bt.ativo{color:#1A73E8}
+.onde-ctrl .onde-bt.buscando svg{animation:onde-pisca 1s ease-in-out infinite}
+@keyframes onde-pisca{50%{opacity:.35}}
+.onde-ponto{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15),0 2px 6px rgba(0,0,0,.3)}
+.onde-raio{fill:#1A73E8;fill-opacity:.12;stroke:#1A73E8;stroke-opacity:.35;stroke-width:1}
+.onde-aviso{position:absolute;left:10px;right:10px;bottom:26px;z-index:800;margin:0 auto;max-width:420px;padding:10px 14px;border-radius:12px;background:rgba(25,61,50,.94);color:#F5F0E6;font-size:14px;line-height:1.4;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:reduce){.onde-ctrl .onde-bt.buscando svg{animation:none}}

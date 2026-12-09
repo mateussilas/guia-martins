@@ -91,6 +91,7 @@
     var m = L.map('mapa-lugar', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false }).setView([lat, lng], 16);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
     L.marker([lat, lng], { icon: L.divIcon({ html: '<div class="pin-simples"></div>', className: '', iconSize: [0, 0] }), title: main.dataset.nome }).addTo(m);
+    if (window.GM && window.GM.ondeEstou) window.GM.ondeEstou(m, [lat, lng]);
   }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); mapa(); } }, { rootMargin: '300px' });

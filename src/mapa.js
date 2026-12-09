@@ -45,6 +45,7 @@
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa);
       mapa.on('zoomend', nomes);
       mapa.on('click', fecharCard);
+      if (window.GM.ondeEstou) window.GM.ondeEstou(mapa);
     }
     fecharCard();
     if (camada) mapa.removeLayer(camada);
