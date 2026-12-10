@@ -113,8 +113,10 @@
     }
 
     var eu = null, raio = null, vigia = null, ligado = false, primeira = true, bt = null;
+    // quieto: usado pela rota (sem avisos nem zoom automático, quem desenha a rota cuida disso)
+    var quieto = false, ultima = null, espera = [], ouvintes = [];
     function desligar() {
-      ligado = false;
+      ligado = false; quieto = false; ultima = null;
       if (vigia !== null) navigator.geolocation.clearWatch(vigia);
       vigia = null;
       if (eu) mapa.removeLayer(eu);
@@ -127,11 +129,16 @@
     function posicao(p) {
       if (!ligado) return;
       var aqui = [p.coords.latitude, p.coords.longitude];
+      ultima = { lat: aqui[0], lng: aqui[1], precisao: p.coords.accuracy };
       bt.classList.remove('buscando');
       if (!eu) {
         raio = L.circle(aqui, { radius: p.coords.accuracy, className: 'onde-raio', interactive: false }).addTo(mapa);
         eu = L.marker(aqui, { icon: L.divIcon({ html: '<span class="onde-ponto"></span>', className: '', iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(mapa);
       } else { eu.setLatLng(aqui); raio.setLatLng(aqui).setRadius(p.coords.accuracy); }
+      var pend = espera; espera = [];
+      pend.forEach(function (x) { x.ok(ultima); });
+      ouvintes.forEach(function (f) { try { f(ultima); } catch (e) {} });
+      if (quieto) { primeira = false; return; }
       var ref = alvo || MARTINS, k = km(aqui, ref);
       if (alvo) {
         avisar(k > 60 ? 'Você está a ' + dist(k) + ' daqui. Use "Como chegar" para ver a rota.' : 'Você está a ' + dist(k) + ' daqui, em linha reta.');
@@ -149,8 +156,10 @@
     function erro(e) {
       if (!ligado) return;
       var negado = e && e.code === 1;
+      var eraQuieto = quieto, pend = espera; espera = [];
       desligar();
-      avisar(negado ? 'A localização está bloqueada. Para usar, permita a localização para este site no navegador.' : 'Não foi possível achar sua localização agora. Tente de novo em um lugar aberto.', true);
+      pend.forEach(function (x) { x.falha(negado ? 'negado' : 'falhou'); });
+      if (!eraQuieto) avisar(negado ? 'A localização está bloqueada. Para usar, permita a localização para este site no navegador.' : 'Não foi possível achar sua localização agora. Tente de novo em um lugar aberto.', true);
     }
 
     var Ctrl = L.Control.extend({
@@ -165,16 +174,32 @@
         bt.setAttribute('aria-pressed', 'false');
         L.DomEvent.disableClickPropagation(div);
         L.DomEvent.on(bt, 'click', function () {
-          if (ligado) { desligar(); return; }
-          ligado = true; primeira = true;
-          bt.classList.add('ativo', 'buscando');
-          bt.setAttribute('aria-pressed', 'true');
-          avisar('Procurando sua localização…');
-          vigia = navigator.geolocation.watchPosition(posicao, erro, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+          if (ligado && !quieto) { desligar(); return; }
+          if (ligado) { quieto = false; return; }
+          iniciar();
         });
         return div;
       }
     });
+    function iniciar() {
+      ligado = true; primeira = true;
+      bt.classList.add('ativo', 'buscando');
+      bt.setAttribute('aria-pressed', 'true');
+      if (!quieto) avisar('Procurando sua localização…');
+      vigia = navigator.geolocation.watchPosition(posicao, erro, { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
+    }
     mapa.addControl(new Ctrl());
+    // usado pela rota: pede a localização e devolve a primeira posição
+    return {
+      ligar: function (opc) {
+        return new Promise(function (ok, falha) {
+          if (ligado && ultima) { ok(ultima); return; }
+          espera.push({ ok: ok, falha: falha });
+          if (!ligado) { quieto = !!(opc && opc.quieto); iniciar(); }
+        });
+      },
+      aoMover: function (f) { ouvintes.push(f); },
+      ultima: function () { return ultima; }
+    };
   };
 })();

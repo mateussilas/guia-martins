@@ -331,3 +331,4 @@ html.cl-aberto{overflow:hidden}
 .qt-preco b{font-size:22px;font-weight:600;color:var(--price,var(--ink));font-variant-numeric:tabular-nums}
 .qt-btn{min-height:48px}
 @media (max-width:479px){.qt-btn{flex:1 1 100%;justify-content:center}}
+.est-conferir{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--sf2,rgba(0,0,0,.05));font-size:15px;line-height:1.5;color:var(--ink)}
