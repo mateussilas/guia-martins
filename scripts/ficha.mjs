@@ -103,7 +103,9 @@ export function criarFicha(H) {
   function pagina(F) {
     const fotos = F.fotos, n = fotos.length;
     const capa = fotos[0] || F.ilustra;
-    const rota = `https://www.google.com/maps/dir/?api=1&destination=${F.lat},${F.lng}`;
+    // "Como chegar" abre o mapa do guia com a rota pelas ruas; só com a localização conferida
+    const rotaExt = `https://www.google.com/maps/dir/?api=1&destination=${F.lat},${F.lng}`;
+    const rota = F.coordOk ? `/mapa/?destino=${F.url}` : '#sec-local';
     const waLink = F.whatsapp ? wa(F.whatsapp, `Olá! Vi vocês no ${SITE.nome}.`) : '';
     const tel = F.telefone || F.whatsapp;
     const semHorario = !F.h24 && !F.horarios.length;
@@ -142,7 +144,7 @@ export function criarFicha(H) {
       </div>
       <div class="est-acoes">
         ${waLink ? `<a class="btn btn-ouro btn-grande" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>` : ''}
-        <a class="btn btn-linha btn-grande" href="${rota}" target="_blank" rel="noopener">${ICON.rota}Como chegar</a>
+        <a class="btn btn-linha btn-grande" href="${rota}">${ICON.rota}${F.coordOk ? 'Como chegar' : 'Localização'}</a>
         <button type="button" class="btn-icone est-compartilhar" data-compartilhar aria-label="Compartilhar ${esc(F.nome)}">${ICON.compartilhar}</button>
       </div>
     </div>
@@ -199,7 +201,8 @@ export function criarFicha(H) {
           <div class="est-local-txt">
             <p class="endereco">${ICON.pin}${esc(F.endereco)}</p>
             ${F.como_chegar ? `<p class="est-como"><span class="est-rot">Orientações</span>${esc(F.como_chegar)}</p>` : ''}
-            <div class="est-local-acoes"><a class="btn btn-pri" href="${rota}" target="_blank" rel="noopener">${ICON.rota}Abrir no Google Maps</a><button type="button" class="btn btn-sec" data-copiar="${esc(F.endereco)}">Copiar endereço</button></div>
+            ${F.coordOk ? '' : '<p class="est-conferir">A localização deste lugar ainda está sendo conferida: o pino pode estar aproximado. Confirme o endereço antes de ir.</p>'}
+            <div class="est-local-acoes">${F.coordOk ? `<a class="btn btn-pri" href="${rota}">${ICON.rota}Ver rota no mapa</a><a class="btn btn-sec" href="${rotaExt}" target="_blank" rel="noopener">Abrir no Google Maps</a>` : ''}<button type="button" class="btn btn-sec" data-copiar="${esc(F.endereco)}">Copiar endereço</button></div>
           </div>
         </div>`);
 
@@ -211,7 +214,7 @@ export function criarFicha(H) {
         <div class="est-lado-acoes">
           ${waLink ? `<a class="btn btn-ouro" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}Chamar no WhatsApp</a>` : ''}
           ${tel ? `<a class="btn btn-sec" href="tel:+${String(tel).replace(/\D/g, '')}">${ICON.tel}Ligar</a>` : ''}
-          <a class="btn btn-sec" href="${rota}" target="_blank" rel="noopener">${ICON.rota}Como chegar</a>
+          <a class="btn btn-sec" href="${rota}">${ICON.rota}${F.coordOk ? 'Como chegar' : 'Localização'}</a>
           ${QT.html ? `<a class="btn btn-sec" href="#sec-quartos">${ICON.livro}Ver quartos</a>` : ''}
           ${F.cardapio.length ? `<a class="btn btn-sec" href="#sec-cardapio" data-abrir-cardapio>${ICON.livro}${F.hosp ? 'Ver diárias' : 'Ver cardápio'}</a>` : ''}
         </div>
@@ -220,7 +223,7 @@ export function criarFicha(H) {
     const barra = `<nav class="barra-acoes" aria-label="Ações rápidas">
     ${waLink ? `<a class="ba-pri" href="${waLink}" target="_blank" rel="noopener">${ICON.wa}<span>WhatsApp</span></a>` : ''}
     ${tel ? `<a href="tel:+${String(tel).replace(/\D/g, '')}">${ICON.tel}<span>Ligar</span></a>` : ''}
-    <a href="${rota}" target="_blank" rel="noopener"${waLink ? '' : ' class="ba-pri"'}>${ICON.rota}<span>Rota</span></a>
+    <a href="${rota}"${waLink ? '' : ' class="ba-pri"'}>${ICON.rota}<span>${F.coordOk ? 'Rota' : 'Local'}</span></a>
     ${QT.html ? `<a href="#sec-quartos">${ICON.livro}<span>Quartos</span></a>` : ''}
     ${F.cardapio.length ? `<a href="#sec-cardapio" data-abrir-cardapio>${ICON.livro}<span>${F.hosp ? 'Diárias' : 'Cardápio'}</span></a>` : ''}
     <button type="button" data-compartilhar>${ICON.compartilhar}<span>Enviar</span></button>
@@ -290,7 +293,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
       descricao: l.descricao, historia: '', dica: '', especialidades: l.especialidades, comodidades: l.comodidades, checkin: l.checkin, checkout: l.checkout,
       destaques: itens.filter((i) => i.destaque), fotos: l.fotosOk, ilustra: ILUSTRA[l.slug] || null, arte: '', logo: l.logoOk,
       horarios: l.horarios, h24: !!l.aberto_24h, hor: horariosTexto(l), horarioTitulo: 'Horário de funcionamento',
-      endereco: end, lat: l.latitude, lng: l.longitude, whatsapp: l.whatsapp, telefone: l.telefone, instagram: l.instagram, como_chegar: l.como_chegar,
+      endereco: end, lat: l.latitude, lng: l.longitude, coordOk: !!l.localizacao_conferida, whatsapp: l.whatsapp, telefone: l.telefone, instagram: l.instagram, como_chegar: l.como_chegar,
       cardapio, fx, desde, nota: l.exemplo ? notaExemplo(l.slug) : null, exemplo: !!l.exemplo, alvo: 'lugar/' + l.slug,
       sobreTitulo: hosp ? 'Sobre a <em>hospedagem</em>' : 'Sobre <em>o lugar</em>', infoTitulo: 'Horários e <em>contato</em>',
       fatos: [['Faixa de preço', fx ? `${esc(fx.txt)}${desde ? `<small>${esc(desde)}</small>` : ''}` : ''], ['Hoje', l.aberto_24h ? 'Aberto 24 horas' : (l.horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt'], ['Região', esc(l.bairro || '')], ['Tipo', esc(l.catLabel)]],
@@ -322,7 +325,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
       descricao: p.resumo, historia: hist, dica: p.dica, especialidades: [], comodidades: [], destaques: [],
       fotos: p.fotosOk, ilustra: null, arte: arteSerraPonto(p.tp, 1), logo: null,
       horarios, h24: !!p.acesso_livre, hor: p.acesso_livre ? [{ dia: 'Todos os dias', txt: 'Acesso livre' }] : horariosTexto({ horarios, aberto_24h: false }), horarioTitulo: 'Horário de visita',
-      endereco: end, lat: p.latitude, lng: p.longitude, whatsapp: p.whatsapp, telefone: p.telefone, instagram: p.instagram, como_chegar: p.como_chegar || '',
+      endereco: end, lat: p.latitude, lng: p.longitude, coordOk: !!p.localizacao_conferida, whatsapp: p.whatsapp, telefone: p.telefone, instagram: p.instagram, como_chegar: p.como_chegar || '',
       cardapio: [], fx: null, desde: '', nota: null, exemplo: !!p.exemplo, alvo: 'passeios/' + p.slug,
       sobreTitulo: 'Sobre <em>o passeio</em>', infoTitulo: 'Visitação e <em>contato</em>',
       fatos: [['Entrada', ent ? esc(ent) + (p.entrada_obs ? `<small>${esc(p.entrada_obs)}</small>` : '') : ''], ['Tempo de visita', esc(p.tempo_visita || '')], ['Acessibilidade', esc(p.acessibilidade || '')], ['Hoje', p.acesso_livre ? 'Acesso livre' : (horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt']],

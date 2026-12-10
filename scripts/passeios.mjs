@@ -217,8 +217,8 @@ ${h.rodape()}
 
 export function paginaMapa(lugares, pontos, h) {
   const pts = [
-    ...lugares.map((l) => ({ g: l.cat === 'pousada' ? 'ficar' : 'comer', nome: l.nome, lat: +l.latitude, lng: +l.longitude, url: `/lugar/${l.slug}/`, sub: l.catLabel, tile: h.CAT[l.cat].cor, arte: h.dish(l.cat), h: l.horarios, h24: !!l.aberto_24h })),
-    ...pontos.map((p) => ({ g: 'visitar', nome: p.nome, lat: +p.latitude, lng: +p.longitude, url: `/passeios/${p.slug}/`, sub: p.tipoLabel, tile: TIPO[p.tp].cor, arte: iconeTipo(p.tp), h: p.horarios, h24: !!p.acesso_livre }))
+    ...lugares.map((l) => ({ g: l.cat === 'pousada' ? 'ficar' : 'comer', nome: l.nome, lat: +l.latitude, lng: +l.longitude, url: `/lugar/${l.slug}/`, sub: l.catLabel, tile: h.CAT[l.cat].cor, arte: h.dish(l.cat), h: l.horarios, h24: !!l.aberto_24h, ok: !!l.localizacao_conferida })),
+    ...pontos.map((p) => ({ g: 'visitar', nome: p.nome, lat: +p.latitude, lng: +p.longitude, url: `/passeios/${p.slug}/`, sub: p.tipoLabel, tile: TIPO[p.tp].cor, arte: iconeTipo(p.tp), h: p.horarios, h24: !!p.acesso_livre, ok: !!p.localizacao_conferida }))
   ].filter((x) => isFinite(x.lat) && isFinite(x.lng));
   const n = (g) => pts.filter((x) => x.g === g).length;
   const body = `${h.topo(false, 'mapa')}
