@@ -1,0 +1,57 @@
+{
+  "nome": "Museu Histórico de Martins – Edifício PAX",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "museu",
+  "resumo": "Sobrado do século XIX no Centro, com móveis, objetos e retratos que contam a história de Martins.",
+  "historia": "O Museu Histórico de Martins funciona no Edifício PAX, o sobrado centenário do Centro da cidade. A construção é do século XIX, com registros que apontam a conclusão da obra em 1871 ou em 1877, e a casa é ligada à família Alves, ao médico e senador Dr. Almino Afonso e a José de Souza Martins.\n\nAntes de virar museu, o prédio teve muitas vidas: foi escola de primeiras letras, orfanato, biblioteca pública, sede da banda de música da cidade e secretaria de educação. A doação do sobrado à prefeitura foi formalizada em 1938.\n\nO museu foi criado em 20 de dezembro de 1955, com o nome de Instituto Cultural de Martins. No acervo há móveis antigos, uma máquina de escrever, tinteiros e objetos de escritório do século XIX, retratos e documentos que ajudam a entender a história da cidade.\n\nNa lateral do prédio, um jardim com bancos e um grande mural colorido mostra igrejas e casarões de Martins, um ótimo lugar para fotos.",
+  "dica": "O museu fecha para o almoço, das 11h às 13h30. Em feriados e fins de semana o horário pode mudar: se puder, confirme antes no Instagram do museu.",
+  "fotos": [],
+  "entrada_gratuita": false,
+  "entrada_valor": null,
+  "entrada_obs": "",
+  "tempo_visita": "",
+  "acessibilidade": "Rampa com corrimão e piso tátil na lateral do prédio",
+  "bairro": "Centro",
+  "endereco": "Rua Coronel Demétrio Lemos, 19, Centro, Martins (RN)",
+  "latitude": -6.083186,
+  "longitude": -37.908319,
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "museuhistoricomartinsofc",
+  "acesso_livre": false,
+  "horarios": [
+    {
+      "dias": [
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "07:30",
+      "fecha": "11:00"
+    },
+    {
+      "dias": [
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "13:30",
+      "fecha": "17:00"
+    },
+    {
+      "dias": [
+        "dom"
+      ],
+      "abre": "08:00",
+      "fecha": "12:00"
+    }
+  ],
+  "exemplo": false
+}
