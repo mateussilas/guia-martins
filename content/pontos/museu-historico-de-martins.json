@@ -6,7 +6,24 @@
   "resumo": "Sobrado do século XIX no Centro, com móveis, objetos e retratos que contam a história de Martins.",
   "historia": "O Museu Histórico de Martins funciona no Edifício PAX, o sobrado centenário do Centro da cidade. A construção é do século XIX, com registros que apontam a conclusão da obra em 1871 ou em 1877, e a casa é ligada à família Alves, ao médico e senador Dr. Almino Afonso e a José de Souza Martins.\n\nAntes de virar museu, o prédio teve muitas vidas: foi escola de primeiras letras, orfanato, biblioteca pública, sede da banda de música da cidade e secretaria de educação. A doação do sobrado à prefeitura foi formalizada em 1938.\n\nO museu foi criado em 20 de dezembro de 1955, com o nome de Instituto Cultural de Martins. No acervo há móveis antigos, uma máquina de escrever, tinteiros e objetos de escritório do século XIX, retratos e documentos que ajudam a entender a história da cidade.\n\nNa lateral do prédio, um jardim com bancos e um grande mural colorido mostra igrejas e casarões de Martins, um ótimo lugar para fotos.",
   "dica": "O museu fecha para o almoço, das 11h às 13h30. Em feriados e fins de semana o horário pode mudar: se puder, confirme antes no Instagram do museu.",
-  "fotos": [],
+  "fotos": [
+    {
+      "imagem": "/fotos/museu-historico-martins-fachada.jpg",
+      "legenda": "Fachada lateral do Edifício PAX, com a rampa de acesso e o jardim"
+    },
+    {
+      "imagem": "/fotos/museu-historico-martins-mural.jpg",
+      "legenda": "Jardim com o mural colorido de igrejas e casarões de Martins"
+    },
+    {
+      "imagem": "/fotos/museu-historico-martins-acervo.jpg",
+      "legenda": "Sala do acervo, com retratos, móveis antigos e máquina de escrever"
+    },
+    {
+      "imagem": "/fotos/museu-historico-martins-objetos.jpg",
+      "legenda": "Tinteiros e objetos de escritório do século XIX"
+    }
+  ],
   "entrada_gratuita": false,
   "entrada_valor": null,
   "entrada_obs": "",
