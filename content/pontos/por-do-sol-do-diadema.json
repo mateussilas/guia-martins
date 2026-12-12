@@ -1,0 +1,40 @@
+{
+  "nome": "Pôr do Sol do Diadema",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "mirante",
+  "resumo": "Um dos pontos mais altos da cidade, com o grande letreiro de Martins e o pôr do sol sobre o sertão.",
+  "historia": "O Pôr do Sol do Diadema fica num dos pontos mais altos de Martins e virou um dos lugares preferidos para ver o sol se pôr sobre o sertão. No fim da tarde, o céu se enche de laranja e dourado por trás das serras, e a vista alcança longe.\n\nNo local fica o grande letreiro com o nome MARTINS, recortado num muro de pedra. Na hora do pôr do sol, a luz atravessa as letras e o letreiro vira a foto mais famosa da cidade.",
+  "dica": "Chegue uns 30 minutos antes do pôr do sol para pegar um bom lugar e ver o céu mudando de cor. Leve um casaco: depois que o sol se põe, venta e esfria rápido na serra.",
+  "fotos": [
+    {
+      "imagem": "/fotos/diadema-letreiro-por-do-sol.jpg",
+      "legenda": "Letreiro de Martins com o pôr do sol atravessando as letras"
+    },
+    {
+      "imagem": "/fotos/diadema-lampiao.jpg",
+      "legenda": "Pôr do sol sobre as serras, visto do Diadema"
+    },
+    {
+      "imagem": "/fotos/diadema-letreiro.jpg",
+      "legenda": "O letreiro de Martins no fim da tarde"
+    }
+  ],
+  "entrada_gratuita": false,
+  "entrada_valor": null,
+  "entrada_obs": "",
+  "tempo_visita": "Cerca de 1 hora, no fim da tarde",
+  "acessibilidade": "",
+  "bairro": "Diadema",
+  "endereco": "Diadema, Martins (RN)",
+  "latitude": -6.1102702,
+  "longitude": -37.9009143,
+  "localizacao_conferida": true,
+  "como_chegar": "",
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [],
+  "exemplo": false
+}
