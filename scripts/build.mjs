@@ -617,7 +617,7 @@ write('painel/index.html', `<!doctype html>
 </body>
 </html>
 `);
-write('_redirects', '/admin /painel/ 301\n/admin/ /painel/ 301\n/admin/* /painel/ 301\n/passeios/museu-da-serra/ /passeios/museu-historico-de-martins/ 301\n/passeios/museu-da-serra /passeios/museu-historico-de-martins/ 301\n');
+write('_redirects', '/admin /painel/ 301\n/admin/ /painel/ 301\n/admin/* /painel/ 301\n/passeios/museu-da-serra/ /passeios/museu-historico-de-martins/ 301\n/passeios/museu-da-serra /passeios/museu-historico-de-martins/ 301\n/passeios/capela-do-alto/ /passeios/ 301\n/passeios/capela-do-alto /passeios/ 301\n/passeios/casarao-do-centro/ /passeios/ 301\n/passeios/casarao-do-centro /passeios/ 301\n/passeios/mirante-da-pedra-grande/ /passeios/ 301\n/passeios/mirante-da-pedra-grande /passeios/ 301\n/passeios/trilha-das-pedras/ /passeios/ 301\n/passeios/trilha-das-pedras /passeios/ 301\n');
 // catálogo público resumido, usado pela visão geral do painel
 write('_dados/catalogo.json', JSON.stringify({
   gerado: new Date().toISOString(),
