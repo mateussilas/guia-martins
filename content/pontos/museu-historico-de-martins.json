@@ -29,8 +29,8 @@
     }
   ],
   "entrada_gratuita": false,
-  "entrada_valor": null,
-  "entrada_obs": "",
+  "entrada_valor": 3,
+  "entrada_obs": "Por visitante. Moradores de Martins não pagam.",
   "tempo_visita": "",
   "acessibilidade": "Rampa com corrimão e piso tátil na lateral do prédio",
   "bairro": "Centro",

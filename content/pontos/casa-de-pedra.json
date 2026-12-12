@@ -1,0 +1,44 @@
+{
+  "nome": "Casa de Pedra",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "gruta",
+  "resumo": "Caverna de mármore no meio da caatinga, uma das maiores do Brasil nesse tipo de rocha, com estalactites, estalagmites e colunas.",
+  "historia": "A Casa de Pedra fica na Fazenda Trincheira, na zona rural de Martins, numa encosta de grandes pedras claras de mármore que se destacam de longe no meio da caatinga. É uma das cavernas de mármore mais importantes do país, citada com frequência como a segunda maior do Brasil nesse tipo de rocha, e a maior do Rio Grande do Norte.\n\nLá dentro, salões e corredores guardam estalactites, estalagmites e colunas formadas pela água que escorre pela rocha ao longo de muito tempo. A caverna faz parte do Monumento Natural Cavernas de Martins (MONA Martins), unidade de conservação do Governo do Estado, e integra a Rota das Cavernas do RN.\n\nPor ser uma área protegida, a visita segue regras definidas pelo Idema e é feita com guias locais. Não toque nas formações, não leve nada da caverna e não deixe lixo: o lugar é frágil e já sofreu com pichações.",
+  "dica": "Combine a visita com um guia local antes de ir. Leve lanterna, água, use tênis fechado e roupa confortável. A última parte do acesso até a entrada é por uma escada.",
+  "fotos": [
+    {
+      "imagem": "/fotos/casa-de-pedra-encosta.jpg",
+      "legenda": "Encosta de mármore da Casa de Pedra, com a entrada da caverna"
+    },
+    {
+      "imagem": "/fotos/casa-de-pedra-salao.jpg",
+      "legenda": "Salão da caverna com colunas e estalactites"
+    },
+    {
+      "imagem": "/fotos/casa-de-pedra-estalagmite.jpg",
+      "legenda": "Estalagmite e formações no interior da caverna"
+    },
+    {
+      "imagem": "/fotos/casa-de-pedra-interior.jpg",
+      "legenda": "Interior da Casa de Pedra iluminado pela luz de fora"
+    }
+  ],
+  "entrada_gratuita": false,
+  "entrada_valor": null,
+  "entrada_obs": "",
+  "tempo_visita": "Meio período, contando a ida de carro (cerca de 27 km do centro)",
+  "acessibilidade": "O acesso à entrada tem escada e o interior tem piso irregular. Não acessível para cadeirantes.",
+  "bairro": "Zona rural",
+  "endereco": "Fazenda Trincheira, Zona Rural, Martins (RN)",
+  "latitude": -6.0710486,
+  "longitude": -37.8844003,
+  "localizacao_conferida": true,
+  "como_chegar": "De carro, são cerca de 27 km a partir do centro, com trechos de estrada de terra. A rota do mapa vai até o fim da estrada; de lá, uma escada sobe até a entrada da caverna. Também é possível ir a pé pela trilha da Trincheira, mais puxada, que deve ser feita com guia.",
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [],
+  "exemplo": false
+}
