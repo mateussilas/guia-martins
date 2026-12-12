@@ -1,0 +1,48 @@
+{
+  "nome": "Trilha da Cachoeira da Umarizeira",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "trilha",
+  "resumo": "Cerca de 3 km de trilha pela mata da serra até a Cachoeira da Umarizeira, com poços naturais e vista para o vale.",
+  "historia": "A Cachoeira da Umarizeira fica no Sítio Umarizeira, na zona rural de Martins, e é um dos passeios de natureza mais procurados da serra. O caminho tem cerca de 3 km só de ida, descendo a serra por terra batida e trechos de pedras, quase todo na sombra da mata. Na volta, o mesmo trecho é feito na subida, o que exige mais fôlego.\n\nPelo caminho, a trilha cruza várias vezes o riacho da Umarizeira, com pequenos poços para banho e quedas d'água menores. No alto da cachoeira, as pedras formam piscinas naturais à beira da serra, com vista para o vale e para os açudes lá embaixo.\n\nA cachoeira não corre o ano todo: a quantidade de água depende das chuvas. Na época seca ela pode estar com pouca água ou seca.",
+  "dica": "A trilha não tem sinalização e tem caminhos que se cruzam: vá com um guia ou com alguém que conheça bem a região. Use tênis, leve água e lanche, e evite ir em dia de chuva, quando as pedras ficam escorregadias. Tome cuidado na beira das pedras no alto da cachoeira.",
+  "fotos": [
+    {
+      "imagem": "/fotos/umarizeira-mirante-natural.jpg",
+      "legenda": "Poços nas pedras no alto da cachoeira, com o vale lá embaixo"
+    },
+    {
+      "imagem": "/fotos/umarizeira-alto-da-cachoeira.jpg",
+      "legenda": "Alto da Cachoeira da Umarizeira, à beira da serra"
+    },
+    {
+      "imagem": "/fotos/umarizeira-pocos.jpg",
+      "legenda": "Piscina natural entre as pedras, com vista para o sertão"
+    },
+    {
+      "imagem": "/fotos/umarizeira-riacho.jpg",
+      "legenda": "Riacho da Umarizeira no caminho da trilha"
+    },
+    {
+      "imagem": "/fotos/umarizeira-mata.jpg",
+      "legenda": "Mata da serra ao longo da trilha"
+    }
+  ],
+  "entrada_gratuita": false,
+  "entrada_valor": null,
+  "entrada_obs": "",
+  "tempo_visita": "Meio período (cerca de 6 km, ida e volta)",
+  "acessibilidade": "Trilha de nível moderado, com pedras soltas e trechos íngremes. Não acessível para cadeirantes.",
+  "bairro": "Zona rural",
+  "endereco": "Sítio Umarizeira, Zona Rural, Martins (RN)",
+  "latitude": -6.0880652,
+  "longitude": -37.8880812,
+  "localizacao_conferida": false,
+  "como_chegar": "Não dá para chegar de carro até a cachoeira: o acesso é a pé, pela trilha que sai da área urbana de Martins. Combine o ponto de partida com o guia. O pino no mapa marca a cachoeira, não o começo da trilha.",
+  "whatsapp": "",
+  "telefone": "",
+  "instagram": "",
+  "acesso_livre": false,
+  "horarios": [],
+  "exemplo": false
+}
