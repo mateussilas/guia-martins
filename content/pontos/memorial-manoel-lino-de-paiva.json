@@ -1,0 +1,86 @@
+{
+  "nome": "Memorial Manoel Lino de Paiva",
+  "publicado": true,
+  "destaque": true,
+  "tipo": "museu",
+  "resumo": "Casa centenária no Sítio Serra Nova onde nasceu o pracinha martinense morto na Itália, na Segunda Guerra Mundial.",
+  "historia": "Manoel Lino de Paiva nasceu em 20 de março de 1921, aqui no Sítio Serra Nova, filho de Pedro Augusto de Paiva e Francisca Elisa da Conceição. Em 1943 foi incorporado ao Exército, em Natal, e no começo de 1945 partiu com a Força Expedicionária Brasileira (FEB) para lutar na Itália contra o nazifascismo.\n\nNuma carta ao pai, escreveu que um soldado é obrigado a cumprir a sua sina e que se entregava a Deus. Morreu em 14 de abril de 1945, na Batalha de Montese, atingido pela artilharia inimiga. Foi sepultado no cemitério militar brasileiro de Pistoia e recebeu a Medalha de Campanha e a Cruz de Combate. Em 1960, os restos mortais foram levados para o Monumento aos Mortos da Segunda Guerra, no Rio de Janeiro.\n\nO memorial funciona na casa de mais de 100 anos onde ele nasceu e viveu com a família. A estrutura original foi mantida: a cozinha antiga com potes de barro e louças, os móveis e as ferramentas da roça mostram como era a vida no sítio no começo do século XX.\n\nNas salas de exposição estão as \"Cartas da Guerra\", fotos da FEB na Itália, documentos, objetos de campanha e a homenagem a outros martinenses que lutaram na guerra. O memorial é mantido pela família, com apoio da comunidade da Serra Nova e do poder público.",
+  "dica": "Fica na zona rural, a cerca de 4 km do centro, passando pelo Mirante da Carranca. Os horários podem mudar, principalmente em feriados: se puder, ligue antes de ir.",
+  "fotos": [
+    {
+      "imagem": "/fotos/memorial-lino-paiva-frente.jpg",
+      "legenda": "A casa do memorial, com a placa Memorial M. L. Paiva"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-sala.jpg",
+      "legenda": "Sala de exposição com fotos e documentos da FEB na Itália"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-cartas-da-guerra.jpg",
+      "legenda": "Cartas da Guerra e o uniforme de pracinha da FEB"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-fotos-da-guerra.jpg",
+      "legenda": "Fotos dos pracinhas e vitrine com objetos de campanha"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-cozinha.jpg",
+      "legenda": "A cozinha antiga, com potes de barro, louças e o cristaleiro"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-ferramentas.jpg",
+      "legenda": "Espingarda antiga e ferramentas da roça sob o telhado da casa"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-janela-jardim.jpg",
+      "legenda": "Pela porta antiga, o jardim do sítio"
+    },
+    {
+      "imagem": "/fotos/memorial-lino-paiva-capela.jpg",
+      "legenda": "Pequena capela no Sítio Serra Nova, num dia de chuva"
+    }
+  ],
+  "entrada_gratuita": true,
+  "entrada_valor": null,
+  "entrada_obs": "",
+  "tempo_visita": "Cerca de 1 hora",
+  "acessibilidade": "",
+  "bairro": "Sítio Serra Nova",
+  "endereco": "Sítio Serra Nova, zona rural",
+  "latitude": -6.1064704,
+  "longitude": -37.8848026,
+  "localizacao_conferida": true,
+  "como_chegar": "",
+  "whatsapp": "",
+  "telefone": "5584996369920",
+  "instagram": "manoellinodepaiva",
+  "acesso_livre": false,
+  "horarios": [
+    {
+      "dias": [
+        "qua",
+        "qui",
+        "sex"
+      ],
+      "abre": "08:00",
+      "fecha": "12:00"
+    },
+    {
+      "dias": [
+        "qui",
+        "sex"
+      ],
+      "abre": "14:00",
+      "fecha": "17:00"
+    },
+    {
+      "dias": [
+        "sab",
+        "dom"
+      ],
+      "abre": "09:00",
+      "fecha": "16:00"
+    }
+  ],
+  "exemplo": false
+}
