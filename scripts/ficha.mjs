@@ -282,7 +282,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
   function lugar(l) {
     const c = CAT[l.cat], hosp = l.cat === 'pousada', fx = faixaPreco(l);
     const desde = l.desde ? `${hosp ? 'Diárias a partir de' : 'A partir de'} ${brl(l.desde)}` : '';
-    const end = [l.endereco, l.bairro && !String(l.endereco || '').includes(l.bairro) ? l.bairro : '', SITE.cidade].filter(Boolean).join(', ');
+    const end = [l.endereco, l.bairro && !String(l.endereco || '').toLowerCase().includes(String(l.bairro).toLowerCase()) ? l.bairro : '', String(l.endereco || '').includes(String(SITE.cidade).split(',')[0]) ? '' : SITE.cidade].filter(Boolean).join(', ');
     const rel = [...lugares.filter((x) => x.slug !== l.slug && x.cat === l.cat), ...lugares.filter((x) => x.slug !== l.slug && x.cat !== l.cat)].slice(0, 3);
     // hospedagem com quartos cadastrados: os quartos substituem a lista de diárias (sem informação repetida)
     const quartos = hosp ? (l.quartosOk || []) : [];
@@ -316,7 +316,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
   function ponto(p, pontos) {
     const tipo = PS.TIPOS.find((t) => t.id === p.tp) || {};
     const ent = p.entrada_gratuita ? 'Gratuita' : (+p.entrada_valor > 0 ? brl(p.entrada_valor) : '');
-    const end = [p.endereco, p.bairro && !String(p.endereco || '').includes(p.bairro) ? p.bairro : '', SITE.cidade].filter(Boolean).join(', ');
+    const end = [p.endereco, p.bairro && !String(p.endereco || '').toLowerCase().includes(String(p.bairro).toLowerCase()) ? p.bairro : '', String(p.endereco || '').includes(String(SITE.cidade).split(',')[0]) ? '' : SITE.cidade].filter(Boolean).join(', ');
     const hist = String(p.historia || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('');
     const rel = pontos.filter((x) => x.slug !== p.slug).slice(0, 3);
     const horarios = p.acesso_livre ? [] : p.horarios;
