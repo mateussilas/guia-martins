@@ -356,6 +356,7 @@ content:
             - { value: gruta, label: Gruta ou formação rochosa }
             - { value: praca, label: Praça e lazer }
             - { value: cultura, label: Cultura e artesanato }
+            - { value: passeio, label: "Passeio (pôr do sol, lugar para visitar)" }
       - name: resumo
         label: Resumo
         description: Uma ou duas frases. Aparece no topo da página.
