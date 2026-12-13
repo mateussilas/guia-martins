@@ -11,7 +11,8 @@ export const TIPOS = [
   { id: 'trilha', label: 'Trilha', plural: 'Trilhas', cor: '#C9D8B4', tipo: 'TouristAttraction' },
   { id: 'gruta', label: 'Gruta ou formação rochosa', plural: 'Grutas e pedras', cor: '#D4CFC6', tipo: 'TouristAttraction' },
   { id: 'praca', label: 'Praça e lazer', plural: 'Praças e lazer', cor: '#C6DCCB', tipo: 'Park' },
-  { id: 'cultura', label: 'Cultura e artesanato', plural: 'Cultura e artesanato', cor: '#EDC6D5', tipo: 'TouristAttraction' }
+  { id: 'cultura', label: 'Cultura e artesanato', plural: 'Cultura e artesanato', cor: '#EDC6D5', tipo: 'TouristAttraction' },
+  { id: 'passeio', label: 'Passeio', plural: 'Passeios ao ar livre', cor: '#F0D9B5', tipo: 'TouristAttraction' }
 ];
 const TIPO = Object.fromEntries(TIPOS.map((t) => [t.id, t]));
 
@@ -27,6 +28,7 @@ const IC = {
   gruta: '<path d="M2 21c0-8 4-14 10-14s10 6 10 14"/><path d="M8 21c0-4 1.8-7 4-7s4 3 4 7"/><path d="M6 10l2 1M17 9l-1 2"/>',
   praca: '<path d="M12 21v-6"/><path d="M12 15c-4 0-6-2.5-6-5.5A6 6 0 0 1 12 3a6 6 0 0 1 6 6.5c0 3-2 5.5-6 5.5z"/><path d="M3 21h18M5 18h4M15 18h4"/>',
   cultura: '<path d="M4 9h16l-1.5 11a1 1 0 0 1-1 .9h-11a1 1 0 0 1-1-.9z"/><path d="M8 9a4 4 0 0 1 8 0"/><path d="M5 13.5h14M6 17h12"/>',
+  passeio: '<path d="M2 18h20"/><path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 6v3M4.9 10.9l2 2M19.1 10.9l-2 2"/><path d="M6 21h12"/>',
   todos: '<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'
 };
 export const iconeTipo = (id, cls = '') => `<svg class="ic-tipo ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[id] || IC.todos}</svg>`;
