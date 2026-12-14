@@ -486,6 +486,7 @@ content:
       - { name: slogan, label: Frase de apresentação, type: string }
       - { name: cidade, label: Cidade, type: string }
       - { name: whatsapp_contato, label: WhatsApp para cadastro de negócios, type: string, description: "Com 55 e DDD, só números." }
+      - { name: mostrar_exemplos, label: Mostrar lugares de exemplo, type: boolean, description: "Desligado: os restaurantes e pousadas de exemplo somem das listas e do mapa, e aparece o aviso Em breve." }
       - { name: instagram, label: Instagram do site, type: string }
       - { name: url, label: Endereço do site, type: string, description: "Ex.: https://guia-martins.pages.dev" }
       - { name: creditos_fotos, label: Créditos de fotos, type: text }
