@@ -33,7 +33,7 @@
     login: 'Entrou no painel', login_falhou: 'Tentativa com senha incorreta', login_bloqueado: 'Acesso bloqueado por excesso de tentativas',
     logout: 'Saiu do painel', avaliacao_aprovar: 'Aprovou um comentário', avaliacao_ocultar: 'Ocultou um comentário', avaliacao_apagar: 'Apagou uma avaliação',
     plano_criar: 'Criou um plano', plano_editar: 'Editou um plano', assinante_criar: 'Cadastrou um assinante', assinante_editar: 'Editou um assinante',
-    assinante_status: 'Mudou a situação de um assinante', assinante_apagar: 'Apagou um assinante', pagamento_registrar: 'Registrou um pagamento', pagamento_estornar: 'Estornou um pagamento'
+    assinante_status: 'Mudou a situação de um assinante', assinante_apagar: 'Apagou um assinante', pagamento_registrar: 'Registrou um pagamento', pagamento_estornar: 'Estornou um pagamento', backup_baixar: 'Baixou uma cópia de segurança'
   };
   var sessao = null;
 
@@ -221,12 +221,29 @@
   function telaAtividades(main) {
     api('atividades').then(function (x) {
       var itens = x.dados.itens || [];
-      main.innerHTML = '<p class="pn-ajuda">Tudo o que acontece no painel fica registrado aqui: entradas, tentativas com senha errada e alterações.</p>' +
+      main.innerHTML = '<div class="pn-cartao pn-backup"><div><h2>Cópia de segurança</h2><p>Baixa um arquivo com planos, assinantes, pagamentos, avaliações e este registro. Faça uma vez por mês e guarde fora do computador, como no Google Drive: o servidor só permite voltar o banco até 7 dias atrás.</p></div><button type="button" class="pn-btn pn-btn-sec" id="pn-backup">Baixar cópia de segurança</button></div>' +
+        '<p class="pn-ajuda">Tudo o que acontece no painel fica registrado aqui: entradas, tentativas com senha errada e alterações.</p>' +
         (itens.length ? '<div class="pn-cartao pn-tabela-caixa"><table class="pn-tabela"><thead><tr><th scope="col">Quando</th><th scope="col">O que aconteceu</th><th scope="col">Onde</th></tr></thead><tbody>' +
           itens.map(function (r) {
             var alerta = r.acao === 'login_falhou' || r.acao === 'login_bloqueado';
             return '<tr' + (alerta ? ' class="alerta"' : '') + '><td>' + esc(data(r.quando)) + '</td><td>' + esc(ACOES[r.acao] || r.acao) + '</td><td>' + esc(r.alvo || '–') + '</td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="pn-cartao pn-vazio-grande">Nada registrado ainda.</div>');
+      var bt = main.querySelector('#pn-backup');
+      bt.addEventListener('click', function () {
+        bt.disabled = true; bt.textContent = 'Gerando a cópia…';
+        api('backup').then(function (r) {
+          if (r.status !== 200 || !r.dados || !r.dados.dados) throw new Error('falhou');
+          var blob = new Blob([JSON.stringify(r.dados, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'guia-martins-copia-' + String(r.dados.gerado || '').slice(0, 10) + '.json';
+          document.body.appendChild(a); a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+          aviso('Cópia de segurança baixada.');
+          setTimeout(function () { telaAtividades(main); }, 600);
+        }).catch(function (e) { if (e && e.message !== 'sessao') aviso('Não foi possível gerar a cópia. Tente de novo.', true); })
+          .then(function () { bt.disabled = false; bt.textContent = 'Baixar cópia de segurança'; });
+      });
     }).catch(function () {});
   }
 
