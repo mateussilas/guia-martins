@@ -230,8 +230,8 @@ export function paginaMapa(lugares, pontos, h) {
       <h1>Mapa de Martins</h1>
       <div class="pilulas" role="group" aria-label="Mostrar no mapa">
         <button type="button" class="pilula ativo" data-g="todos" aria-pressed="true">Tudo <span>${pts.length}</span></button>
-        <button type="button" class="pilula" data-g="comer" aria-pressed="false">Comer <span>${n('comer')}</span></button>
-        <button type="button" class="pilula" data-g="ficar" aria-pressed="false">Ficar <span>${n('ficar')}</span></button>
+        ${n('comer') ? `<button type="button" class="pilula" data-g="comer" aria-pressed="false">Comer <span>${n('comer')}</span></button>` : ''}
+        ${n('ficar') ? `<button type="button" class="pilula" data-g="ficar" aria-pressed="false">Ficar <span>${n('ficar')}</span></button>` : ''}
         <button type="button" class="pilula" data-g="visitar" aria-pressed="false">Visitar <span>${n('visitar')}</span></button>
       </div>
     </div>

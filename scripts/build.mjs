@@ -56,6 +56,8 @@ const ICON = {
   relogio: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h11"/></svg>',
+  garfo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.2 0-3.5 2.6-3.5 6.5S15 15 17 15"/></svg>',
+  cama: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v15M3 15h18v5M21 15v-3a2 2 0 0 0-2-2H10v5M5.5 10.5h3"/></svg>',
   seta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 };
 
@@ -129,6 +131,10 @@ for (const f of files) {
   if (diarias.length) d.desde = Math.min(...diarias);
   lugares.push(d);
 }
+// Lugares de exemplo: com "mostrar_exemplos": false em site.json, saem das listas, contagens, busca e mapa.
+// As páginas deles continuam existindo (sem indexação) só para mostrar a donos de negócio como fica.
+const EXEMPLOS_OCULTOS = SITE.mostrar_exemplos === false ? lugares.filter((l) => l.exemplo) : [];
+for (const l of EXEMPLOS_OCULTOS) lugares.splice(lugares.indexOf(l), 1);
 const temExemplo = lugares.some((l) => l.exemplo);
 for (const c of CATS) c.fotoOk = catFoto[c.id] ? await img(catFoto[c.id]) : null;
 const TODOS = { id: 'todos', label: 'Tudo', prato: 'Mesa posta na serra', fotoOk: catFoto.todos ? await img(catFoto.todos) : null };
@@ -147,10 +153,20 @@ const FAQ = [
   ['Qual a melhor época para visitar Martins?', 'De junho a agosto, quando faz mais frio e venta mais. Nesse período costuma acontecer o Festival Gastronômico e Cultural de Martins, geralmente em julho. Se for nessa época, reserve a hospedagem com antecedência.'],
   ['O que fazer em Martins?', 'Caminhar pelo centro histórico, com a <a href="/passeios/igreja-matriz-de-nossa-senhora-da-conceicao/">Igreja Matriz</a>, o <a href="/passeios/museu-historico-de-martins/">Museu Histórico</a> e a <a href="/passeios/casa-amarela/">Casa Amarela</a>; entrar na <a href="/passeios/casa-de-pedra/">Casa de Pedra</a>, uma caverna de mármore; fazer a <a href="/passeios/trilha-da-cachoeira-da-umarizeira/">trilha da Cachoeira da Umarizeira</a>; ver o <a href="/passeios/por-do-sol-do-diadema/">pôr do sol no Diadema</a>; conhecer o <a href="/passeios/memorial-manoel-lino-de-paiva/">Memorial Manoel Lino de Paiva</a> e aproveitar a comida da serra. Veja todos em <a href="/passeios/">Passeios</a>, com horário, entrada e rota.'],
   ['Martins tem cachoeira?', 'Tem. A <a href="/passeios/trilha-da-cachoeira-da-umarizeira/">Cachoeira da Umarizeira</a> fica no fim de uma trilha de cerca de 3 km pela mata da serra, com poços naturais e vista para o vale.'],
-  ['Onde comer e onde ficar em Martins?', 'Aqui no guia você encontra <a href="/#lugares">restaurantes, cafés e bares</a> com cardápio e preços, e <a href="/pousadas/">pousadas</a> com fotos dos quartos e contato direto pelo WhatsApp. Tudo também aparece no <a href="/mapa/">mapa</a>.'],
+  ['Onde comer e onde ficar em Martins?', !lugares.length ? 'Os restaurantes, cafés e pousadas de Martins estão chegando ao guia. Em breve você encontra aqui cardápio com preços, fotos dos quartos, avaliações e contato direto pelo WhatsApp. Enquanto isso, veja os <a href="/passeios/">passeios</a> e o <a href="/mapa/">mapa</a>.' : 'Aqui no guia você encontra <a href="/#lugares">restaurantes, cafés e bares</a> com cardápio e preços, e <a href="/pousadas/">pousadas</a> com fotos dos quartos e contato direto pelo WhatsApp. Tudo também aparece no <a href="/mapa/">mapa</a>.'],
   ['Como colocar meu negócio no Guia Martins?', 'Fale com a gente pelo botão <a href="#cadastro">Cadastrar meu negócio</a>, aqui embaixo. Restaurantes, cafés, pousadas e passeios de Martins ganham uma página com fotos, cardápio, localização e contato.']
 ];
 const semTags = (h) => h.replace(/<[^>]+>/g, '');
+// Bloco "em breve" para seções ainda sem estabelecimentos reais
+function emBreve({ ic = '', rot, titulo, txt, acoes = '', id = '' }) {
+  return `<div class="em-breve">
+        <span class="em-breve-ico" aria-hidden="true">${ic}</span>
+        <p class="sobretitulo">${rot}</p>
+        <h2${id ? ` id="${id}"` : ''}>${titulo}</h2>
+        <p class="em-breve-txt">${txt}</p>
+        ${acoes ? `<div class="em-breve-acoes">${acoes}</div>` : ''}
+      </div>`;
+}
 
 function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '', scripts = '', bodyClass = '', noindex = false }) {
   return `<!doctype html>
@@ -227,7 +243,7 @@ const CAPA = temCapa ? await img(temCapa) : (IL.capa || null);
 const ILUSTRA = {};
 {
   const usadas = {};
-  for (const l of lugares) {
+  for (const l of [...lugares, ...EXEMPLOS_OCULTOS]) {
     if (l.fotosOk.length) continue;
     const prop = `/fotos/ilustra-${l.slug}.jpg`;
     if (fs.existsSync(path.join(ROOT, 'public', prop))) { ILUSTRA[l.slug] = await img(prop); continue; }
@@ -280,7 +296,7 @@ const topo = (voltar = false, ativa = 'inicio', voltarHref = '/', sobre = false)
     ${marcaHTML()}
     <nav class="topo-nav" aria-label="Principal">
       <a href="/#lugares" ${ativa === 'inicio' ? 'aria-current="page"' : ''}>Onde comer e ficar</a>
-      <a href="/#categorias">Categorias</a>
+      ${lugares.length ? '<a href="/#categorias">Categorias</a>' : ''}
       <a href="/pousadas/" ${ativa === 'pousadas' ? 'aria-current="page"' : ''}>Pousadas</a>
       <a href="/passeios/" ${ativa === 'passeios' ? 'aria-current="page"' : ''}>Passeios</a>
       <a href="/mapa/" ${ativa === 'mapa' ? 'aria-current="page"' : ''}>Mapa</a>
@@ -293,13 +309,13 @@ const topo = (voltar = false, ativa = 'inicio', voltarHref = '/', sobre = false)
 <dialog class="menu" id="menu" aria-label="Menu">
   <div class="menu-topo">${marcaHTML()}<button class="btn-icone" type="button" data-fechar-menu aria-label="Fechar menu">${ICON.fechar}</button></div>
   <nav class="menu-links" aria-label="Seções">
-    <a href="/#lugares"><span>Onde comer e ficar</span><small>${plural(lugares.length, 'lugar', 'lugares')}</small></a>
-    <a href="/pousadas/"><span>Pousadas</span><small>${plural(lugares.filter((l) => l.cat === 'pousada').length, 'hospedagem', 'hospedagens')}</small></a>
+    <a href="/#lugares"><span>Onde comer e ficar</span><small>${lugares.length ? plural(lugares.length, 'lugar', 'lugares') : 'Em breve'}</small></a>
+    <a href="/pousadas/"><span>Pousadas</span><small>${lugares.some((l) => l.cat === 'pousada') ? plural(lugares.filter((l) => l.cat === 'pousada').length, 'hospedagem', 'hospedagens') : 'Em breve'}</small></a>
     <a href="/passeios/"><span>Passeios</span><small>${plural(pontos.length, 'ponto turístico', 'pontos turísticos')}</small></a>
     <a href="/mapa/"><span>Mapa</span><small>Tudo em um só mapa</small></a>
   </nav>
   <p class="menu-rot">Categorias</p>
-  <div class="menu-cats">${CATS.map((c) => c.id === 'pousada' ? `<a href="/pousadas/">${esc(NOME_CAT[c.id])}</a>` : `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}<a href="/passeios/?tipo=mirante">Mirantes</a></div>
+  <div class="menu-cats">${CATS.map((c) => c.id === 'pousada' ? `<a href="/pousadas/">${esc(NOME_CAT[c.id])}</a>` : `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}${pontos.some((p) => p.tp === 'mirante') ? '<a href="/passeios/?tipo=mirante">Mirantes</a>' : ''}</div>
   <a class="btn btn-ouro btn-grande menu-cta" href="/#cadastro">Cadastrar meu estabelecimento</a>
 </dialog>
 ${PS.abasCelular(ativa, ICON)}`;
@@ -406,7 +422,7 @@ function home() {
     ...pontos.map((p) => ({ g: 'visitar', nome: p.nome, lat: +p.latitude, lng: +p.longitude }))
   ].filter((x) => isFinite(x.lat) && isFinite(x.lng));
   const nG = (g) => prev.filter((x) => x.g === g).length;
-  const exemploPag = lugares.find((l) => l.fotosOk.length) || lugares[0];
+  const exemploPag = lugares.find((l) => l.fotosOk.length) || lugares[0] || EXEMPLOS_OCULTOS.find((l) => l.fotosOk.length) || EXEMPLOS_OCULTOS[0];
 
   const body = `${topo(false, 'inicio', '/', true)}
 <main id="conteudo">
@@ -418,18 +434,18 @@ function home() {
       <p class="sobretitulo"><span>Martins, RN</span><span aria-hidden="true">·</span><span>Serra de Martins</span></p>
       <h1 id="hero-titulo">Martins tem muito <em>para você descobrir.</em></h1>
       <p class="hero-sub">Os melhores lugares, sabores e experiências da serra em um só lugar.</p>
-      <form class="busca-serra" role="search" action="/" method="get">
+      ${lugares.length ? `      <form class="busca-serra" role="search" action="/" method="get">
         <label class="sr" for="q">Buscar prato, lugar ou bairro</label>
         ${ICON.busca}
         <input id="q" type="search" name="q" autocomplete="off" placeholder="Carne de sol, pizza, pousada…" enterkeyhint="search">
         <button class="busca-btn" type="submit" aria-label="Buscar"><span>Buscar</span>${ICON.seta}</button>
       </form>
-      <div class="sugestoes"><span>Mais buscados</span><button type="button" data-sugestao="Carne de sol">Carne de sol</button><button type="button" data-sugestao="Pizza">Pizza</button><button type="button" data-sugestao="Tapioca">Tapioca</button><a href="/passeios/?tipo=mirante">Mirantes</a></div>
-      <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} para comer, beber e ficar na serra.</span></p>
+      <div class="sugestoes"><span>Mais buscados</span><button type="button" data-sugestao="Carne de sol">Carne de sol</button><button type="button" data-sugestao="Pizza">Pizza</button><button type="button" data-sugestao="Tapioca">Tapioca</button>${pontos.some((p) => p.tp === 'mirante') ? '<a href="/passeios/?tipo=mirante">Mirantes</a>' : ''}</div>
+      <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} para comer, beber e ficar na serra.</span></p>` : `<div class="hero-acoes"><a class="btn btn-ouro btn-grande" href="/passeios/">Ver os passeios ${ICON.seta}</a><a class="btn btn-linha btn-grande" href="/mapa/">Abrir o mapa</a></div>`}
     </div>
   </section>
 
-  <section class="secao cats-sec" id="categorias" aria-labelledby="t-cats">
+  ${lugares.length ? `  <section class="secao cats-sec" id="categorias" aria-labelledby="t-cats">
     <div class="wrap">
       <div class="cabeca">
         <p class="sobretitulo">Explore por categoria</p>
@@ -437,9 +453,9 @@ function home() {
       </div>
       <ul class="cat-cards">${catCards}</ul>
     </div>
-  </section>
+  </section>` : ''}
 
-  <section class="secao lugares" id="lugares" aria-labelledby="titulo-lugares">
+  ${lugares.length ? `  <section class="secao lugares" id="lugares" aria-labelledby="titulo-lugares">
     <div class="wrap">
       <div class="cabeca cabeca-linha">
         <div>
@@ -459,7 +475,13 @@ function home() {
       <div class="mapa-geral" id="mapa-geral" hidden></div>
       <div class="vazio" id="vazio" hidden></div>
     </div>
-  </section>
+  </section>` : `  <section class="secao lugares" id="lugares" aria-labelledby="titulo-lugares">
+    <div class="wrap">
+      ${emBreve({ ic: ICON.garfo || '', rot: 'Onde comer e ficar', titulo: 'Restaurantes, cafés e pousadas <em>em breve</em>', id: 'titulo-lugares',
+        txt: 'Estamos cadastrando os melhores lugares da serra. Logo eles aparecem aqui, com cardápio e preços, fotos, avaliações e contato direto pelo WhatsApp.',
+        acoes: `<a class="btn btn-pri btn-grande" href="/passeios/">Ver os passeios ${ICON.seta}</a><a class="btn btn-sec btn-grande" href="${wa(SITE.whatsapp_contato, `Olá! Quero colocar meu negócio no ${SITE.nome}.`)}" target="_blank" rel="noopener">Tenho um negócio</a>` })}
+    </div>
+  </section>`}
 
   ${pontos.length ? `<section class="secao passeios-ed" id="passeios" aria-labelledby="t-passeios">
     <div class="wrap">
@@ -483,8 +505,8 @@ function home() {
         <h2 id="t-mapa">Tudo pertinho, <em>no mesmo mapa</em></h2>
         <p>Restaurantes, pousadas e passeios de Martins num só lugar, com a rota até a porta pelo celular.</p>
         <ul class="legenda">
-          <li><i class="lg lg-comer"></i>Comer<b>${nG('comer')}</b></li>
-          <li><i class="lg lg-ficar"></i>Ficar<b>${nG('ficar')}</b></li>
+          ${nG('comer') ? `<li><i class="lg lg-comer"></i>Comer<b>${nG('comer')}</b></li>` : ''}
+          ${nG('ficar') ? `<li><i class="lg lg-ficar"></i>Ficar<b>${nG('ficar')}</b></li>` : ''}
           <li><i class="lg lg-visitar"></i>Visitar<b>${nG('visitar')}</b></li>
         </ul>
         <a class="btn btn-pri btn-grande" href="/mapa/">Abrir o mapa completo ${ICON.seta}</a>
@@ -558,7 +580,7 @@ function lugarPage(l) {
   return FICHA.lugar(l);
 }
 
-const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish, marcaHTML };
+const H = { picture, esc, brl, layout, topo, rodape, ICON, SITE, URL_BASE, VERSION, DIAS, DIAS_NOME, wa, CAT, dish, marcaHTML, emBreve };
 const FICHA = criarFicha({ ...H, PS, PZ, SERRA_ARTE, faixaPreco, notaExemplo, cartao, ILUSTRA, arteSerraPonto, horariosTexto, lugares });
 
 // ---------- montar ----------
@@ -593,7 +615,7 @@ write('manifest.webmanifest', JSON.stringify({
 }, null, 2));
 
 write('index.html', home());
-for (const l of lugares) write(`lugar/${l.slug}/index.html`, lugarPage(l));
+for (const l of [...lugares, ...EXEMPLOS_OCULTOS]) write(`lugar/${l.slug}/index.html`, lugarPage(l));
 write('passeios/index.html', PS.paginaLista(pontos, H));
 write('pousadas/index.html', PZ.paginaPousadas(lugares.filter((l) => l.cat === 'pousada').sort((a, b) => (a.exemplo ? 1 : 0) - (b.exemplo ? 1 : 0) || a.nome.localeCompare(b.nome, 'pt-BR')), { ...H, ILUSTRA, notaExemplo }));
 for (const p of pontos) write(`passeios/${p.slug}/index.html`, FICHA.ponto(p, pontos));
