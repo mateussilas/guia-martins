@@ -18,6 +18,7 @@
   var ordem = pratos.map(function (p) { return p.dataset.prato; });
   var q = $('#q'), linha = $('#linha'), nomePrato = $('#prato-nome'), contagem = $('#contagem');
   var chave = $('#abertos'), vazio = $('#vazio'), grade = $('#grade'), mapaEl = $('#mapa-geral');
+  if (!grade) { previaMapa(); return; }
   if (estado.q) q.value = estado.q;
 
   var norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
@@ -147,6 +148,8 @@
   if (form) form.addEventListener('submit', function (e) { e.preventDefault(); estado.q = q.value; atualizar(false); q.blur(); irParaLista(); });
 
   // prévia do mapa: carrega só quando aparece na tela
+  previaMapa();
+  function previaMapa() {
   var previa = document.getElementById('mapa-previa');
   if (previa) {
     var feito = false;
@@ -168,6 +171,7 @@
       var io = new IntersectionObserver(function (es) { if (es.some(function (x) { return x.isIntersecting; })) { io.disconnect(); montar(); } }, { rootMargin: '300px' });
       io.observe(previa);
     } else montar();
+  }
   }
 
   vazio.addEventListener('click', function (e) { if (!e.target.closest('#limpar')) return; estado = { cat: 'todos', q: '', abertos: false, modo: estado.modo }; q.value = ''; chave.setAttribute('aria-checked', 'false'); atualizar(true); });
