@@ -145,13 +145,14 @@ const FAQ = [
   ['Como chegar a Martins?', 'O jeito mais prático é de carro. Saindo de Natal, a viagem leva de cinco a seis horas: BR-304, depois BR-226 e, no fim, a RN-117, que sobe a serra. Saindo de Mossoró, são cerca de duas horas.'],
   ['Faz frio em Martins?', 'Por causa da altitude, Martins é bem mais fresca que o resto do sertão. As madrugadas costumam ficar perto de 18 °C e as tardes perto de 28 °C. No inverno esfria mais e às vezes aparece neblina, então vale levar um casaco para a noite.'],
   ['Qual a melhor época para visitar Martins?', 'De junho a agosto, quando faz mais frio e venta mais. Nesse período costuma acontecer o Festival Gastronômico e Cultural de Martins, geralmente em julho. Se for nessa época, reserve a hospedagem com antecedência.'],
-  ['O que fazer em Martins?', 'Subir aos mirantes para ver o sertão lá de cima, caminhar pelo centro histórico, com a Igreja Matriz e a Casa Amarela na Praça Almino Afonso, fazer trilhas e aproveitar a comida da serra. Veja todos em <a href="/passeios/">Passeios</a>, com horário, entrada e rota.'],
+  ['O que fazer em Martins?', 'Caminhar pelo centro histórico, com a <a href="/passeios/igreja-matriz-de-nossa-senhora-da-conceicao/">Igreja Matriz</a>, o <a href="/passeios/museu-historico-de-martins/">Museu Histórico</a> e a <a href="/passeios/casa-amarela/">Casa Amarela</a>; entrar na <a href="/passeios/casa-de-pedra/">Casa de Pedra</a>, uma caverna de mármore; fazer a <a href="/passeios/trilha-da-cachoeira-da-umarizeira/">trilha da Cachoeira da Umarizeira</a>; ver o <a href="/passeios/por-do-sol-do-diadema/">pôr do sol no Diadema</a>; conhecer o <a href="/passeios/memorial-manoel-lino-de-paiva/">Memorial Manoel Lino de Paiva</a> e aproveitar a comida da serra. Veja todos em <a href="/passeios/">Passeios</a>, com horário, entrada e rota.'],
+  ['Martins tem cachoeira?', 'Tem. A <a href="/passeios/trilha-da-cachoeira-da-umarizeira/">Cachoeira da Umarizeira</a> fica no fim de uma trilha de cerca de 3 km pela mata da serra, com poços naturais e vista para o vale.'],
   ['Onde comer e onde ficar em Martins?', 'Aqui no guia você encontra <a href="/#lugares">restaurantes, cafés e bares</a> com cardápio e preços, e <a href="/pousadas/">pousadas</a> com fotos dos quartos e contato direto pelo WhatsApp. Tudo também aparece no <a href="/mapa/">mapa</a>.'],
   ['Como colocar meu negócio no Guia Martins?', 'Fale com a gente pelo botão <a href="#cadastro">Cadastrar meu negócio</a>, aqui embaixo. Restaurantes, cafés, pousadas e passeios de Martins ganham uma página com fotos, cardápio, localização e contato.']
 ];
 const semTags = (h) => h.replace(/<[^>]+>/g, '');
 
-function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '', scripts = '', bodyClass = '' }) {
+function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '', scripts = '', bodyClass = '', noindex = false }) {
   return `<!doctype html>
 <html lang="pt-BR" data-theme="light">
 <head>
@@ -160,7 +161,7 @@ function layout({ title, desc, body, canonical = '/', og = '/og.jpg', jsonld = '
 <meta name="google-site-verification" content="-7zQ1MN8xdl16eMcGkWWloD14x-6POCKtnZMlu1kZuo">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${URL_BASE}${canonical}">
+${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="canonical" href="${URL_BASE}${canonical}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="${esc(SITE.nome)}">
@@ -421,7 +422,7 @@ function home() {
         <label class="sr" for="q">Buscar prato, lugar ou bairro</label>
         ${ICON.busca}
         <input id="q" type="search" name="q" autocomplete="off" placeholder="Carne de sol, pizza, pousada…" enterkeyhint="search">
-        <button class="busca-btn" type="submit"><span>Buscar</span>${ICON.seta}</button>
+        <button class="busca-btn" type="submit" aria-label="Buscar"><span>Buscar</span>${ICON.seta}</button>
       </form>
       <div class="sugestoes"><span>Mais buscados</span><button type="button" data-sugestao="Carne de sol">Carne de sol</button><button type="button" data-sugestao="Pizza">Pizza</button><button type="button" data-sugestao="Tapioca">Tapioca</button><a href="/passeios/?tipo=mirante">Mirantes</a></div>
       <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} para comer, beber e ficar na serra.</span></p>
@@ -537,7 +538,7 @@ ${rodape()}
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, r]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: semTags(r) } })) }
   ]);
   return layout({
-    title: `${SITE.nome}: onde comer, ficar e passear em Martins, RN`,
+    title: `${SITE.nome}: o que fazer, onde comer e onde ficar em Martins, RN`,
     desc: `${SITE.nome}: o guia de ${SITE.cidade}. Onde comer, onde ficar e o que fazer na serra, com cardápios e preços, pousadas, passeios e mapa.`,
     body, jsonld, bodyClass: 'pg-home', og: CAPA ? CAPA.og : '/og.jpg',
     scripts: `<script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
@@ -627,6 +628,6 @@ write('_dados/catalogo.json', JSON.stringify({
 write('404.html', layout({ title: `Página não encontrada | ${SITE.nome}`, desc: 'Página não encontrada.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Essa página não existe.</h1><p>O endereço pode ter mudado. Veja todos os lugares na página inicial.</p><a class="btn btn-pri" href="/">Ver todos os lugares</a></main>${rodape()}` }));
 write('offline.html', layout({ title: `Sem conexão | ${SITE.nome}`, desc: 'Sem conexão.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Você está sem internet.</h1><p>As páginas que você já abriu continuam disponíveis. Tente de novo quando o sinal voltar.</p><a class="btn btn-pri" href="/">Tentar de novo</a></main>` }));
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /painel/\nDisallow: /_dados/\nDisallow: /api/\nSitemap: ${URL_BASE}/sitemap.xml\n`);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/pousadas/</loc></url>\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.filter((l) => !l.exemplo).map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/pousadas/</loc></url>\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.filter((p) => !p.exemplo).map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
 write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'\n  Permissions-Policy: camera=(), microphone=(), payment=(), usb=()\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n/painel/*\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/_dados/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n`);
 console.log('  pronto: dist/');
