@@ -273,7 +273,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
     ] };
     return layout({
       title: F.titulo, desc: F.desc, body, canonical: F.url, og: capa ? capa.og : '/og.jpg',
-      jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': [F.ld, migalhas] }), bodyClass: 'pg-lugar pg-estab',
+      jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': [F.ld, migalhas] }), bodyClass: 'pg-lugar pg-estab', noindex: !!F.exemplo,
       scripts: `<link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>${F.cardapio.length ? `<script src="/cardapio.js?v=${VERSION}" defer></script>` : ''}`
     });
   }
@@ -299,7 +299,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
       fatos: [['Faixa de preço', fx ? `${esc(fx.txt)}${desde ? `<small>${esc(desde)}</small>` : ''}` : ''], ['Hoje', l.aberto_24h ? 'Aberto 24 horas' : (l.horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt'], ['Região', esc(l.bairro || '')], ['Tipo', esc(l.catLabel)]],
       voltar: hosp ? '/pousadas/' : '/#lugares', voltarTxt: hosp ? 'Voltar às pousadas' : 'Voltar aos resultados', ativa: hosp ? 'pousadas' : 'inicio',
       relacionados: rel.map((x, i) => cartao(x, i)).join(''), maisTitulo: hosp ? `Mais lugares <em>na serra</em>` : `Mais lugares <em>na serra</em>`, maisLink: hosp ? '/pousadas/' : '/#lugares', maisLinkTxt: hosp ? 'Ver pousadas' : 'Ver todos',
-      titulo: hosp ? `${l.nome}: quartos, diárias, fotos e contato | ${SITE.nome}` : `${l.nome}: cardápio, preços e fotos | ${SITE.nome}`,
+      titulo: hosp ? `${l.nome} em Martins, RN: quartos, diárias e contato | ${SITE.nome}` : `${l.nome} em Martins, RN: cardápio, preços e fotos | ${SITE.nome}`,
       desc: `${l.catLabel} em ${l.bairro}, Martins RN. ${l.descricao || ''} ${hosp ? 'Veja diárias, fotos, comodidades, WhatsApp e como chegar.' : 'Veja o cardápio com preços, fotos, horário, WhatsApp e como chegar.'}`.replace(/\s+/g, ' ').trim(),
       ld: {
         '@type': c.tipo, name: l.nome, description: l.descricao || undefined, url: `${URL_BASE}/lugar/${l.slug}/`,
@@ -331,13 +331,17 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
       fatos: [['Entrada', ent ? esc(ent) + (p.entrada_obs ? `<small>${esc(p.entrada_obs)}</small>` : '') : ''], ['Tempo de visita', esc(p.tempo_visita || '')], ['Acessibilidade', esc(p.acessibilidade || '')], ['Hoje', p.acesso_livre ? 'Acesso livre' : (horarios.length ? '<span data-hoje>Consulte os horários</span>' : ''), 'hoje-txt']],
       voltar: '/passeios/', voltarTxt: 'Voltar aos passeios', ativa: 'passeios',
       relacionados: '', maisTitulo: '', maisLink: '', maisLinkTxt: '', relacionadosPontos: rel,
-      titulo: `${p.nome}: horário, entrada e como chegar | ${SITE.nome}`,
+      titulo: `${p.nome} em Martins, RN: horário, entrada e como chegar | ${SITE.nome}`,
       desc: `${p.tipoLabel} em Martins, RN. ${p.resumo || ''} Veja fotos, história, horário de visita e como chegar.`.replace(/\s+/g, ' ').trim(),
       ld: {
         '@type': ['TouristAttraction', tipo.tipo].filter((x, i, a) => x && a.indexOf(x) === i), name: p.nome, description: p.resumo || undefined, url: `${URL_BASE}/passeios/${p.slug}/`,
         address: { '@type': 'PostalAddress', streetAddress: p.endereco || undefined, addressLocality: 'Martins', addressRegion: 'RN', addressCountry: 'BR' },
         geo: { '@type': 'GeoCoordinates', latitude: +p.latitude, longitude: +p.longitude },
-        isAccessibleForFree: !!p.entrada_gratuita, image: p.fotosOk.map((f) => URL_BASE + f.l)
+        isAccessibleForFree: p.entrada_gratuita ? true : (+p.entrada_valor > 0 ? false : undefined), image: p.fotosOk.map((f) => URL_BASE + f.l),
+        telephone: p.telefone ? '+' + String(p.telefone).replace(/\D/g, '') : undefined,
+        openingHoursSpecification: p.acesso_livre
+          ? [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' }]
+          : (horarios.length ? horarios.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: (h.dias || []).map((d) => ({ dom: 'Sunday', seg: 'Monday', ter: 'Tuesday', qua: 'Wednesday', qui: 'Thursday', sex: 'Friday', sab: 'Saturday' })[d]).filter(Boolean), opens: h.abre, closes: h.fecha })) : undefined)
       }
     });
   }
