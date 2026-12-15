@@ -1,0 +1,123 @@
+{
+  "nome": "Souza Burguer",
+  "categoria": "burger",
+  "descricao": "Trailer de hambúrguer e cachorro-quente, tudo feito na hora. O destaque é o X-Tudo, com o molho especial da casa.",
+  "bairro": "Jocelyn Vilar",
+  "endereco": "Rua Antônio Marcelino",
+  "latitude": -6.09205,
+  "longitude": -37.9191861,
+  "localizacao_conferida": true,
+  "whatsapp": "5584996932271",
+  "telefone": "",
+  "instagram": "",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "ter",
+        "qua",
+        "qui",
+        "sab",
+        "dom"
+      ],
+      "abre": "18:00",
+      "fecha": "00:00"
+    }
+  ],
+  "comodidades": [
+    "delivery",
+    "pix"
+  ],
+  "logo": "/fotos/fotos-souza-burguer-guia-martins/souza-burguer-logo.png",
+  "fotos": [
+    {
+      "imagem": "/fotos/fotos-souza-burguer-guia-martins/souza-burguer-trailer.jpg",
+      "legenda": "O trailer do Souza Burguer"
+    }
+  ],
+  "cardapio": [
+    {
+      "secao": "Hambúrgueres",
+      "itens": [
+        {
+          "nome": "X-Burguer",
+          "descricao": "Pão, hambúrguer, ovo, queijo, presunto, alface, tomate e o molho especial.",
+          "preco": 16,
+          "destaque": false
+        },
+        {
+          "nome": "X-Calabresa",
+          "descricao": "Pão, calabresa, queijo, ovo, presunto, alface, tomate e o molho especial.",
+          "preco": 18,
+          "destaque": false
+        },
+        {
+          "nome": "X-Frango",
+          "descricao": "Pão, frango, cheddar, catupiry, queijo, presunto, milho, batata palha e o molhinho especial.",
+          "preco": 20,
+          "destaque": false
+        },
+        {
+          "nome": "X-Tudo",
+          "descricao": "Pão, hambúrguer, frango, cheddar, catupiry, queijo, presunto, ovo, calabresa, salsicha, milho, batata palha e o molhinho especial da casa.",
+          "preco": 25,
+          "destaque": true
+        },
+        {
+          "nome": "X-Tudão",
+          "descricao": "Pão, 2 hambúrgueres, 2 ovos, 2 queijos, 2 presuntos, calabresa, cheddar, catupiry, salsicha, batata palha, milho, alface, tomate e o molhinho especial.",
+          "preco": 35,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Cachorro-quente",
+      "itens": [
+        {
+          "nome": "Cachorro-quente completo",
+          "descricao": "Salsicha, carne moída, frango desfiado, batata palha, milho, ervilha, queijo ralado e o molhinho especial.",
+          "preco": 10,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Bebidas",
+      "itens": [
+        {
+          "nome": "Refrigerante lata",
+          "descricao": "",
+          "preco": 6,
+          "destaque": false
+        },
+        {
+          "nome": "Refrigerante 1 litro",
+          "descricao": "",
+          "preco": 12,
+          "destaque": false
+        },
+        {
+          "nome": "Suco (copo)",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Água mineral sem gás",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Água mineral com gás",
+          "descricao": "",
+          "preco": 4,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": false
+}
