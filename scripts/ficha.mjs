@@ -63,7 +63,10 @@ export function criarFicha(H) {
           </div>
         </article>`;
   };
-  const capaArte = (F) => F.logo ? `<img class="cl-logo" src="${F.logo.s}" alt="" width="96" height="96">` : SINAL;
+  // logo larga (mais comprida que alta) aparece inteira, sem o corte redondo
+  const capaArte = (F) => !F.logo ? SINAL : (F.logo.w / F.logo.h > 1.25
+    ? `<img class="cl-logo cl-logo-larga" src="${F.logo.s}" alt="" width="${F.logo.w}" height="${F.logo.h}">`
+    : `<img class="cl-logo" src="${F.logo.s}" alt="" width="96" height="96">`);
   // representação do livro fechado, na página do estabelecimento
   const livroFechado = (F) => `<div class="cl-mesa">
         <button type="button" class="cl-fechado" id="abrir-cardapio" aria-haspopup="dialog" aria-controls="cardapio-livro" aria-label="Abrir ${F.hosp ? 'as diárias' : 'o cardápio'} de ${esc(F.nome)}">

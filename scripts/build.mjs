@@ -382,7 +382,8 @@ function home() {
   const nCat = (id) => lugares.filter((l) => l.cat === id).length;
 
   // chips de filtro
-  const chips = [TODOS, ...CATS].map((c, i) =>
+  // só categorias com algum lugar (sem chip "0")
+  const chips = [TODOS, ...CATS.filter((c) => nCat(c.id))].map((c, i) =>
     `<button type="button" class="cat${i === 0 ? ' ativo' : ''}" data-cat="${c.id}" aria-pressed="${i === 0}">${esc(c.id === 'todos' ? 'Tudo' : NOME_CAT[c.id])}<span>${c.id === 'todos' ? lugares.length : nCat(c.id)}</span></button>`).join('');
 
   // cartões de categoria
