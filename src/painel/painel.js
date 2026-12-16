@@ -19,14 +19,16 @@
     mais: svg('<path d="M12 5v14M5 12h14"/>'),
     voltar: svg('<path d="M15 5l-7 7 7 7"/>'),
     baixar: svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+    grafico: svg('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
     cadeado: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
   };
   var ROTAS = {
     inicio: { titulo: 'Visão geral', curto: 'Início', icone: IC.inicio, render: telaInicio },
+    metricas: { titulo: 'Métricas do site', curto: 'Métricas', icone: IC.grafico, render: telaMetricas },
     assinantes: { titulo: 'Assinantes', icone: IC.pessoas, render: telaAssinantes },
-    financeiro: { titulo: 'Financeiro', icone: IC.dinheiro, render: telaFinanceiro },
+    financeiro: { titulo: 'Financeiro', curto: 'Finanças', icone: IC.dinheiro, render: telaFinanceiro },
     planos: { titulo: 'Planos', icone: IC.pessoas, render: telaPlanos, grupo: 'assinantes', oculta: true },
-    avaliacoes: { titulo: 'Avaliações', icone: IC.aval, render: telaAvaliacoes },
+    avaliacoes: { titulo: 'Avaliações', curto: 'Avaliar', icone: IC.aval, render: telaAvaliacoes },
     atividades: { titulo: 'Registro de atividades', curto: 'Atividades', icone: IC.ativ, render: telaAtividades }
   };
   var ACOES = {
@@ -142,8 +144,9 @@
 
   // ---------- visão geral ----------
   function telaInicio(main) {
-    Promise.all([api('resumo'), api('financeiro')]).then(function (rs) {
-      var x = rs[0], f = rs[1].dados || {};
+    var P7 = periodoMet('7');
+    Promise.all([api('resumo'), api('financeiro'), api('metricas?de=' + P7[0] + '&ate=' + P7[1]).catch(function () { return { dados: {} }; })]).then(function (rs) {
+      var x = rs[0], f = rs[1].dados || {}, m = resumirMet(rs[2].dados || {}), mc = m.cliques;
       var d = x.dados, a = d.avaliacoes || {};
       var atr = (f.atrasadas || []).length;
       badge(atr, 'data-badge-ass');
@@ -156,6 +159,13 @@
         kpi('Recebido em ' + nomeMes(f.mes), brl(f.recebidoMes || 0), (f.pagamentosMes || 0) + ' pagamento(s) registrado(s)', '', true) +
         kpi('Em atraso', brl(f.emAberto || 0), atr ? atr + ' empresa(s) · <a href="#/financeiro">Ver quem</a>' : 'nenhuma empresa atrasada', atr ? 'perigo' : '', true) +
         kpi('Vencem nos próximos 7 dias', (f.vencendo || []).length, 'assinatura(s)') +
+        '</section>' +
+        '<h2 class="pn-sec-tit">Site nos últimos 7 dias <a href="#/metricas">Ver todas as métricas</a></h2>' +
+        '<section class="pn-kpis" aria-label="Acessos nos últimos 7 dias">' +
+        kpi('Visitas', fmtN(m.visita), esc(variacao(m.visita, m.ant.visita))) +
+        kpi('Páginas vistas', fmtN(m.pv), esc(variacao(m.pv, m.ant.pv))) +
+        kpi('Cliques no WhatsApp', fmtN(mc.whatsapp), 'dos estabelecimentos') +
+        kpi('Pediram o caminho', fmtN((mc.rota || 0) + (mc.rota_google || 0)), '"Como chegar"') +
         '</section>' +
         '<section class="pn-kpis" aria-label="Site">' +
         kpi('Estabelecimentos no site', d.lugares, d.lugaresExemplo ? d.lugaresExemplo + ' de exemplo' : 'todos reais') +
@@ -172,7 +182,7 @@
         '</section></div>' +
         '<section class="pn-cartao pn-cartao-verde"><div><h2>Conteúdo do site</h2><p>Lugares, fotos, cardápios, preços e passeios continuam sendo editados no Pages CMS. Cada alteração salva publica o site em cerca de 1 minuto.</p></div>' +
         '<a class="pn-btn pn-btn-ouro" href="https://app.pagescms.org/mateussilas/guia-martins/main" target="_blank" rel="noopener">Abrir o Pages CMS</a></section>' +
-        '<p class="pn-nota">Próxima etapa do painel: estatísticas de acesso ao site.</p>';
+        '';
       main.querySelectorAll('.pn-barra i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
     }).catch(function () {});
   }
@@ -213,6 +223,159 @@
           if (r.status === 200) { aviso(acao === 'aprovar' ? 'Comentário publicado.' : acao === 'ocultar' ? 'Comentário retirado do site.' : 'Avaliação apagada.'); telaAvaliacoes(main); }
           else { aviso('Não foi possível concluir. Tente de novo.', true); li.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); }
         }).catch(function () {});
+      });
+    }).catch(function () {});
+  }
+
+  // ---------- métricas do site ----------
+  var NOME_ACAO = { whatsapp: 'WhatsApp', ligar: 'Ligações', instagram: 'Instagram', rota: 'Como chegar', rota_google: 'Rota no Google Maps', cardapio: 'Cardápio aberto', compartilhar: 'Compartilhou', copiar_endereco: 'Copiou o endereço', contato_guia: 'Contato com você', site_externo: 'Links externos' };
+  var perMet = '7';
+  var catMet = null;
+  function diaMais(iso, n) { return new Date(new Date(iso + 'T12:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10); }
+  function periodoMet(k) {
+    var h = hojeISO();
+    if (k === 'hoje') return [h, h, 'hoje'];
+    if (k === '30') return [diaMais(h, -29), h, 'nos últimos 30 dias'];
+    if (k === 'mes') return [h.slice(0, 8) + '01', h, 'neste mês'];
+    if (k === 'mesant') { var m = somaMeses(h.slice(0, 7), -1); return [m + '-01', diaMais(h.slice(0, 8) + '01', -1), 'em ' + nomeMes(m, true)]; }
+    return [diaMais(h, -6), h, 'nos últimos 7 dias'];
+  }
+  function catalogo() {
+    if (catMet) return Promise.resolve(catMet);
+    return fetch('/_dados/catalogo.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (c) { catMet = c || {}; return catMet; });
+  }
+  function nomePagina(p, cat) {
+    if (p === '/') return 'Página inicial';
+    if (p === '/pousadas/') return 'Pousadas';
+    if (p === '/passeios/') return 'Passeios (lista)';
+    if (p === '/mapa/') return 'Mapa';
+    var m = /^\/(lugar|passeios)\/([a-z0-9-]+)\/$/.exec(p);
+    if (m) { var l = (m[1] === 'lugar' ? cat.lugares : cat.pontos) || []; for (var i = 0; i < l.length; i++) if (l[i].slug === m[2]) return l[i].nome; }
+    return p;
+  }
+  function fmtN(n) { return Number(n || 0).toLocaleString('pt-BR'); }
+  function variacao(atual, antes) {
+    if (!antes) return atual ? 'sem dados do período anterior' : '';
+    var p = Math.round((atual - antes) / antes * 100);
+    return (p > 0 ? '▲ ' + p + '%' : p < 0 ? '▼ ' + (-p) + '%' : 'igual') + ' vs. período anterior';
+  }
+  function resumirMet(d) {
+    var r = { pv: 0, visita: 0, cliques: {}, porPag: {}, grupos: { origem: {}, aparelho: {}, cidade: {}, busca: {} }, ant: { pv: 0, visita: 0, cliques: {} } };
+    var pp = function (p) { return r.porPag[p] || (r.porPag[p] = { pv: 0, pvu: 0, c: {} }); };
+    (d.linhas || []).forEach(function (l) {
+      var n = +l.n || 0;
+      if (l.tipo === 'pv') { r.pv += n; pp(l.chave).pv += n; }
+      else if (l.tipo === 'pvu') pp(l.chave).pvu += n;
+      else if (l.tipo === 'visita') r.visita += n;
+      else if (l.tipo === 'clique') { r.cliques[l.chave] = (r.cliques[l.chave] || 0) + n; var x = pp(l.sub).c; x[l.chave] = (x[l.chave] || 0) + n; }
+      else if (r.grupos[l.tipo]) r.grupos[l.tipo][l.chave] = (r.grupos[l.tipo][l.chave] || 0) + n;
+    });
+    (d.linhasAnterior || []).forEach(function (l) {
+      if (l.tipo === 'clique') r.ant.cliques[l.chave] = (r.ant.cliques[l.chave] || 0) + (+l.n || 0);
+      else r.ant[l.tipo] = (r.ant[l.tipo] || 0) + (+l.n || 0);
+    });
+    return r;
+  }
+  function barrasMet(obj, vazio, limite, nomeia) {
+    var ks = Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; }).slice(0, limite || 8);
+    if (!ks.length) return '<p class="pn-vazio">' + esc(vazio) + '</p>';
+    var max = obj[ks[0]] || 1, tot = 0; Object.keys(obj).forEach(function (k) { tot += obj[k]; });
+    return '<ul class="pn-barras pn-barras-larga">' + ks.map(function (k) {
+      return '<li><span title="' + esc(nomeia ? nomeia(k) : k) + '">' + esc(nomeia ? nomeia(k) : k) + '</span><span class="pn-barra"><i data-w="' + Math.max(2, Math.round(obj[k] / max * 100)) + '"></i></span><b>' + fmtN(obj[k]) + '<small>' + Math.round(obj[k] / tot * 100) + '%</small></b></li>';
+    }).join('') + '</ul>';
+  }
+  function graficoMet(d) {
+    var por = {};
+    (d.serie || []).forEach(function (s) { (por[s.dia] = por[s.dia] || {})[s.tipo] = +s.n || 0; });
+    var ds = []; for (var x = d.de; x <= d.ate; x = diaMais(x, 1)) ds.push(x);
+    if (ds.length < 2) return '';
+    var max = 1; ds.forEach(function (k) { var o = por[k] || {}; max = Math.max(max, o.pv || 0, o.visita || 0); });
+    var passo = Math.ceil(ds.length / (ds.length > 20 ? 6 : 8));
+    var cols = ds.map(function (k) {
+      var o = por[k] || {};
+      return '<div class="pn-gr-col" title="' + dataBR(k) + ': ' + fmtN(o.visita || 0) + ' visita(s), ' + fmtN(o.pv || 0) + ' página(s) vista(s), ' + fmtN(o.clique || 0) + ' clique(s)">' +
+        '<i class="pv" data-h="' + ((o.pv || 0) / max * 100).toFixed(1) + '"></i><i class="vis" data-h="' + ((o.visita || 0) / max * 100).toFixed(1) + '"></i></div>';
+    }).join('');
+    var rot = ds.map(function (k, i) { return '<span>' + (i % passo === 0 || i === ds.length - 1 ? k.slice(8, 10) + '/' + k.slice(5, 7) : '') + '</span>'; }).join('');
+    return '<section class="pn-cartao pn-met-bloco"><h2>Visitas por dia</h2><p class="pn-gr-leg"><i class="vis"></i>Visitas <i class="pv"></i>Páginas vistas <span>máximo no dia: ' + fmtN(max) + '</span></p>' +
+      '<div class="pn-gr" role="img" aria-label="Gráfico de visitas por dia">' + cols + '</div><div class="pn-gr-rot" aria-hidden="true">' + rot + '</div></section>';
+  }
+  function textoResumo(nome, url, p, rot) {
+    var c = p.c || {}, l = ['📊 *' + nome + '* no Guia Martins', 'Período: ' + rot, '', '👀 ' + fmtN(p.pvu || p.pv) + ' pessoa(s) viram sua página (' + fmtN(p.pv) + ' visualizações)'];
+    if (c.whatsapp) l.push('💬 ' + fmtN(c.whatsapp) + ' clique(s) no seu WhatsApp');
+    if (c.ligar) l.push('📞 ' + fmtN(c.ligar) + ' ligação(ões)');
+    if (c.rota || c.rota_google) l.push('📍 ' + fmtN((c.rota || 0) + (c.rota_google || 0)) + ' pediram o caminho até você');
+    if (c.cardapio) l.push('📖 ' + fmtN(c.cardapio) + ' abriram o cardápio');
+    if (c.instagram) l.push('📸 ' + fmtN(c.instagram) + ' foram para o seu Instagram');
+    if (c.compartilhar) l.push('🔗 ' + fmtN(c.compartilhar) + ' compartilharam sua página');
+    l.push('', url);
+    return l.join('\n');
+  }
+  function telaMetricas(main) {
+    var P = periodoMet(perMet);
+    var abas = [['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias'], ['mes', 'Este mês'], ['mesant', 'Mês passado']];
+    Promise.all([api('metricas?de=' + P[0] + '&ate=' + P[1]), catalogo()]).then(function (rs) {
+      var d = rs[0].dados || {}, cat = rs[1] || {}, r = resumirMet(d), c = r.cliques, a = r.ant.cliques;
+      var rotPer = P[0] === P[1] ? dataBR(P[0]) : dataBR(P[0]) + ' a ' + dataBR(P[1]);
+      var naoConta = false; try { naoConta = localStorage.getItem('gm_nao_contar') === '1'; } catch (e) {}
+      // estabelecimentos e passeios
+      var lugares = (cat.lugares || []).filter(function (l) { return !l.exemplo; }).map(function (l) { var p = r.porPag['/lugar/' + l.slug + '/'] || { pv: 0, pvu: 0, c: {} }; return { l: l, p: p, url: '/lugar/' + l.slug + '/' }; })
+        .sort(function (x, y) { return (y.p.pvu - x.p.pvu) || (y.p.pv - x.p.pv) || x.l.nome.localeCompare(y.l.nome); });
+      var pontos = (cat.pontos || []).filter(function (l) { return !l.exemplo; }).map(function (l) { var p = r.porPag['/passeios/' + l.slug + '/'] || { pv: 0, pvu: 0, c: {} }; return { l: l, p: p }; })
+        .sort(function (x, y) { return (y.p.pvu - x.p.pvu) || (y.p.pv - x.p.pv) || x.l.nome.localeCompare(y.l.nome); });
+      var paginas = {}; Object.keys(r.porPag).forEach(function (k) { if (r.porPag[k].pv) paginas[k] = r.porPag[k].pv; });
+      var cel = function (n, r) { return '<td class="pn-num" data-r="' + r + '">' + (n ? fmtN(n) : '<span class="pn-zero">0</span>') + '</td>'; };
+      var rota = function (x) { return (x.rota || 0) + (x.rota_google || 0); };
+      var semDados = !r.pv && !d.desde;
+      main.innerHTML =
+        '<div class="pn-met-topo"><div class="pn-seg" role="group" aria-label="Período">' + abas.map(function (b) { return '<button type="button" data-per="' + b[0] + '" aria-pressed="' + (b[0] === perMet) + '">' + b[1] + '</button>'; }).join('') + '</div>' +
+        '<p class="pn-ajuda">' + esc(rotPer) + (d.desde ? ' · contando desde ' + dataBR(d.desde) : '') + '</p></div>' +
+        (semDados ? '<div class="pn-cartao pn-cartao-aviso"><h2>A contagem começou agora</h2><p>Os números aparecem aqui conforme as pessoas visitam o site. Visitas anteriores a hoje não foram registradas.</p></div>' : '') +
+        '<section class="pn-kpis" aria-label="Visitas">' +
+        kpi('Visitas', fmtN(r.visita), esc(variacao(r.visita, r.ant.visita))) +
+        kpi('Páginas vistas', fmtN(r.pv), esc(variacao(r.pv, r.ant.pv))) +
+        kpi('Cliques no WhatsApp', fmtN(c.whatsapp), 'dos estabelecimentos · ' + esc(variacao(c.whatsapp || 0, a.whatsapp || 0))) +
+        kpi('Pediram o caminho', fmtN(rota(c)), '"Como chegar" · ' + esc(variacao(rota(c), rota(a)))) +
+        '</section><section class="pn-kpis" aria-label="Outras ações">' +
+        kpi('Ligações', fmtN(c.ligar), 'toques no telefone') +
+        kpi('Cardápios abertos', fmtN(c.cardapio), 'vezes que abriram o livro') +
+        kpi('Instagram', fmtN(c.instagram), 'idas ao perfil das empresas') +
+        kpi('Contatos com você', fmtN(c.contato_guia), 'cliques no seu WhatsApp (anunciar)', c.contato_guia ? 'alerta' : '') +
+        '</section>' +
+        graficoMet(d) +
+        '<section class="pn-cartao pn-tabela-caixa pn-met-bloco"><h2 class="pn-tab-tit">Estabelecimentos</h2>' +
+        (lugares.length ? '<table class="pn-tabela pn-tab-met"><thead><tr><th scope="col">Empresa</th><th scope="col" title="Pessoas diferentes que abriram a página">Pessoas</th><th scope="col">Visualizações</th><th scope="col">WhatsApp</th><th scope="col">Ligações</th><th scope="col">Como chegar</th><th scope="col">Cardápio</th><th scope="col">Instagram</th><th scope="col"><span class="pn-so-leitor">Relatório</span></th></tr></thead><tbody>' +
+          lugares.map(function (x, i) { var k = x.p.c; return '<tr><th scope="row"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.l.nome) + '</a><small>' + esc(x.l.catLabel || '') + '</small></th>' + cel(x.p.pvu, 'Pessoas') + cel(x.p.pv, 'Visualizações') + cel(k.whatsapp, 'WhatsApp') + cel(k.ligar, 'Ligações') + cel(rota(k), 'Como chegar') + cel(k.cardapio, 'Cardápio') + cel(k.instagram, 'Instagram') +
+            '<td class="pn-acao-linha"><button type="button" class="pn-btn pn-btn-sec pn-btn-mini" data-resumo="' + i + '">Copiar relatório</button></td></tr>'; }).join('') + '</tbody></table>' +
+          '<p class="pn-ajuda pn-tab-nota">"Copiar relatório" copia um resumo pronto para mandar no WhatsApp da empresa: mostra quantos clientes o guia levou até ela.</p>'
+          : '<p class="pn-vazio pn-tab-nota">Nenhum estabelecimento publicado.</p>') +
+        '</section>' +
+        '<div class="pn-grade2">' +
+        '<section class="pn-cartao"><h2>De onde vêm os visitantes</h2>' + barrasMet(r.grupos.origem, 'Ainda sem visitas no período.') + '</section>' +
+        '<section class="pn-cartao"><h2>Aparelho</h2>' + barrasMet(r.grupos.aparelho, 'Ainda sem visitas no período.') + '</section>' +
+        '<section class="pn-cartao"><h2>Cidades <small>(aproximado, pela rede)</small></h2>' + barrasMet(r.grupos.cidade, 'Ainda sem visitas no período.', 10) + '</section>' +
+        '<section class="pn-cartao"><h2>O que procuram na busca do site</h2>' + barrasMet(r.grupos.busca, 'Ninguém usou a busca no período.', 10) + '</section>' +
+        '<section class="pn-cartao"><h2>Páginas mais vistas</h2>' + barrasMet(paginas, 'Ainda sem visitas no período.', 10, function (k) { return nomePagina(k, cat); }) + '</section>' +
+        '<section class="pn-cartao"><h2>Passeios e pontos turísticos</h2>' + barrasMet(pontos.reduce(function (o, x) { if (x.p.pv) o[x.l.nome] = x.p.pv; return o; }, {}), 'Nenhum passeio visto no período.', 10) + '</section>' +
+        '</div>' +
+        '<section class="pn-cartao pn-met-pe"><div><h2>Suas próprias visitas</h2><p>' + (naoConta ? 'Este aparelho <b>não é contado</b> nas métricas.' : 'Este aparelho <b>está sendo contado</b>. Desligue para os números mostrarem só os visitantes.') + ' Faça isso em cada aparelho que você usa: computador e celular. Para o celular, entre no painel por ele.</p></div>' +
+        '<button type="button" class="pn-btn ' + (naoConta ? 'pn-btn-sec' : 'pn-btn-pri') + '" id="pn-nao-contar">' + (naoConta ? 'Voltar a contar este aparelho' : 'Não contar este aparelho') + '</button></section>' +
+        '<p class="pn-nota">Como é contado: uma visita é cada vez que alguém abre o site numa aba; "pessoas" na tabela são visitas diferentes à página da empresa. Nada é guardado sobre quem visitou (sem cookies, sem nome, sem localização exata). Robôs de busca não entram na conta. Pesquisas feitas no Google ficam no Search Console.</p>';
+      main.querySelectorAll('.pn-barra i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
+      main.querySelectorAll('.pn-gr i').forEach(function (i) { i.style.height = Math.max(+i.dataset.h ? 2 : 0, +i.dataset.h) + '%'; });
+      main.querySelectorAll('[data-per]').forEach(function (b) { b.addEventListener('click', function () { perMet = b.dataset.per; main.innerHTML = '<div class="pn-carregando">Carregando…</div>'; telaMetricas(main); }); });
+      main.querySelectorAll('[data-resumo]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var x = lugares[+b.dataset.resumo], txt = textoResumo(x.l.nome, location.origin + x.url, x.p, rotPer);
+          (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { aviso('Relatório copiado. Cole no WhatsApp da empresa.'); }, function () { window.prompt('Copie o relatório:', txt); });
+        });
+      });
+      var bt = main.querySelector('#pn-nao-contar');
+      bt.addEventListener('click', function () {
+        try { if (naoConta) localStorage.removeItem('gm_nao_contar'); else localStorage.setItem('gm_nao_contar', '1'); } catch (e) {}
+        aviso(naoConta ? 'Este aparelho voltou a ser contado.' : 'Pronto: suas visitas deste aparelho não entram mais na conta.');
+        telaMetricas(main);
       });
     }).catch(function () {});
   }
