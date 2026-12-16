@@ -6,6 +6,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import * as PS from './passeios.mjs';
 import * as PZ from './pousadas.mjs';
+import { paginasLegais } from './legais.mjs';
 import { criarFicha, precoItem, COMODIDADES } from './ficha.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -344,7 +345,7 @@ const rodape = () => {
       <nav aria-label="O guia"><p class="rodape-tit">O guia</p><a href="/mapa/">Mapa de Martins</a><a href="/#cadastro">Cadastre seu negócio</a>${SITE.whatsapp_contato ? `<a href="${wa(SITE.whatsapp_contato, `Olá! Vim pelo ${SITE.nome}.`)}" target="_blank" rel="noopener">Fale com a gente</a>` : ''}${SITE.instagram ? `<a href="https://instagram.com/${esc(SITE.instagram.replace('@', ''))}" rel="noopener" target="_blank">Instagram</a>` : ''}</nav>
     </div>
     <div class="rodape-fino">
-      <p>© ${new Date().getFullYear()} ${esc(SITE.nome)}</p>
+      <p>© ${new Date().getFullYear()} ${esc(SITE.nome)} · <a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="/termos/">Termos de uso</a></p>
       ${temExemplo || pontos.some((p) => p.exemplo) ? '<p>Alguns lugares e passeios mostram dados de exemplo (nomes, preços, notas, horários e contatos).</p>' : ''}
       ${SITE.creditos_fotos && SITE.mostrar_exemplos !== false ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
       ${Object.values(IL).length ? `<p>Fotos ilustrativas: ${Object.values(IL).map((f) => esc(f.credito)).join('; ')}.</p>` : ''}
@@ -666,8 +667,13 @@ write('_dados/catalogo.json', JSON.stringify({
   pontos: pontos.map((p) => ({ slug: p.slug, nome: p.nome, exemplo: !!p.exemplo }))
 }));
 write('404.html', layout({ title: `Página não encontrada | ${SITE.nome}`, desc: 'Página não encontrada.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Essa página não existe.</h1><p>O endereço pode ter mudado. Veja todos os lugares na página inicial.</p><a class="btn btn-pri" href="/">Ver todos os lugares</a></main>${rodape()}` }));
+// Sobre, Privacidade e Termos de Uso (links no rodapé)
+const LEG = paginasLegais({ SITE, esc, wa, layout, topo, rodape, comPousadas: lugares.some((l) => l.cat === 'pousada') });
+write('sobre/index.html', LEG.sobre);
+write('privacidade/index.html', LEG.privacidade);
+write('termos/index.html', LEG.termos);
 write('offline.html', layout({ title: `Sem conexão | ${SITE.nome}`, desc: 'Sem conexão.', body: `${topo(true)}<main id="conteudo" class="wrap nao-achou"><h1>Você está sem internet.</h1><p>As páginas que você já abriu continuam disponíveis. Tente de novo quando o sinal voltar.</p><a class="btn btn-pri" href="/">Tentar de novo</a></main>` }));
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /painel/\nDisallow: /_dados/\nDisallow: /api/\nSitemap: ${URL_BASE}/sitemap.xml\n`);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.filter((l) => !l.exemplo).map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/pousadas/</loc></url>\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n${pontos.filter((p) => !p.exemplo).map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n<url><loc>${URL_BASE}/</loc></url>\n${lugares.filter((l) => !l.exemplo).map((l) => `<url><loc>${URL_BASE}/lugar/${l.slug}/</loc></url>`).join('\n')}\n<url><loc>${URL_BASE}/pousadas/</loc></url>\n<url><loc>${URL_BASE}/passeios/</loc></url>\n<url><loc>${URL_BASE}/mapa/</loc></url>\n<url><loc>${URL_BASE}/sobre/</loc></url>\n<url><loc>${URL_BASE}/privacidade/</loc></url>\n<url><loc>${URL_BASE}/termos/</loc></url>\n${pontos.filter((p) => !p.exemplo).map((p) => `<url><loc>${URL_BASE}/passeios/${p.slug}/</loc></url>`).join('\n')}\n</urlset>\n`);
 write('_headers', `/*\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'\n  Permissions-Policy: camera=(), microphone=(), payment=(), usb=()\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=31536000, immutable\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n/painel/*\n  ! Content-Security-Policy\n  ! Permissions-Policy\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n/_dados/*\n  X-Robots-Tag: noindex\n  Cache-Control: no-store\n`);
 console.log('  pronto: dist/');
