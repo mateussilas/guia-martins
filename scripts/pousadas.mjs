@@ -128,7 +128,7 @@ export function paginaPousadas(pousadas, h) {
       ${chipsCom}
       ${pousadas.length ? `<ul class="pz-grade" id="pz-grade">${pousadas.map((l, i) => cartaoPousada(l, i, h)).join('')}</ul>` : h.emBreve({ ic: h.ICON.cama, rot: 'Hospedagens', titulo: 'Pousadas e chalés <em>em breve</em>',
         txt: 'Estamos cadastrando as hospedagens da serra. Logo elas aparecem aqui, com fotos dos quartos, valores das diárias, avaliações e reserva direto pelo WhatsApp.',
-        acoes: `<a class="btn btn-pri btn-grande" href="/passeios/">Ver os passeios ${h.ICON.seta}</a><a class="btn btn-sec btn-grande" href="${h.wa(SITE.whatsapp_contato, `Olá! Quero colocar minha pousada no ${SITE.nome}.`)}" target="_blank" rel="noopener">Tenho uma pousada</a>` })}
+        acoes: `<a class="btn btn-pri btn-grande" href="/passeios/">Ver os passeios ${h.ICON.seta}</a><a class="btn btn-sec btn-grande" href="${h.wa(SITE.whatsapp_contato, `Olá! Quero colocar minha pousada no ${SITE.nome}.`)}" target="_blank" rel="noopener">Tenho uma pousada</a><a class="btn btn-sec btn-grande" href="/exemplo-pousada">Ver como fica a página</a>` })}
       <div class="vazio" id="pz-vazio" hidden></div>
       ${pousadas.length ? `<aside class="pz-dica"><p class="pz-dica-tit">Disponibilidade</p><p>As vagas mudam todos os dias, por isso o guia não mostra quartos livres. Em cada quarto há um botão para consultar a disponibilidade direto com a hospedagem, pelo WhatsApp.</p></aside>` : ''}
     </div>

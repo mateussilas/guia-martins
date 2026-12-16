@@ -135,6 +135,8 @@ for (const f of files) {
 // As páginas deles continuam existindo (sem indexação) só para mostrar a donos de negócio como fica.
 const EXEMPLOS_OCULTOS = SITE.mostrar_exemplos === false ? lugares.filter((l) => l.exemplo) : [];
 for (const l of EXEMPLOS_OCULTOS) lugares.splice(lugares.indexOf(l), 1);
+// página de exemplo de pousada para apresentar o guia a quem tem hospedagem (link curto: /exemplo-pousada)
+const EXEMPLO_POUSADA = [...lugares, ...EXEMPLOS_OCULTOS].find((l) => l.exemplo && l.cat === 'pousada') || null;
 const temExemplo = lugares.some((l) => l.exemplo);
 for (const c of CATS) c.fotoOk = catFoto[c.id] ? await img(catFoto[c.id]) : null;
 const TODOS = { id: 'todos', label: 'Tudo', prato: 'Mesa posta na serra', fotoOk: catFoto.todos ? await img(catFoto.todos) : null };
@@ -562,6 +564,7 @@ function home() {
         <div class="negocio-acoes">
           <a class="btn btn-ouro btn-grande" href="${wa(SITE.whatsapp_contato, `Olá! Quero colocar meu negócio no ${SITE.nome}.`)}" target="_blank" rel="noopener">${ICON.wa}Cadastrar meu negócio</a>
           ${exemploPag ? `<a class="btn btn-linha btn-grande" href="/lugar/${exemploPag.slug}/">Ver uma página de exemplo</a>` : ''}
+          ${EXEMPLO_POUSADA ? `<a class="btn btn-linha btn-grande" href="/exemplo-pousada">Ver exemplo de pousada</a>` : ''}
         </div>
       </div>
     </div>
@@ -655,7 +658,7 @@ write('painel/index.html', `<!doctype html>
 </body>
 </html>
 `);
-write('_redirects', '/admin /painel/ 301\n/admin/ /painel/ 301\n/admin/* /painel/ 301\n/passeios/museu-da-serra/ /passeios/museu-historico-de-martins/ 301\n/passeios/museu-da-serra /passeios/museu-historico-de-martins/ 301\n/passeios/capela-do-alto/ /passeios/ 301\n/passeios/capela-do-alto /passeios/ 301\n/passeios/casarao-do-centro/ /passeios/ 301\n/passeios/casarao-do-centro /passeios/ 301\n/passeios/mirante-da-pedra-grande/ /passeios/ 301\n/passeios/mirante-da-pedra-grande /passeios/ 301\n/passeios/trilha-das-pedras/ /passeios/ 301\n/passeios/trilha-das-pedras /passeios/ 301\n');
+write('_redirects', (EXEMPLO_POUSADA ? `/exemplo-pousada /lugar/${EXEMPLO_POUSADA.slug}/ 302\n/exemplo-pousada/ /lugar/${EXEMPLO_POUSADA.slug}/ 302\n` : '') + '/admin /painel/ 301\n/admin/ /painel/ 301\n/admin/* /painel/ 301\n/passeios/museu-da-serra/ /passeios/museu-historico-de-martins/ 301\n/passeios/museu-da-serra /passeios/museu-historico-de-martins/ 301\n/passeios/capela-do-alto/ /passeios/ 301\n/passeios/capela-do-alto /passeios/ 301\n/passeios/casarao-do-centro/ /passeios/ 301\n/passeios/casarao-do-centro /passeios/ 301\n/passeios/mirante-da-pedra-grande/ /passeios/ 301\n/passeios/mirante-da-pedra-grande /passeios/ 301\n/passeios/trilha-das-pedras/ /passeios/ 301\n/passeios/trilha-das-pedras /passeios/ 301\n');
 // catálogo público resumido, usado pela visão geral do painel
 write('_dados/catalogo.json', JSON.stringify({
   gerado: new Date().toISOString(),
