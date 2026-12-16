@@ -66,7 +66,7 @@ function cartaoPonto(p, i, h) {
     <span class="cartao-corpo">
       <span class="cartao-nome">${h.esc(p.nome)}</span>
       <span class="cartao-meta">${h.esc(p.tipoLabel)}, ${h.esc(p.bairro || 'Martins')}</span>
-      ${ent || p.tempo_visita ? `<span class="cartao-preco">${[ent, p.tempo_visita ? 'visita de ' + h.esc(p.tempo_visita) : ''].filter(Boolean).join(' · ')}</span>` : ''}
+      ${ent || p.tempo_visita ? `<span class="cartao-preco">${[ent, p.tempo_visita ? 'visita de ' + h.esc(p.tempo_visita.charAt(0).toLowerCase() + p.tempo_visita.slice(1)) : ''].filter(Boolean).join(' · ')}</span>` : ''}
     </span>
   </a>
 </li>`;
@@ -247,9 +247,10 @@ export function paginaMapa(lugares, pontos, h) {
   });
 }
 
-export const abasCelular = (ativa, ICON) => `<nav class="abas" aria-label="Seções">
+// a aba Pousadas só aparece quando já houver pousada cadastrada
+export const abasCelular = (ativa, ICON, comPousadas = true) => `<nav class="abas${comPousadas ? '' : ' abas-3'}" aria-label="Seções">
   <a href="/" ${ativa === 'inicio' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
-  <a href="/pousadas/" ${ativa === 'pousadas' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10" r="1.8"/></svg><span>Pousadas</span></a>
+  ${comPousadas ? `<a href="/pousadas/" ${ativa === 'pousadas' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10" r="1.8"/></svg><span>Pousadas</span></a>` : ''}
   <a href="/passeios/" ${ativa === 'passeios' ? 'aria-current="page"' : ''}>${iconeTipo('museu')}<span>Passeios</span></a>
   <a href="/mapa/" ${ativa === 'mapa' ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Mapa</span></a>
 </nav>`;

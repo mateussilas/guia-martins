@@ -153,10 +153,17 @@ const FAQ = [
   ['Qual a melhor época para visitar Martins?', 'De junho a agosto, quando faz mais frio e venta mais. Nesse período costuma acontecer o Festival Gastronômico e Cultural de Martins, geralmente em julho. Se for nessa época, reserve a hospedagem com antecedência.'],
   ['O que fazer em Martins?', 'Caminhar pelo centro histórico, com a <a href="/passeios/igreja-matriz-de-nossa-senhora-da-conceicao/">Igreja Matriz</a>, o <a href="/passeios/museu-historico-de-martins/">Museu Histórico</a> e a <a href="/passeios/casa-amarela/">Casa Amarela</a>; entrar na <a href="/passeios/casa-de-pedra/">Casa de Pedra</a>, uma caverna de mármore; fazer a <a href="/passeios/trilha-da-cachoeira-da-umarizeira/">trilha da Cachoeira da Umarizeira</a>; ver o <a href="/passeios/por-do-sol-do-diadema/">pôr do sol no Diadema</a>; conhecer o <a href="/passeios/memorial-manoel-lino-de-paiva/">Memorial Manoel Lino de Paiva</a> e aproveitar a comida da serra. Veja todos em <a href="/passeios/">Passeios</a>, com horário, entrada e rota.'],
   ['Martins tem cachoeira?', 'Tem. A <a href="/passeios/trilha-da-cachoeira-da-umarizeira/">Cachoeira da Umarizeira</a> fica no fim de uma trilha de cerca de 3 km pela mata da serra, com poços naturais e vista para o vale.'],
-  ['Onde comer e onde ficar em Martins?', !lugares.length ? 'Os restaurantes, cafés e pousadas de Martins estão chegando ao guia. Em breve você encontra aqui cardápio com preços, fotos dos quartos, avaliações e contato direto pelo WhatsApp. Enquanto isso, veja os <a href="/passeios/">passeios</a> e o <a href="/mapa/">mapa</a>.' : 'Aqui no guia você encontra <a href="/#lugares">restaurantes, cafés e bares</a> com cardápio e preços, e <a href="/pousadas/">pousadas</a> com fotos dos quartos e contato direto pelo WhatsApp. Tudo também aparece no <a href="/mapa/">mapa</a>.'],
+  ['Onde comer e onde ficar em Martins?', respostaComerFicar()],
   ['Como colocar meu negócio no Guia Martins?', 'Fale com a gente pelo botão <a href="#cadastro">Cadastrar meu negócio</a>, aqui embaixo. Restaurantes, cafés, pousadas e passeios de Martins ganham uma página com fotos, cardápio, localização e contato.']
 ];
 const semTags = (h) => h.replace(/<[^>]+>/g, '');
+// responde só com o que já existe no guia (sem prometer o que ainda não foi cadastrado)
+function respostaComerFicar() {
+  const nComer = lugares.filter((l) => l.cat !== 'pousada').length, nFicar = lugares.filter((l) => l.cat === 'pousada').length;
+  const comer = nComer ? `Para comer, o guia mostra ${nComer === 1 ? 'o lugar já cadastrado' : `os ${nComer} lugares cadastrados`} com cardápio, preços, horário e contato direto pelo WhatsApp: veja em <a href="/#lugares">Estabelecimentos</a>.` : 'Os restaurantes e cafés de Martins estão chegando ao guia.';
+  const ficar = nFicar ? ` Para dormir, veja as <a href="/pousadas/">pousadas</a>, com fotos dos quartos e contato direto.` : ' As pousadas estão sendo cadastradas e aparecem aqui em breve.';
+  return comer + ficar + ' Tudo também aparece no <a href="/mapa/">mapa</a>.';
+}
 // Bloco "em breve" para seções ainda sem estabelecimentos reais
 function emBreve({ ic = '', rot, titulo, txt, acoes = '', id = '' }) {
   return `<div class="em-breve">
@@ -318,7 +325,7 @@ const topo = (voltar = false, ativa = 'inicio', voltarHref = '/', sobre = false)
   <div class="menu-cats">${CATS.map((c) => c.id === 'pousada' ? `<a href="/pousadas/">${esc(NOME_CAT[c.id])}</a>` : `<a href="/?cat=${c.id}#lugares" data-filtro="${c.id}">${esc(NOME_CAT[c.id])}</a>`).join('')}${pontos.some((p) => p.tp === 'mirante') ? '<a href="/passeios/?tipo=mirante">Mirantes</a>' : ''}</div>
   <a class="btn btn-ouro btn-grande menu-cta" href="/#cadastro">Cadastrar meu estabelecimento</a>
 </dialog>
-${PS.abasCelular(ativa, ICON)}`;
+${PS.abasCelular(ativa, ICON, lugares.some((l) => l.cat === 'pousada'))}`;
 
 const rodape = () => {
   const tiposP = PS.TIPOS.filter((t) => pontos.some((p) => p.tp === t.id)).slice(0, 4);
@@ -337,7 +344,7 @@ const rodape = () => {
     <div class="rodape-fino">
       <p>© ${new Date().getFullYear()} ${esc(SITE.nome)}</p>
       ${temExemplo || pontos.some((p) => p.exemplo) ? '<p>Alguns lugares e passeios mostram dados de exemplo (nomes, preços, notas, horários e contatos).</p>' : ''}
-      ${SITE.creditos_fotos ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
+      ${SITE.creditos_fotos && SITE.mostrar_exemplos !== false ? `<p>${esc(SITE.creditos_fotos)}</p>` : ''}
       ${Object.values(IL).length ? `<p>Fotos ilustrativas: ${Object.values(IL).map((f) => esc(f.credito)).join('; ')}.</p>` : ''}
       ${Object.keys(ILUSTRA).length ? '<p>Lugares sem foto própria mostram imagens ilustrativas da categoria, marcadas como tal.</p>' : ''}
       <p>Mapas © colaboradores do OpenStreetMap.</p>
@@ -378,8 +385,15 @@ function home() {
     h: l.horarios, h24: !!l.aberto_24h, url: `/lugar/${l.slug}/`,
     busca: [l.nome, l.catLabel, l.bairro, l.descricao, ...l.cardapio.flatMap((s) => [s.secao, ...s.itens.map((i) => i.nome)])].join(' ')
   }));
-  const catsJson = CATS.map((c) => ({ id: c.id, prato: c.prato, frase: c.frase }));
+  const catsJson = CATS.map((c) => ({ id: c.id, prato: c.prato, frase: c.frase, nome: NOME_CAT[c.id] }));
   const nCat = (id) => lugares.filter((l) => l.cat === id).length;
+  // a busca da página inicial também encontra os passeios
+  const pontosBusca = pontos.map((p) => ({ nome: p.nome, url: `/passeios/${p.slug}/`, tipo: p.tipoLabel, busca: [p.nome, p.tipoLabel, p.bairro, p.resumo].join(' ') }));
+  // "Mais buscados": só termos que encontram alguma coisa no guia
+  const normB = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const textoGuia = normB([...dados.map((d) => d.busca), ...pontosBusca.map((p) => p.busca)].join(' '));
+  const sugestoes = ['Carne de sol', 'Pizza', 'Hambúrguer', 'X-Tudo', 'Tapioca', 'Café', 'Igreja', 'Museu', 'Caverna', 'Trilha']
+    .filter((t) => textoGuia.includes(normB(t))).slice(0, 3);
 
   // chips de filtro
   // só categorias com algum lugar (sem chip "0")
@@ -410,7 +424,7 @@ function home() {
           <span class="ed-tipo">${esc(p.tipoLabel)}</span>
           <span class="cartao-nome ed-nome">${esc(p.nome)}</span>
           ${i === 0 && p.resumo ? `<span class="ed-resumo">${esc(p.resumo)}</span>` : ''}
-          <span class="ed-meta">${[ent, p.tempo_visita ? 'visita de ' + esc(p.tempo_visita) : ''].filter(Boolean).join(' · ')}</span>
+          <span class="ed-meta">${[ent, p.tempo_visita ? 'visita de ' + esc(p.tempo_visita.charAt(0).toLowerCase() + p.tempo_visita.slice(1)) : ''].filter(Boolean).join(' · ')}</span>
         </span>
       </a>
     </li>`;
@@ -438,11 +452,11 @@ function home() {
       ${lugares.length ? `      <form class="busca-serra" role="search" action="/" method="get">
         <label class="sr" for="q">Buscar prato, lugar ou bairro</label>
         ${ICON.busca}
-        <input id="q" type="search" name="q" autocomplete="off" placeholder="Carne de sol, pizza, pousada…" enterkeyhint="search">
+        <input id="q" type="search" name="q" autocomplete="off" placeholder="Comida, passeio, lugar…" enterkeyhint="search">
         <button class="busca-btn" type="submit" aria-label="Buscar"><span>Buscar</span>${ICON.seta}</button>
       </form>
-      <div class="sugestoes"><span>Mais buscados</span><button type="button" data-sugestao="Carne de sol">Carne de sol</button><button type="button" data-sugestao="Pizza">Pizza</button><button type="button" data-sugestao="Tapioca">Tapioca</button>${pontos.some((p) => p.tp === 'mirante') ? '<a href="/passeios/?tipo=mirante">Mirantes</a>' : ''}</div>
-      <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} para comer, beber e ficar na serra.</span></p>` : `<div class="hero-acoes"><a class="btn btn-ouro btn-grande" href="/passeios/">Ver os passeios ${ICON.seta}</a><a class="btn btn-linha btn-grande" href="/mapa/">Abrir o mapa</a></div>`}
+      <div class="sugestoes"><span>Mais buscados</span>${sugestoes.map((t) => `<button type="button" data-sugestao="${esc(t)}">${esc(t)}</button>`).join('')}${pontos.some((p) => p.tp === 'mirante') ? '<a href="/passeios/?tipo=mirante">Mirantes</a>' : ''}</div>
+      <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} ${lugares.some((l) => l.cat === 'pousada') ? 'para comer, beber e ficar na serra' : 'para comer e beber na serra'}.</span></p>` : `<div class="hero-acoes"><a class="btn btn-ouro btn-grande" href="/passeios/">Ver os passeios ${ICON.seta}</a><a class="btn btn-linha btn-grande" href="/mapa/">Abrir o mapa</a></div>`}
     </div>
   </section>
 
@@ -460,7 +474,7 @@ function home() {
     <div class="wrap">
       <div class="cabeca cabeca-linha">
         <div>
-          <p class="sobretitulo">Onde comer e ficar</p>
+          <p class="sobretitulo">${lugares.some((l) => l.cat === 'pousada') ? 'Onde comer e ficar' : 'Onde comer'}</p>
           <h2 id="titulo-lugares">Estabelecimentos <span class="contagem" id="contagem">${lugares.length}</span></h2>
         </div>
         <div class="controles">
@@ -554,7 +568,7 @@ function home() {
   </section>
 </main>
 ${rodape()}
-<script id="dados" type="application/json">${JSON.stringify({ lugares: dados, cats: catsJson }).replace(/</g, '\\u003c')}</script>`;
+<script id="dados" type="application/json">${JSON.stringify({ lugares: dados, cats: catsJson, pontos: pontosBusca, cadastro: SITE.whatsapp_contato ? wa(SITE.whatsapp_contato, `Olá! Quero colocar meu negócio no ${SITE.nome}.`) : '' }).replace(/</g, '\\u003c')}</script>`;
 
   const jsonld = JSON.stringify([
     { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.nome, alternateName: ['Guia de Martins', 'Guia Martins RN'], url: URL_BASE + '/', inLanguage: 'pt-BR' },

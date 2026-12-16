@@ -81,7 +81,12 @@ export function criarFicha(H) {
         </button>
       </div>`;
   const livro = (F) => {
-    const fim = F.hor.filter((h) => h.txt !== 'Fechado').slice(0, 4).map((h) => `<li><span>${esc(h.dia)}</span><span>${esc(h.txt)}</span></li>`).join('');
+    // dias com o mesmo horário ficam juntos (ex.: "Ter, Qua, Qui, Sáb e Dom"), para nenhum dia sumir
+    const grupos = [];
+    F.hor.filter((h) => h.txt !== 'Fechado').forEach((h) => { const g = grupos.find((x) => x.txt === h.txt); if (g) g.dias.push(h.dia); else grupos.push({ txt: h.txt, dias: [h.dia] }); });
+    const curto = (d) => d.length > 4 ? d.slice(0, 3) : d;
+    const juntar = (ds) => ds.length === 1 ? ds[0] : ds.map(curto).slice(0, -1).join(', ') + ' e ' + curto(ds[ds.length - 1]);
+    const fim = grupos.slice(0, 4).map((g) => `<li><span>${esc(juntar(g.dias))}</span><span>${esc(g.txt)}</span></li>`).join('');
     return `<dialog class="cardapio-livro" id="cardapio-livro" aria-label="${F.hosp ? 'Diárias' : 'Cardápio'} de ${esc(F.nome)}">
   <div class="cl-topo">
     <p class="cl-titulo"><b>${esc(F.nome)}</b><span>${F.hosp ? 'Diárias' : 'Cardápio'}</span></p>

@@ -115,7 +115,7 @@ export function paginaPousadas(pousadas, h) {
     <div class="wrap">
       <p class="hero-local">${esc(SITE.cidade)}</p>
       <h1>Onde ficar <em>na serra</em></h1>
-      <p class="hero-linha">Pousadas, chalés e hospedagens de Martins, com fotos dos quartos, valores, endereço e contato direto.</p>
+      <p class="hero-linha">${pousadas.length ? "Pousadas, chalés e hospedagens de Martins, com fotos dos quartos, valores, endereço e contato direto." : "As pousadas e chalés de Martins estão chegando ao guia."}</p>
     </div>
   </section>
   <section class="lugares" aria-label="Hospedagens">
