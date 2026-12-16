@@ -335,8 +335,8 @@
         '<section class="pn-kpis" aria-label="Visitas">' +
         kpi('Visitas', fmtN(r.visita), esc(variacao(r.visita, r.ant.visita))) +
         kpi('Páginas vistas', fmtN(r.pv), esc(variacao(r.pv, r.ant.pv))) +
-        kpi('Cliques no WhatsApp', fmtN(c.whatsapp), 'dos estabelecimentos · ' + esc(variacao(c.whatsapp || 0, a.whatsapp || 0))) +
-        kpi('Pediram o caminho', fmtN(rota(c)), '"Como chegar" · ' + esc(variacao(rota(c), rota(a)))) +
+        kpi('Cliques no WhatsApp', fmtN(c.whatsapp), ['dos estabelecimentos', variacao(c.whatsapp || 0, a.whatsapp || 0)].filter(Boolean).map(esc).join(' · ')) +
+        kpi('Pediram o caminho', fmtN(rota(c)), ['"Como chegar"', variacao(rota(c), rota(a))].filter(Boolean).map(esc).join(' · ')) +
         '</section><section class="pn-kpis" aria-label="Outras ações">' +
         kpi('Ligações', fmtN(c.ligar), 'toques no telefone') +
         kpi('Cardápios abertos', fmtN(c.cardapio), 'vezes que abriram o livro') +
