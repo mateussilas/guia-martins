@@ -10,6 +10,14 @@
     {
       "imagem": "/fotos/igreja-matriz-martins.jpg",
       "legenda": "Fachada da Igreja Matriz de Nossa Senhora da Conceição"
+    },
+    {
+      "imagem": "/fotos/fotos-igreja-matriz-guia-martins/igreja-matriz-altar-mor.jpg",
+      "legenda": "Altar-mor iluminado, com a imagem de Nossa Senhora da Conceição ao centro"
+    },
+    {
+      "imagem": "/fotos/fotos-igreja-matriz-guia-martins/igreja-matriz-nave-altares.jpg",
+      "legenda": "Interior da igreja: o altar-mor ao fundo e os altares laterais"
     }
   ],
   "entrada_gratuita": true,
