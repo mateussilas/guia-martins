@@ -180,8 +180,8 @@
         '<section class="pn-cartao"><h2>Atividade recente</h2>' +
         (d.atividade && d.atividade.length ? '<ul class="pn-ativ">' + d.atividade.map(function (r) { return '<li><span>' + esc(ACOES[r.acao] || r.acao) + (r.alvo ? ' <small>' + esc(r.alvo) + '</small>' : '') + '</span><time>' + esc(data(r.quando)) + '</time></li>'; }).join('') + '</ul><a class="pn-link-mais" href="#/atividades">Ver todo o registro</a>' : '<p class="pn-vazio">Nada registrado ainda.</p>') +
         '</section></div>' +
-        '<section class="pn-cartao pn-cartao-verde"><div><h2>Conteúdo do site</h2><p>Lugares, fotos, cardápios, preços e passeios continuam sendo editados no Pages CMS. Cada alteração salva publica o site em cerca de 1 minuto.</p></div>' +
-        '<a class="pn-btn pn-btn-ouro" href="https://app.pagescms.org/mateussilas/guia-martins/main" target="_blank" rel="noopener">Abrir o Pages CMS</a></section>' +
+        '<section class="pn-cartao pn-cartao-verde"><div><h2>Conteúdo do site</h2><p>Lugares, fotos, cardápios, preços e passeios continuam sendo editados no Pages CMS. Cada alteração salva publica o site em cerca de 1 minuto. Lá, entre com o GitHub e abra o projeto <b>guia-martins</b>.</p></div>' +
+        '<a class="pn-btn pn-btn-ouro" href="https://app.pagescms.org/" target="_blank" rel="noopener">Abrir o Pages CMS</a></section>' +
         '';
       main.querySelectorAll('.pn-barra i').forEach(function (i) { i.style.width = i.dataset.w + '%'; });
     }).catch(function () {});
