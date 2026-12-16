@@ -46,10 +46,39 @@
     var naCat = dados.lugares.filter(function (l) { return estado.cat === 'todos' || l.cat === estado.cat; });
     var n = naCat.length, o = naCat.filter(function (l) { return l._st && l._st.aberto; }).length;
     var ab = o === 0 ? 'Nenhum aberto agora.' : (o === 1 ? '1 aberto agora.' : o + ' abertos agora.');
-    if (estado.cat === 'todos') return n + ' lugares para comer, beber e ficar na serra. ' + ab;
+    if (estado.cat === 'todos') return n + (n === 1 ? ' lugar' : ' lugares') + (dados.lugares.some(function (l) { return l.cat === 'pousada'; }) ? ' para comer, beber e ficar na serra. ' : ' para comer e beber na serra. ') + ab;
     var c = CAT[estado.cat];
     if (estado.cat === 'pousada') return n + (n === 1 ? ' lugar oferece ' : ' lugares oferecem ') + c.frase + ' em Martins.';
     return n + (n === 1 ? ' lugar serve ' : ' lugares servem ') + c.frase + '. ' + ab;
+  }
+
+  // a busca também procura nos passeios; categoria vazia vira convite para quem tem negócio
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  (dados.pontos || []).forEach(function (p) { p._busca = norm(p.busca); });
+  function buscaPasseios(termo) {
+    var t = norm(termo);
+    return t.length < 2 ? [] : (dados.pontos || []).filter(function (p) { return p._busca.indexOf(t) >= 0; });
+  }
+  function mensagemVazia(termo, nPasseios) {
+    var nCat = dados.lugares.filter(function (l) { return l.cat === estado.cat; }).length;
+    if (termo) return '<p>Nenhum lugar para comer ou ficar com “<b>' + esc(termo) + '</b>”.</p>' +
+      (nPasseios ? '<p>Mas encontramos ' + (nPasseios === 1 ? '1 passeio' : nPasseios + ' passeios') + ' logo abaixo.</p>' : '<p>Tente outra palavra ou veja os passeios da cidade.</p>') +
+      '<div class="vazio-acoes"><button type="button" class="btn btn-pri" id="limpar">Ver todos os lugares</button>' + (nPasseios ? '' : '<a class="btn btn-sec" href="/passeios/">Ver os passeios</a>') + '</div>';
+    if (estado.cat !== 'todos' && !nCat && CAT[estado.cat]) {
+      var nome = (CAT[estado.cat].nome || 'lugares deste tipo').toLowerCase();
+      return '<p class="vazio-tit">Ainda não há ' + esc(nome) + ' no guia.</p><p>Tem um negócio assim em Martins? Apareça aqui para quem visita a cidade.</p>' +
+        '<div class="vazio-acoes">' + (dados.cadastro ? '<a class="btn btn-ouro" href="' + esc(dados.cadastro) + '" target="_blank" rel="noopener">Quero aparecer no guia</a>' : '') + '<button type="button" class="btn btn-sec" id="limpar">Ver o que já tem</button></div>';
+    }
+    return '<p>Nenhum lugar com esses filtros.</p><button type="button" class="btn btn-pri" id="limpar">Ver todos os lugares</button>';
+  }
+  var caixaPasseios = null;
+  function mostrarPasseios(termo, achados) {
+    if (!caixaPasseios) { caixaPasseios = document.createElement('div'); caixaPasseios.className = 'achados'; caixaPasseios.setAttribute('aria-live', 'polite'); vazio.parentNode.insertBefore(caixaPasseios, vazio.nextSibling); }
+    caixaPasseios.hidden = !achados.length;
+    if (!achados.length) { caixaPasseios.innerHTML = ''; return; }
+    caixaPasseios.innerHTML = '<p class="achados-tit">Passeios com “' + esc(termo) + '”</p><ul>' + achados.map(function (p) {
+      return '<li><a href="' + esc(p.url) + '"><b>' + esc(p.nome) + '</b><span>' + esc(p.tipo || 'Passeio') + '</span></a></li>';
+    }).join('') + '</ul>';
   }
 
   var mapa = null, marcadores = {};
@@ -58,11 +87,15 @@
     vis.forEach(function (l) { set[l.slug] = 1; });
     itens.forEach(function (li) { li.hidden = !set[li.dataset.slug]; });
     contagem.textContent = vis.length;
-    if (!vis.length && !vazio.firstChild) vazio.innerHTML = '<p>Nenhum lugar com esses filtros.</p><button type="button" class="btn btn-pri" id="limpar">Ver todos os lugares</button>';
+    var termo = estado.q.trim(), achados = buscaPasseios(termo);
+    if (!vis.length) vazio.innerHTML = mensagemVazia(termo, achados.length);
     vazio.hidden = vis.length > 0;
+    mostrarPasseios(termo, achados);
     grade.hidden = estado.modo !== 'lista' || vis.length === 0;
     mapaEl.hidden = estado.modo !== 'mapa' || vis.length === 0;
     if (linha) linha.textContent = frase();
+    var vivo = document.querySelector('.ponto-vivo');
+    if (vivo) vivo.classList.toggle('desligado', !dados.lugares.some(function (l) { return (estado.cat === 'todos' || l.cat === estado.cat) && l._st && l._st.aberto; }));
     botoes.forEach(function (b) { var on = b.dataset.cat === estado.cat; b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on); });
     if (trocouCat) {
       var ai = ordem.indexOf(estado.cat);

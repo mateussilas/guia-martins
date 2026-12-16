@@ -1,6 +1,7 @@
 // Service worker: deixa o site abrir rápido e funcionar sem sinal nas páginas já visitadas.
 const VERSAO = 'gm-__VERSAO__';
-const BASE = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon-192.png'];
+// o Cloudflare Pages serve /offline.html como /offline (com redirecionamento), então guardamos /offline
+const BASE = ['/', '/offline', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -17,8 +18,8 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/painel') || url.pathname.startsWith('/_dados/') || url.pathname.startsWith('/admin')) return;
   if (req.mode === 'navigate') {
     // páginas: rede primeiro, cópia guardada se não houver sinal
-    e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(req, c)); return r; })
-      .catch(() => caches.match(req).then((r) => r || caches.match('/offline.html'))));
+    e.respondWith(fetch(req).then((r) => { if (r.ok && !r.redirected) { const c = r.clone(); caches.open(VERSAO).then((k) => k.put(req, c)); } return r; })
+      .catch(() => caches.match(req).then((r) => r || caches.match('/offline'))));
     return;
   }
   // arquivos: cópia guardada primeiro

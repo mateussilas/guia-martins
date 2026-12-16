@@ -81,7 +81,7 @@
   sec.querySelector('[data-avaliar]').addEventListener('click', function () { msg.textContent = ''; dlg.showModal(); });
   dlg.querySelectorAll('[data-fechar]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
   form.querySelectorAll('input[name=nota]').forEach(function (r) {
-    r.addEventListener('change', function () { rot.textContent = rotulos[+r.value]; });
+    r.addEventListener('change', function () { rot.textContent = rotulos[+r.value]; if (msg.textContent === 'Escolha de 1 a 5 estrelas.') msg.textContent = ''; });
   });
   form.addEventListener('submit', function (e) {
     e.preventDefault();

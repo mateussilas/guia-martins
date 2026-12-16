@@ -457,3 +457,27 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 @media (max-width:520px){.em-breve{padding:36px 20px 28px}.em-breve-acoes .btn{flex:1 1 100%}}
 .hero-acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 @media (max-width:520px){.hero-acoes .btn{flex:1 1 100%}}
+/* busca: mensagens e passeios encontrados */
+.vazio-tit{font-weight:600;color:var(--ink,inherit)}
+.vazio-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.achados{margin-top:18px;padding:18px;border:1px solid var(--ln);border-radius:var(--r-l);background:var(--sf,transparent)}
+.achados-tit{margin:0 0 10px;font-weight:600;font-size:16px}
+.achados ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.achados a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:12px 14px;min-height:48px;border-radius:12px;background:var(--sf2,rgba(0,0,0,.04));text-decoration:none;color:inherit}
+.achados a b{font-weight:600}
+.achados a span{font-size:14px;color:var(--mut)}
+.achados a:hover{outline:2px solid var(--ouro,#C5A66B)}
+.ponto-vivo.desligado{background:#B9B3A6}.ponto-vivo.desligado::after{display:none}
+/* telas estreitas ou letra do celular aumentada: nada passa da largura da tela */
+@media (max-width:340px){
+  .topo-in{gap:6px}
+  .marca{gap:6px;min-width:0}
+  .marca svg,.marca img{flex:none}
+  .cabeca h2{font-size:30px}
+  .cabeca-linha>*{min-width:0;max-width:100%}
+  .lugares .cabeca h2{flex-wrap:wrap;gap:8px}
+}
+/* rótulos em maiúsculas um pouco maiores, para quem enxerga mal de perto */
+.sobretitulo,.rodape-tit,.menu-rot{font-size:13px}
+.cartao-cat,.ed-tipo{font-size:12.5px}
+.abas a{font-size:12.5px}

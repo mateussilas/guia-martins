@@ -69,6 +69,7 @@
       if (pg) paginas.push(pg);
       pg = pagina('conteudo');
       pg.dataset.secao = sec;
+      pg.dataset.secoes = cont ? sec : '';
       medidor.appendChild(pg);
       if (cont) corpo(pg).appendChild(titulo(sec, true));
     }
@@ -95,7 +96,7 @@
             if (!cabe(pg)) pg.classList.add('rola'); // item maior que a página: rola só dentro dela
           } else pg.classList.add('rola');
         }
-        if (k === 0 && !registrado) { inicio[si] = pg; registrado = true; }
+        if (k === 0 && !registrado) { inicio[si] = pg; registrado = true; var ls = pg.dataset.secoes ? pg.dataset.secoes.split('|') : []; if (ls.indexOf(nomeSec) < 0) ls.push(nomeSec); pg.dataset.secoes = ls.join('|'); }
       });
       if (!itens.length) inicio[si] = pg;
     });
@@ -161,7 +162,7 @@
     if (prim.classList.contains('cl-capa')) txt = 'Capa';
     else if (prim.classList.contains('cl-sumario')) txt = 'Índice' + (idx.length > 1 && p.dataset.secao ? ' · ' + p.dataset.secao : '');
     else if (p.classList.contains('cl-fim') && idx.length === 1) txt = 'Última página';
-    else txt = (prim.dataset.secao || '') + ' · ' + (idx.length > 1 ? 'páginas ' + idx[0] + ' e ' + idx[1] : 'página ' + idx[0]) + ' de ' + (paginas.length - 1);
+    else txt = (prim.dataset.secoes ? prim.dataset.secoes.split('|').join(', ').replace(/, ([^,]*)$/, ' e $1') : (prim.dataset.secao || '')) + ' · ' + (idx.length > 1 ? 'páginas ' + idx[0] + ' e ' + idx[1] : 'página ' + idx[0]) + ' de ' + (paginas.length - 1);
     pos.textContent = txt;
     btAnt.disabled = v === 0;
     btProx.disabled = v === vistas.length - 1;

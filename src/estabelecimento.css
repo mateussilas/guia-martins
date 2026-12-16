@@ -333,3 +333,12 @@ html.cl-aberto{overflow:hidden}
 .qt-btn{min-height:48px}
 @media (max-width:479px){.qt-btn{flex:1 1 100%;justify-content:center}}
 .est-conferir{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--sf2,rgba(0,0,0,.05));font-size:15px;line-height:1.5;color:var(--ink)}
+@media (max-width:340px){
+  .est-cartao{padding:16px;min-width:0}
+  .est-cartao .horarios div{padding:8px 10px;gap:8px}
+  .est-cartao h3{font-size:20px}
+}
+.est-cartao{min-width:0}
+.est-contatos li>span{min-width:0}.est-contatos a{overflow-wrap:anywhere}
+.est-rot{font-size:13px}
+.est-fatos dt,.est-contatos small{font-size:13.5px}

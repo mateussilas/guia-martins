@@ -122,3 +122,4 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .rota-acoes .rota-nav{grid-column:1/-1;min-height:52px;font-size:16px}
 .rota-msg~.rota-acoes .btn{grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){.rota-msg.carregando i{animation:none}}
+.abas.abas-3{grid-template-columns:repeat(3,minmax(0,1fr))}
