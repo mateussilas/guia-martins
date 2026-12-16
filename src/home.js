@@ -114,7 +114,8 @@
   }
 
   botoes.forEach(function (b) { b.addEventListener('click', function () { estado.cat = b.dataset.cat; atualizar(true); }); });
-  q.addEventListener('input', function () { estado.q = q.value; atualizar(false); });
+  var tBusca;
+  q.addEventListener('input', function () { estado.q = q.value; atualizar(false); clearTimeout(tBusca); tBusca = setTimeout(function () { if (window.GM && GM.busca) GM.busca(q.value); }, 2500); });
   chave.addEventListener('click', function () { estado.abertos = !estado.abertos; chave.setAttribute('aria-checked', estado.abertos); atualizar(false); });
   document.querySelectorAll('[data-modo]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -142,10 +143,10 @@
   });
   // busca: sugestões e envio
   document.querySelectorAll('[data-sugestao]').forEach(function (b) {
-    b.addEventListener('click', function () { q.value = b.dataset.sugestao; estado.q = q.value; estado.cat = 'todos'; atualizar(true); irParaLista(); });
+    b.addEventListener('click', function () { if (window.GM && GM.busca) GM.busca(b.dataset.sugestao); q.value = b.dataset.sugestao; estado.q = q.value; estado.cat = 'todos'; atualizar(true); irParaLista(); });
   });
   var form = q.form;
-  if (form) form.addEventListener('submit', function (e) { e.preventDefault(); estado.q = q.value; atualizar(false); q.blur(); irParaLista(); });
+  if (form) form.addEventListener('submit', function (e) { e.preventDefault(); estado.q = q.value; atualizar(false); if (window.GM && GM.busca) GM.busca(q.value); q.blur(); irParaLista(); });
 
   // prévia do mapa: carrega só quando aparece na tela
   previaMapa();

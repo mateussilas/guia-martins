@@ -50,7 +50,7 @@
     card.hidden = false;
     card.querySelector('.mapa-card-x').addEventListener('click', fecharCard);
     var br = card.querySelector('[data-rota]');
-    if (br) br.addEventListener('click', function () { iniciarRota(p, 'carro'); });
+    if (br) br.addEventListener('click', function () { if (window.GM && GM.m) GM.m('rota', p.url); iniciarRota(p, 'carro'); });
     (br || card.querySelector('.btn-pri')).focus({ preventScroll: true });
   }
 

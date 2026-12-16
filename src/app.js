@@ -203,3 +203,54 @@
     };
   };
 })();
+
+// Métricas: só somas por dia (visitas, páginas vistas, cliques). Sem cookies, sem guardar quem é a pessoa.
+// No painel dá para marcar "não contar as minhas visitas" neste aparelho.
+(function () {
+  window.GM = window.GM || {};
+  window.GM.m = function () {};
+  var nao = false;
+  try { nao = localStorage.getItem('gm_nao_contar') === '1'; } catch (e) {}
+  if (nao || navigator.webdriver || (location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
+  var pag = location.pathname;
+  function enviar(d) {
+    var s = JSON.stringify(d);
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/m', s)) return; } catch (e) {}
+    try { fetch('/api/m', { method: 'POST', body: s, keepalive: true, credentials: 'omit' }).catch(function () {}); } catch (e) {}
+  }
+  // visita nova = primeira página aberta nesta aba; "u" = primeira vez nesta página durante a visita
+  var nova = false, unica = false;
+  try {
+    if (!sessionStorage.getItem('gm_v')) { sessionStorage.setItem('gm_v', '1'); nova = true; }
+    var vistas = (sessionStorage.getItem('gm_p') || '').split('|');
+    if (vistas.indexOf(pag) < 0) { unica = true; vistas.push(pag); sessionStorage.setItem('gm_p', vistas.slice(-60).join('|')); }
+  } catch (e) { nova = true; unica = true; }
+  var ref = '';
+  try { if (document.referrer) { var r = new URL(document.referrer); if (r.host !== location.host) ref = r.hostname; } } catch (e) {}
+  var q = new URLSearchParams(location.search);
+  enviar({ t: 'pv', p: pag, n: nova ? 1 : 0, u: unica ? 1 : 0, r: ref, s: q.get('utm_source') || q.get('origem') || '' });
+
+  window.GM.m = function (acao, alvo) { enviar({ t: 'c', p: pag, a: acao, x: alvo || '' }); };
+  var ultimaBusca = '';
+  window.GM.busca = function (termo) {
+    termo = String(termo || '').trim().toLowerCase();
+    if (termo.length < 2 || termo === ultimaBusca) return;
+    ultimaBusca = termo; enviar({ t: 'b', p: pag, q: termo.slice(0, 40) });
+  };
+
+  var CONTATO = /wa\.me\/5584921873347/;
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('a[href], [data-compartilhar], [data-copiar]');
+    if (!el) return;
+    if (el.hasAttribute('data-compartilhar')) return window.GM.m('compartilhar');
+    if (el.hasAttribute('data-copiar')) return window.GM.m('copiar_endereco');
+    var h = el.getAttribute('href') || '';
+    if (CONTATO.test(h)) return window.GM.m('contato_guia');
+    if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(h)) return window.GM.m('whatsapp');
+    if (/^tel:/.test(h)) return window.GM.m('ligar');
+    if (/instagram\.com/.test(h)) return window.GM.m('instagram');
+    if (/^\/mapa\/\?destino=/.test(h)) return window.GM.m('rota', decodeURIComponent(h.split('destino=')[1] || ''));
+    if (/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|maps\.google/.test(h)) return window.GM.m('rota_google');
+    if (/^https?:\/\//.test(h)) { try { if (new URL(h).host !== location.host) window.GM.m('site_externo'); } catch (er) {} }
+  }, true);
+})();

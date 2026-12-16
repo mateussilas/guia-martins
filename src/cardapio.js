@@ -175,6 +175,7 @@
     if (e) e.preventDefault();
     if (dlg.open) return;
     dlg.showModal();
+    if (window.GM && GM.m) GM.m('cardapio');
     document.documentElement.classList.add('cl-aberto');
     try { history.pushState({ cardapio: 1 }, ''); historico = true; } catch (er) { historico = false; }
     var vai = function () { medida = ''; montar(); mostrar(0, 0); };
