@@ -119,6 +119,7 @@
       var c = corpo(sumario);
       c.innerHTML = '<p class="cl-sum-tit">Índice</p><span class="cl-orn" aria-hidden="true"><i></i><b></b><i></i></span><ol class="cl-sum"></ol>';
       var ol = $('.cl-sum', c);
+      if (secs.length > 9) ol.classList.add('longo');
       secs.forEach(function (s, si) {
         var li = document.createElement('li');
         var b = document.createElement('button');

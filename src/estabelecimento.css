@@ -263,11 +263,12 @@ html.cl-aberto{overflow:hidden}
 .cl-capa .cl-capa-sub{font-size:24px}
 .cl-capa-local{font-family:var(--serif);font-size:16px;color:#D3C29B}
 .cl-capa-ex{margin-top:6px;padding:4px 10px;border:1px solid rgba(197,166,107,.5);border-radius:999px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C5A66B}
-.cl-sumario .cl-corpo{padding:38px 26px 20px 34px}
+.cl-sumario .cl-corpo{padding:38px 26px 20px 34px;overflow-y:auto;overscroll-behavior:contain}
 .cl-sum-tit{margin:0;text-align:center;font-family:var(--serif);font-weight:500;font-size:32px;color:#193D32}
 .cl-sum{list-style:none;margin:18px 0 0;padding:0}
 .cl-sum button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:50px;padding:10px 0;border:0;border-bottom:1px solid rgba(138,117,88,.18);background:none;font-family:var(--serif);font-size:20px;color:#1E2B24;text-align:left;cursor:pointer}
 .cl-sum button:hover .cl-sum-nome,.cl-sum button:focus-visible .cl-sum-nome{color:#7A4426}
+.cl-sum.longo{margin-top:12px}.cl-sum.longo button{min-height:42px;padding:7px 0;font-size:18px}
 .cl-sum-pag{flex:none;font-family:Geist,system-ui,sans-serif;font-size:15px;font-weight:600;color:#7A4426}
 .cl-fim .cl-corpo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:40px 30px;text-align:center}
 .cl-fim-tit{margin:0;font-family:var(--serif);font-style:italic;font-size:36px;color:#193D32}
