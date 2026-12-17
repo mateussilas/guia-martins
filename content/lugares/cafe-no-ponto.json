@@ -1,0 +1,768 @@
+{
+  "nome": "Café no Ponto",
+  "categoria": "cafe",
+  "descricao": "Cafeteria aconchegante no Centro, com café de verdade e comida regional com gostinho de casa: cuscuz, tapioca, crepioca, pão na chapa, pastel frito na hora e salgados na massa de macaxeira. Aberta todos os dias, das 6h às 20h, com entrega.",
+  "bairro": "Centro",
+  "endereco": "Rua Dr. Bianor Fernandes, 90",
+  "latitude": -6.087754,
+  "longitude": -37.911236,
+  "localizacao_conferida": true,
+  "whatsapp": "5584998025998",
+  "telefone": "",
+  "instagram": "cafeno_pontoo",
+  "aberto_24h": false,
+  "horarios": [
+    {
+      "dias": [
+        "dom",
+        "seg",
+        "ter",
+        "qua",
+        "qui",
+        "sex",
+        "sab"
+      ],
+      "abre": "06:00",
+      "fecha": "20:00"
+    }
+  ],
+  "comodidades": [
+    "delivery"
+  ],
+  "logo": "/fotos/cafe-no-ponto-logo.jpg",
+  "fotos": [
+    {
+      "imagem": "/fotos/cafe-no-ponto-fachada.jpg",
+      "legenda": "A fachada do Café no Ponto, na Rua Dr. Bianor Fernandes"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-balcao.jpg",
+      "legenda": "O balcão, com a bicicleta e as prateleiras iluminadas"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-parede-de-discos.jpg",
+      "legenda": "A parede de discos de vinil"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-salao.jpg",
+      "legenda": "O salão, com luzes e plantas"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-parede-verde.jpg",
+      "legenda": "Mesas junto à parede verde com quadros"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-tapioca.jpg",
+      "legenda": "Tapioca com queijo gratinado"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-pao-na-chapa.jpg",
+      "legenda": "Pão na chapa caprichado"
+    },
+    {
+      "imagem": "/fotos/cafe-no-ponto-cappuccino.jpg",
+      "legenda": "Cappuccino da casa"
+    }
+  ],
+  "cardapio": [
+    {
+      "secao": "Cafés",
+      "itens": [
+        {
+          "nome": "Expresso no Ponto (80 ml)",
+          "descricao": "",
+          "preco": 5,
+          "destaque": false
+        },
+        {
+          "nome": "Café grande (210 ml)",
+          "descricao": "",
+          "preco": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Café com leite (210 ml)",
+          "descricao": "",
+          "preco": 13,
+          "destaque": false
+        },
+        {
+          "nome": "Café no Ponto Cremoso (210 ml)",
+          "descricao": "",
+          "preco": 14,
+          "destaque": false
+        },
+        {
+          "nome": "Cappuccino (210 ml)",
+          "descricao": "",
+          "preco": 12,
+          "destaque": true,
+          "foto": "/fotos/cafe-no-ponto-cappuccino.jpg"
+        },
+        {
+          "nome": "Chocolate quente (120 ml)",
+          "descricao": "",
+          "preco": 16,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Cuscuz",
+      "itens": [
+        {
+          "nome": "Cuscuz Clássico",
+          "descricao": "Cuscuz tradicional leve e soltinho, acompanhado de cubos de queijo e envolvido em um irresistível molho de queijo cremoso.",
+          "preco": 15,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz Caipira",
+          "descricao": "Cuscuz macio e saboroso com ovo frito no ponto perfeito, cubos de queijo e um generoso molho de queijo cremoso que derrete na boca.",
+          "preco": 17,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz Cagalo Cremoso",
+          "descricao": "Cuscuz quentinho e macio acompanhado de frango desfiado bem temperado e finalizado com um toque especial da casa.",
+          "preco": 19,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz Nordestino Valente",
+          "descricao": "Cuscuz fresquinho e soltinho servido com carne de sol suculenta, cubos de queijo e coberto com um irresistível creme de queijo cremoso.",
+          "preco": 22,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz no pote de salsicha",
+          "descricao": "Pote de 350 ml.",
+          "preco": 12,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz no pote de calabresa",
+          "descricao": "Pote de 350 ml.",
+          "preco": 12,
+          "destaque": false
+        },
+        {
+          "nome": "Cuscuz no pote de carne de sol",
+          "descricao": "Pote de 350 ml.",
+          "preco": 15,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Tapiocas e tapicuz",
+      "itens": [
+        {
+          "nome": "Tapioca Queijo Coalho",
+          "descricao": "Tapioca macia e quentinha, recheada com queijo coalho levemente dourado e catupiry, perfeita a qualquer hora do dia.",
+          "preco": 12,
+          "destaque": true,
+          "foto": "/fotos/cafe-no-ponto-tapioca-queijo-coalho.jpg"
+        },
+        {
+          "nome": "Tapioca Ovos e Queijo Coalho",
+          "descricao": "Tapioca macia e quentinha, recheada com queijo coalho levemente dourado, ovos mexidos e catupiry, perfeita a qualquer hora do dia.",
+          "preco": 13.5,
+          "destaque": false
+        },
+        {
+          "nome": "Tapioca Calabresa",
+          "descricao": "Tapioca leve e macia, recheada com calabresa, catupiry e queijo coalho gratinado, trazendo um sabor marcante.",
+          "preco": 13.9,
+          "destaque": false
+        },
+        {
+          "nome": "Tapioca Cagalo",
+          "descricao": "Tapioca leve e saborosa, com frango desfiado no ponto, catupiry cremoso e queijo coalho gratinado, formando uma combinação irresistível.",
+          "preco": 15,
+          "destaque": false
+        },
+        {
+          "nome": "Tapioca Nordestina",
+          "descricao": "Tapioca quentinha e macia, recheada com carne de sol no ponto, catupiry cremoso e coberta com queijo gratinado que dá o toque especial.",
+          "preco": 17,
+          "destaque": false
+        },
+        {
+          "nome": "Tapicuz Ovos e Queijo Coalho",
+          "descricao": "Massa especial que combina goma de tapioca com massa de cuscuz, com ovos e queijo coalho.",
+          "preco": 16,
+          "destaque": false
+        },
+        {
+          "nome": "Tapicuz Calabresa",
+          "descricao": "Massa especial que combina goma de tapioca com massa de cuscuz, calabresa refogada e saborosa, acompanhada de queijo coalho derretido.",
+          "preco": 17,
+          "destaque": false
+        },
+        {
+          "nome": "Tapicuz Frango",
+          "descricao": "Massa especial que combina goma de tapioca com massa de cuscuz, frango temperado e desfiado, combinado com queijo coalho derretido.",
+          "preco": 19,
+          "destaque": false
+        },
+        {
+          "nome": "Tapicuz Carne de Sol",
+          "descricao": "Massa especial que combina goma de tapioca com massa de cuscuz, carne de sol desfiada e suculenta, com queijo coalho, em uma combinação cheia de sabor nordestino.",
+          "preco": 23,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Crepiocas",
+      "itens": [
+        {
+          "nome": "Crepioca Bruta Cremosa",
+          "descricao": "Crepioca macia, recheada com ovos no ponto, catupiry cremoso e queijo derretido, formando uma combinação intensa e irresistível.",
+          "preco": 13,
+          "destaque": false
+        },
+        {
+          "nome": "Crepioca Calabresa Insana",
+          "descricao": "Crepioca macia e quentinha, recheada com calabresa bem temperada, catupiry cremoso e queijo derretido, formando uma combinação intensa e cheia de sabor.",
+          "preco": 14.5,
+          "destaque": false
+        },
+        {
+          "nome": "Crepioca Cagalo Extremo",
+          "descricao": "Crepioca marcante recheada com frango bem temperado, catupiry super cremoso e queijo derretido, garantindo um sabor intenso.",
+          "preco": 16,
+          "destaque": false
+        },
+        {
+          "nome": "Crepioca Brasa Nativa",
+          "descricao": "Crepioca robusta, recheada com carne de sol bem temperada, catupiry cremoso e queijo coalho gratinado, criando uma combinação forte, marcante e irresistível.",
+          "preco": 21,
+          "destaque": false
+        },
+        {
+          "nome": "Adicional de ovo",
+          "descricao": "",
+          "preco": 2,
+          "destaque": false
+        },
+        {
+          "nome": "Adicional de frango",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Adicional de calabresa",
+          "descricao": "",
+          "preco": 2,
+          "destaque": false
+        },
+        {
+          "nome": "Adicional de carne",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Adicional de queijo coalho",
+          "descricao": "",
+          "preco": 2,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Pão na chapa e sanduíche",
+      "itens": [
+        {
+          "nome": "Misto quente",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Pão na chapa com queijo coalho",
+          "descricao": "",
+          "preco": 9,
+          "destaque": false
+        },
+        {
+          "nome": "Pão na chapa com ovos e queijo coalho",
+          "descricao": "",
+          "preco": 11,
+          "destaque": false
+        },
+        {
+          "nome": "Pão na chapa com calabresa e queijo",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Pão na chapa com frango e queijo",
+          "descricao": "",
+          "preco": 13,
+          "destaque": false
+        },
+        {
+          "nome": "Pão na chapa com carne de sol e queijo",
+          "descricao": "",
+          "preco": 14,
+          "destaque": false
+        },
+        {
+          "nome": "Sanduíche natural",
+          "descricao": "",
+          "preco": 13,
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-sanduiche-natural.jpg"
+        }
+      ]
+    },
+    {
+      "secao": "Pastel frito na hora",
+      "itens": [
+        {
+          "nome": "Pastel de pizza",
+          "descricao": "Muçarela, presunto, milho e orégano.",
+          "preco": 14,
+          "destaque": false
+        },
+        {
+          "nome": "Pastel de calabresa",
+          "descricao": "Calabresa desfiada, muçarela, catupiry ou cheddar e milho.",
+          "preco": 15.5,
+          "destaque": false
+        },
+        {
+          "nome": "Pastel de frango",
+          "descricao": "Frango cremoso na nata, muçarela, catupiry ou cheddar e milho.",
+          "preco": 16,
+          "destaque": false
+        },
+        {
+          "nome": "Pastel de carne de sol na nata",
+          "descricao": "Carne de sol na nata, catupiry ou cheddar, muçarela e milho.",
+          "preco": 17.5,
+          "destaque": true,
+          "foto": "/fotos/cafe-no-ponto-pastel-carne-de-sol.jpg"
+        },
+        {
+          "nome": "Pastel de queijo com chocolate",
+          "descricao": "Queijo coalho assado com chocolate.",
+          "preco": 15,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Salgados fritos e de forno",
+      "itens": [
+        {
+          "nome": "Coxinha de frango na massa de macaxeira",
+          "descricao": "",
+          "preco": 6,
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-coxinha-frango.jpg"
+        },
+        {
+          "nome": "Coxinha de carne de sol na massa de macaxeira",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-coxinha-carne-de-sol.jpg"
+        },
+        {
+          "nome": "Queijada",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Pastel de forno de frango com cheddar",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Pastel de forno de carne de sol na nata",
+          "descricao": "",
+          "preco": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Pastel de forno de calabresa com queijo",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Pão de queijo mineiro (unidade)",
+          "descricao": "",
+          "preco": 3.3,
+          "destaque": false
+        },
+        {
+          "nome": "Mini coxinhas variadas (15 unidades)",
+          "descricao": "",
+          "preco": 13,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Bolos e sobremesas",
+      "itens": [
+        {
+          "nome": "Fatia de bolo de leite",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Fatia de bolo de cenoura com chocolate",
+          "descricao": "",
+          "preco": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Fatia no Ponto Ninho com chocolate",
+          "descricao": "",
+          "preco": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Mini bolo vulcão de cenoura com chocolate",
+          "descricao": "",
+          "preco": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Cupcake",
+          "descricao": "",
+          "preco": 4,
+          "destaque": false
+        },
+        {
+          "nome": "Brigadeiro (unidade)",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Cone trufado de morango",
+          "descricao": "",
+          "preco": 14,
+          "destaque": false
+        },
+        {
+          "nome": "Cone trufado de uva",
+          "descricao": "",
+          "preco": 12,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Promoção de terça-feira",
+      "itens": [
+        {
+          "nome": "Bolo de cenoura + mini coxinha + café",
+          "descricao": "",
+          "preco": 15,
+          "destaque": false,
+          "info": "Só às terças-feiras"
+        },
+        {
+          "nome": "Bolo de leite + mini coxinha + café",
+          "descricao": "",
+          "preco": 15,
+          "destaque": false,
+          "info": "Só às terças-feiras"
+        }
+      ]
+    },
+    {
+      "secao": "Sucos",
+      "itens": [
+        {
+          "nome": "Suco de caju (300 ml)",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Suco de acerola (300 ml)",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Suco de goiaba (300 ml)",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Suco de maracujá (300 ml)",
+          "descricao": "",
+          "preco": 10,
+          "destaque": false
+        },
+        {
+          "nome": "Suco de cajarana",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Suco de abacaxi com hortelã",
+          "descricao": "",
+          "preco": 8,
+          "destaque": false
+        },
+        {
+          "nome": "Suco de laranja (300 ml)",
+          "descricao": "",
+          "preco": 12,
+          "destaque": false
+        },
+        {
+          "nome": "Acréscimo de leite",
+          "descricao": "",
+          "preco": 2,
+          "destaque": false
+        },
+        {
+          "nome": "Suco Del Valle de morango (200 ml)",
+          "descricao": "",
+          "preco": 7.25,
+          "destaque": false
+        },
+        {
+          "nome": "Suco Del Valle de uva (200 ml)",
+          "descricao": "",
+          "preco": 7.25,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Bebidas",
+      "itens": [
+        {
+          "nome": "Água mineral sem gás (510 ml)",
+          "descricao": "",
+          "preco": 4,
+          "destaque": false
+        },
+        {
+          "nome": "Água mineral com gás (500 ml)",
+          "descricao": "",
+          "preco": 7,
+          "destaque": false
+        },
+        {
+          "nome": "Chá Ice Leão de pêssego (300 ml)",
+          "descricao": "",
+          "preco": 6,
+          "destaque": false
+        },
+        {
+          "nome": "Coca-Cola lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Guaraná lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Guaraná Zero lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Fanta Uva lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Fanta Uva Zero lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Fanta Laranja lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Fanta Caju lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Sprite lata (350 ml)",
+          "descricao": "",
+          "preco": 9.25,
+          "destaque": false
+        },
+        {
+          "nome": "Sprite Limonada (510 ml)",
+          "descricao": "",
+          "preco": 12.5,
+          "destaque": false
+        },
+        {
+          "nome": "Energético Monster lata (269 ml)",
+          "descricao": "",
+          "preco": 24,
+          "destaque": false
+        },
+        {
+          "nome": "Coca-Cola KS retornável (290 ml)",
+          "descricao": "",
+          "preco": 5,
+          "destaque": false
+        },
+        {
+          "nome": "Coca-Cola Zero KS retornável (290 ml)",
+          "descricao": "",
+          "preco": 5,
+          "destaque": false
+        },
+        {
+          "nome": "Refrigerante pet 250 ml – laranja",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Refrigerante pet 250 ml – Coca-Cola",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Refrigerante pet 250 ml – uva",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Refrigerante pet 250 ml – guaraná",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Refrigerante ou Sprite lata – promoção",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Cento de salgados",
+      "itens": [
+        {
+          "nome": "Cento de coxinha de frango",
+          "descricao": "Massa de macaxeira.",
+          "preco": 60,
+          "destaque": false
+        },
+        {
+          "nome": "Cento de coxinha de carne de sol",
+          "descricao": "Massa de macaxeira.",
+          "preco": 60,
+          "destaque": false
+        },
+        {
+          "nome": "Cento de coxinha de calabresa",
+          "descricao": "Massa de macaxeira.",
+          "preco": 60,
+          "destaque": false
+        },
+        {
+          "nome": "Cento de coxinha de charque",
+          "descricao": "Massa de macaxeira.",
+          "preco": 60,
+          "destaque": false
+        },
+        {
+          "nome": "Cento de salgados – sabores variados",
+          "descricao": "",
+          "preco": 60,
+          "destaque": false
+        }
+      ]
+    },
+    {
+      "secao": "Balas e chicletes",
+      "itens": [
+        {
+          "nome": "Halls preta",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Halls morango",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Halls azul (mentol)",
+          "descricao": "",
+          "preco": 3,
+          "destaque": false
+        },
+        {
+          "nome": "Trident menta",
+          "descricao": "",
+          "preco": 4,
+          "destaque": false
+        },
+        {
+          "nome": "Trident melancia",
+          "descricao": "",
+          "preco": 4,
+          "destaque": false
+        },
+        {
+          "nome": "Fini Dentaduras",
+          "descricao": "",
+          "preco": 2.5,
+          "destaque": false
+        },
+        {
+          "nome": "Fini Azedinho",
+          "descricao": "",
+          "preco": 2.5,
+          "destaque": false
+        },
+        {
+          "nome": "Fini Morango e Nata",
+          "descricao": "",
+          "preco": 2.5,
+          "destaque": false
+        }
+      ]
+    }
+  ],
+  "publicado": true,
+  "exemplo": false
+}
