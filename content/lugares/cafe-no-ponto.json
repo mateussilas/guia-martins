@@ -72,13 +72,15 @@
           "nome": "Expresso no Ponto (80 ml)",
           "descricao": "",
           "preco": 5,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-expresso.webp"
         },
         {
           "nome": "Café grande (210 ml)",
           "descricao": "",
           "preco": 10,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cafe-grande.webp"
         },
         {
           "nome": "Café com leite (210 ml)",
@@ -103,7 +105,8 @@
           "nome": "Chocolate quente (120 ml)",
           "descricao": "",
           "preco": 16,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-chocolate-quente.webp"
         }
       ]
     },
@@ -114,43 +117,50 @@
           "nome": "Cuscuz Clássico",
           "descricao": "Cuscuz tradicional leve e soltinho, acompanhado de cubos de queijo e envolvido em um irresistível molho de queijo cremoso.",
           "preco": 15,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cuscuz-classico.webp"
         },
         {
           "nome": "Cuscuz Caipira",
           "descricao": "Cuscuz macio e saboroso com ovo frito no ponto perfeito, cubos de queijo e um generoso molho de queijo cremoso que derrete na boca.",
           "preco": 17,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cuscuz-caipira.webp"
         },
         {
           "nome": "Cuscuz Cagalo Cremoso",
           "descricao": "Cuscuz quentinho e macio acompanhado de frango desfiado bem temperado e finalizado com um toque especial da casa.",
           "preco": 19,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cuscuz-cagalo.webp"
         },
         {
           "nome": "Cuscuz Nordestino Valente",
           "descricao": "Cuscuz fresquinho e soltinho servido com carne de sol suculenta, cubos de queijo e coberto com um irresistível creme de queijo cremoso.",
           "preco": 22,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cuscuz-nordestino.webp"
         },
         {
           "nome": "Cuscuz no pote de salsicha",
           "descricao": "Pote de 350 ml.",
           "preco": 12,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-pote-salsicha.webp"
         },
         {
           "nome": "Cuscuz no pote de calabresa",
           "descricao": "Pote de 350 ml.",
           "preco": 12,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-pote-calabresa.webp"
         },
         {
           "nome": "Cuscuz no pote de carne de sol",
           "descricao": "Pote de 350 ml.",
           "preco": 15,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-pote-carne-de-sol.webp"
         }
       ]
     },
@@ -174,19 +184,22 @@
           "nome": "Tapioca Calabresa",
           "descricao": "Tapioca leve e macia, recheada com calabresa, catupiry e queijo coalho gratinado, trazendo um sabor marcante.",
           "preco": 13.9,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-tapioca-calabresa.webp"
         },
         {
           "nome": "Tapioca Cagalo",
           "descricao": "Tapioca leve e saborosa, com frango desfiado no ponto, catupiry cremoso e queijo coalho gratinado, formando uma combinação irresistível.",
           "preco": 15,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-tapioca-cagalo.webp"
         },
         {
           "nome": "Tapioca Nordestina",
           "descricao": "Tapioca quentinha e macia, recheada com carne de sol no ponto, catupiry cremoso e coberta com queijo gratinado que dá o toque especial.",
           "preco": 17,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-tapioca-nordestina.webp"
         },
         {
           "nome": "Tapicuz Ovos e Queijo Coalho",
@@ -221,13 +234,15 @@
           "nome": "Crepioca Bruta Cremosa",
           "descricao": "Crepioca macia, recheada com ovos no ponto, catupiry cremoso e queijo derretido, formando uma combinação intensa e irresistível.",
           "preco": 13,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-crepioca-bruta.webp"
         },
         {
           "nome": "Crepioca Calabresa Insana",
           "descricao": "Crepioca macia e quentinha, recheada com calabresa bem temperada, catupiry cremoso e queijo derretido, formando uma combinação intensa e cheia de sabor.",
           "preco": 14.5,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-crepioca-calabresa.webp"
         },
         {
           "nome": "Crepioca Cagalo Extremo",
@@ -239,7 +254,8 @@
           "nome": "Crepioca Brasa Nativa",
           "descricao": "Crepioca robusta, recheada com carne de sol bem temperada, catupiry cremoso e queijo coalho gratinado, criando uma combinação forte, marcante e irresistível.",
           "preco": 21,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-crepioca-brasa.webp"
         },
         {
           "nome": "Adicional de ovo",
@@ -365,50 +381,56 @@
           "descricao": "",
           "preco": 6,
           "destaque": false,
-          "foto": "/fotos/cafe-no-ponto-coxinha-frango.jpg"
+          "foto": "/fotos/cafe-no-ponto-cardapio-coxinha-frango.webp"
         },
         {
           "nome": "Coxinha de carne de sol na massa de macaxeira",
           "descricao": "",
           "preco": 8,
           "destaque": false,
-          "foto": "/fotos/cafe-no-ponto-coxinha-carne-de-sol.jpg"
+          "foto": "/fotos/cafe-no-ponto-cardapio-coxinha-carne.webp"
         },
         {
           "nome": "Queijada",
           "descricao": "",
           "preco": 8,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-queijada.webp"
         },
         {
           "nome": "Pastel de forno de frango com cheddar",
           "descricao": "",
           "preco": 8,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-forno-frango.webp"
         },
         {
           "nome": "Pastel de forno de carne de sol na nata",
           "descricao": "",
           "preco": 10,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-forno-carne.webp"
         },
         {
           "nome": "Pastel de forno de calabresa com queijo",
           "descricao": "",
           "preco": 8,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-forno-calabresa.webp"
         },
         {
           "nome": "Pão de queijo mineiro (unidade)",
           "descricao": "",
           "preco": 3.3,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-pao-de-queijo.webp"
         },
         {
           "nome": "Mini coxinhas variadas (15 unidades)",
           "descricao": "",
           "preco": 13,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-mini-coxinhas.webp"
         }
       ]
     },
@@ -419,49 +441,57 @@
           "nome": "Fatia de bolo de leite",
           "descricao": "",
           "preco": 8,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-bolo-de-leite.webp"
         },
         {
           "nome": "Fatia de bolo de cenoura com chocolate",
           "descricao": "",
           "preco": 10,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-bolo-cenoura.webp"
         },
         {
           "nome": "Fatia no Ponto Ninho com chocolate",
           "descricao": "",
           "preco": 10,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-bolo-ninho.webp"
         },
         {
           "nome": "Mini bolo vulcão de cenoura com chocolate",
           "descricao": "",
           "preco": 10,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-bolo-vulcao.webp"
         },
         {
           "nome": "Cupcake",
           "descricao": "",
           "preco": 4,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cupcake.webp"
         },
         {
           "nome": "Brigadeiro (unidade)",
           "descricao": "",
           "preco": 3,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-brigadeiro.webp"
         },
         {
           "nome": "Cone trufado de morango",
           "descricao": "",
           "preco": 14,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cone-morango.webp"
         },
         {
           "nome": "Cone trufado de uva",
           "descricao": "",
           "preco": 12,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cone-uva.webp"
         }
       ]
     },
@@ -556,7 +586,8 @@
           "nome": "Água mineral sem gás (510 ml)",
           "descricao": "",
           "preco": 4,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-agua.webp"
         },
         {
           "nome": "Água mineral com gás (500 ml)",
@@ -568,13 +599,15 @@
           "nome": "Chá Ice Leão de pêssego (300 ml)",
           "descricao": "",
           "preco": 6,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-cha-leao.webp"
         },
         {
           "nome": "Coca-Cola lata (350 ml)",
           "descricao": "",
           "preco": 9.25,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-coca-lata.webp"
         },
         {
           "nome": "Guaraná lata (350 ml)",
@@ -610,7 +643,8 @@
           "nome": "Fanta Caju lata (350 ml)",
           "descricao": "",
           "preco": 9.25,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-fanta-caju.webp"
         },
         {
           "nome": "Sprite lata (350 ml)",
@@ -634,7 +668,8 @@
           "nome": "Coca-Cola KS retornável (290 ml)",
           "descricao": "",
           "preco": 5,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-coca-ks.webp"
         },
         {
           "nome": "Coca-Cola Zero KS retornável (290 ml)",
@@ -716,49 +751,57 @@
           "nome": "Halls preta",
           "descricao": "",
           "preco": 3,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-halls-preta.webp"
         },
         {
           "nome": "Halls morango",
           "descricao": "",
           "preco": 3,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-halls-morango.webp"
         },
         {
           "nome": "Halls azul (mentol)",
           "descricao": "",
           "preco": 3,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-halls-azul.webp"
         },
         {
           "nome": "Trident menta",
           "descricao": "",
           "preco": 4,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-trident-menta.webp"
         },
         {
           "nome": "Trident melancia",
           "descricao": "",
           "preco": 4,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-trident-melancia.webp"
         },
         {
           "nome": "Fini Dentaduras",
           "descricao": "",
           "preco": 2.5,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-fini-dentaduras.webp"
         },
         {
           "nome": "Fini Azedinho",
           "descricao": "",
           "preco": 2.5,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-fini-azedinho.webp"
         },
         {
           "nome": "Fini Morango e Nata",
           "descricao": "",
           "preco": 2.5,
-          "destaque": false
+          "destaque": false,
+          "foto": "/fotos/cafe-no-ponto-cardapio-fini-morango.webp"
         }
       ]
     }
