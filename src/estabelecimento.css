@@ -283,11 +283,9 @@ html.cl-aberto{overflow:hidden}
 .cl-seta-pri{background:#C5A66B;border-color:#C5A66B;color:#13261F}
 .cl-seta:disabled{opacity:.28;cursor:default}
 .cl-pos{flex:1;min-width:0;margin:0;text-align:center;font-size:14px;color:#D8D0C0;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vira-prox .cl-pag{animation:cl-prox .3s cubic-bezier(.2,.7,.2,1)}
-.vira-ant .cl-pag{animation:cl-ant .3s cubic-bezier(.2,.7,.2,1)}
-@keyframes cl-prox{from{opacity:.2;transform:translateX(26px)}}
-@keyframes cl-ant{from{opacity:.2;transform:translateX(-26px)}}
-@media (prefers-reduced-motion:reduce){.vira-prox .cl-pag,.vira-ant .cl-pag{animation:none}}
+.cl-palco{position:relative}
+.cl-folha{position:absolute;margin:0;z-index:5;pointer-events:none;backface-visibility:hidden;will-change:transform;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.cl-folha-sombra{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(40,28,12,.55),rgba(40,28,12,.15) 70%,rgba(40,28,12,.05))}
 
 /* ============ Ajustes de celular ============ */
 .txt-curto{display:none}

@@ -145,19 +145,61 @@
 
   // ---------- exibição ----------
   function vistaDaPagina(i) { for (var v = 0; v < vistas.length; v++) if (vistas[v].indexOf(i) >= 0) return v; return 0; }
+  // ---------- virar a folha (só CSS 3D; sem biblioteca) ----------
+  var folhas = [];
+  function limparFolhas() { folhas.forEach(function (f) { if (f.parentNode) f.parentNode.removeChild(f); }); folhas = []; }
+  function copia(pag, r, base) {
+    var f = pag.cloneNode(true);
+    f.removeAttribute('id'); f.setAttribute('aria-hidden', 'true'); f.inert = true;
+    f.classList.add('cl-folha');
+    f.style.left = (r.left - base.left) + 'px'; f.style.top = (r.top - base.top) + 'px';
+    f.style.width = r.width + 'px'; f.style.height = r.height + 'px'; f.style.borderRadius = getComputedStyle(pag).borderRadius;
+    var c0 = pag.querySelector('.cl-corpo'), c1 = f.querySelector('.cl-corpo');
+    palco.appendChild(f); folhas.push(f);
+    if (c0 && c1) c1.scrollTop = c0.scrollTop;
+    return f;
+  }
+  function virar(velhas, rects, dir) {
+    var base = palco.getBoundingClientRect(), T = 460, ease = 'cubic-bezier(.45,.05,.35,1)';
+    var sombra = function (f, de, ate) {
+      var s = document.createElement('span'); s.className = 'cl-folha-sombra'; f.appendChild(s);
+      s.animate([{ opacity: de }, { opacity: ate }], { duration: T, easing: ease, fill: 'forwards' });
+    };
+    var fim = function (a) { a.onfinish = limparFolhas; };
+    if (dir > 0) {
+      // a folha da direita levanta pela lombada (borda esquerda) e some, mostrando a próxima
+      var k = velhas.length - 1, f = copia(velhas[k], rects[k], base);
+      f.style.transformOrigin = 'left center';
+      sombra(f, 0, .45);
+      fim(f.animate([{ transform: 'perspective(1500px) rotateY(0deg)' }, { transform: 'perspective(1500px) rotateY(-90deg)' }], { duration: T, easing: ease, fill: 'forwards' }));
+    } else if (duplo && velhas.length > 1) {
+      // livro aberto: a folha da esquerda levanta pela lombada (borda direita)
+      var g = copia(velhas[0], rects[0], base);
+      g.style.transformOrigin = 'right center';
+      sombra(g, 0, .45);
+      fim(g.animate([{ transform: 'perspective(1500px) rotateY(0deg)' }, { transform: 'perspective(1500px) rotateY(90deg)' }], { duration: T, easing: ease, fill: 'forwards' }));
+    } else {
+      // uma página: a folha anterior desce por cima da atual, presa na lombada
+      copia(velhas[0], rects[0], base);
+      var nova = livro.querySelector('.cl-pag'), n = copia(nova, nova.getBoundingClientRect(), base);
+      n.style.transformOrigin = 'left center';
+      sombra(n, .45, 0);
+      fim(n.animate([{ transform: 'perspective(1500px) rotateY(-90deg)' }, { transform: 'perspective(1500px) rotateY(0deg)' }], { duration: T, easing: ease, fill: 'forwards' }));
+    }
+  }
+
   function mostrar(v, dir) {
     v = Math.max(0, Math.min(vistas.length - 1, v));
+    limparFolhas();
+    var anim = dir && !reduz && v !== vista && typeof Element.prototype.animate === 'function';
+    var velhas = anim ? $$('.cl-pag', livro) : [], rects = velhas.map(function (p) { return p.getBoundingClientRect(); });
     vista = v;
     livro.innerHTML = '';
     var idx = vistas[v];
     if (duplo && idx.length === 1) livro.classList.add(idx[0] === 0 ? 'so-capa' : 'so-uma');
     else livro.classList.remove('so-capa', 'so-uma');
     idx.forEach(function (i) { livro.appendChild(paginas[i]); paginas[i].scrollTop = 0; });
-    if (dir && !reduz) {
-      livro.classList.remove('vira-prox', 'vira-ant');
-      void livro.offsetWidth;
-      livro.classList.add(dir > 0 ? 'vira-prox' : 'vira-ant');
-    }
+    if (anim && velhas.length) virar(velhas, rects, dir);
     var p = paginas[idx[idx.length - 1]], prim = paginas[idx[0]];
     var txt;
     if (prim.classList.contains('cl-capa')) txt = 'Capa';
@@ -185,6 +227,7 @@
     else requestAnimationFrame(vai);
   }
   dlg.addEventListener('close', function () {
+    limparFolhas();
     document.documentElement.classList.remove('cl-aberto');
     if (historico) { historico = false; if (history.state && history.state.cardapio) history.back(); }
   });
