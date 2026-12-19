@@ -18,6 +18,10 @@
     {
       "imagem": "/fotos/diadema-letreiro.jpg",
       "legenda": "O letreiro de Martins no fim da tarde"
+    },
+    {
+      "imagem": "/fotos/diadema-gazebo.jpg",
+      "legenda": "Gazebo de madeira com buganvília florida e a vista do sertão ao fundo"
     }
   ],
   "entrada_gratuita": false,
