@@ -196,6 +196,7 @@ export function criarFicha(H) {
       `<div class="est-info-grade">
           ${semHorario ? '' : `<div class="est-cartao"><h3>${F.h24 ? 'Funcionamento' : F.horarioTitulo}</h3><dl class="horarios">${F.hor.map((h) => `<div${h.d ? ` data-dia="${h.d}"` : ''}><dt>${h.dia}</dt><dd>${esc(h.txt)}</dd></div>`).join('')}</dl></div>`}
           <div class="est-cartao"><h3>${F.tipo === 'ponto' ? 'Endereço e contato' : 'Contato'}</h3><ul class="est-contatos">${contatos}</ul></div>
+          ${F.tipo === 'ponto' ? '<div class="est-cartao clima-cartao" data-clima="cartao" hidden></div>' : ''}
         </div>`);
 
     // avaliações (sistema existente, Cloudflare D1)
@@ -282,7 +283,7 @@ ${QT.html ? `<script id="fotos-quartos" type="application/json">${QT.json}</scri
     return layout({
       title: F.titulo, desc: F.desc, body, canonical: F.url, og: capa ? capa.og : '/og.jpg',
       jsonld: JSON.stringify({ '@context': 'https://schema.org', '@graph': [F.ld, migalhas] }), bodyClass: 'pg-lugar pg-estab', noindex: !!F.exemplo,
-      scripts: `<link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>${F.cardapio.length ? `<script src="/cardapio.js?v=${VERSION}" defer></script>` : ''}`
+      scripts: `<link rel="stylesheet" href="/estabelecimento.css?v=${VERSION}"><script src="/lugar.js?v=${VERSION}" defer></script><script src="/estabelecimento.js?v=${VERSION}" defer></script>${F.cardapio.length ? `<script src="/cardapio.js?v=${VERSION}" defer></script>` : ''}${F.tipo === 'ponto' ? `<script src="/clima.js?v=${VERSION}" defer></script>` : ''}`
     });
   }
 

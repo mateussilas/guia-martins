@@ -460,6 +460,7 @@ function home() {
       </form>
       <div class="sugestoes"><span>Mais buscados</span>${sugestoes.map((t) => `<button type="button" data-sugestao="${esc(t)}">${esc(t)}</button>`).join('')}${pontos.some((p) => p.tp === 'mirante') ? '<a href="/passeios/?tipo=mirante">Mirantes</a>' : ''}</div>
       <p class="hero-status"><span class="ponto-vivo" aria-hidden="true"></span><span id="linha" aria-live="polite">${plural(lugares.length, 'lugar', 'lugares')} ${lugares.some((l) => l.cat === 'pousada') ? 'para comer, beber e ficar na serra' : 'para comer e beber na serra'}.</span></p>` : `<div class="hero-acoes"><a class="btn btn-ouro btn-grande" href="/passeios/">Ver os passeios ${ICON.seta}</a><a class="btn btn-linha btn-grande" href="/mapa/">Abrir o mapa</a></div>`}
+      <p class="hero-clima" data-clima="linha" hidden></p>
     </div>
   </section>
 
@@ -512,6 +513,7 @@ function home() {
         <a class="link-seta" href="/passeios/">Ver todos os passeios ${ICON.seta}</a>
       </div>
       <ul class="ed-grade">${ed}</ul>
+      <div class="clima-bloco clima-escuro" data-clima="previsao" hidden></div>
     </div>
     <script id="dados-pontos" type="application/json">${JSON.stringify(dadosPontos).replace(/</g, '\\u003c')}</script>
   </section>` : ''}
@@ -582,7 +584,7 @@ ${rodape()}
     title: `${SITE.nome}: o que fazer, onde comer e onde ficar em Martins, RN`,
     desc: `${SITE.nome}: o guia de ${SITE.cidade}. Onde comer, onde ficar e o que fazer na serra, com cardápios e preços, pousadas, passeios e mapa.`,
     body, jsonld, bodyClass: 'pg-home', og: CAPA ? CAPA.og : '/og.jpg',
-    scripts: `<script src="/home.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
+    scripts: `<script src="/home.js?v=${VERSION}" defer></script><script src="/clima.js?v=${VERSION}" defer></script>${pontos.length ? `<script src="/passeios.js?v=${VERSION}" defer></script>` : ''}`
   });
 }
 
@@ -605,7 +607,7 @@ const FICHA = criarFicha({ ...H, PS, PZ, SERRA_ARTE, faixaPreco, notaExemplo, ca
 // ---------- montar ----------
 // estáticos
 const cp = (from, to) => { fs.mkdirSync(path.dirname(path.join(DIST, to)), { recursive: true }); fs.copyFileSync(from, path.join(DIST, to)); };
-for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'cardapio.js', 'pousadas.css', 'pousadas.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
+for (const f of ['styles.css', 'passeios.css', 'app.js', 'home.js', 'lugar.js', 'passeios.js', 'mapa.js', 'avaliacoes.js', 'avaliacoes.css', 'serra.css', 'estabelecimento.css', 'estabelecimento.js', 'cardapio.js', 'clima.js', 'pousadas.css', 'pousadas.js', 'sw.js']) cp(path.join(ROOT, 'src', f), f);
 for (const f of ['painel.js', 'painel.css']) cp(path.join(ROOT, 'src', 'painel', f), 'painel/' + f);
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'), 'fonts/geist-latin-wght-normal.woff2');
 cp(path.join(ROOT, 'node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2'), 'fonts/geist-latin-ext-wght-normal.woff2');

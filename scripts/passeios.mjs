@@ -117,6 +117,7 @@ export function paginaLista(pontos, h) {
       </div>
       <ul class="grade" id="grade">${pontos.map((p, i) => cartaoPonto(p, i, h)).join('')}</ul>
       <div class="vazio" id="vazio" hidden><p>Nenhum passeio com esses filtros.</p><button type="button" class="btn btn-pri" id="limpar">Ver todos os passeios</button></div>
+      <div class="clima-bloco clima-depois" data-clima="previsao" hidden></div>
     </div>
   </section>
 </main>
@@ -126,7 +127,7 @@ ${h.rodape()}
     title: `O que visitar em Martins, RN: pontos turísticos | ${h.SITE.nome}`,
     desc: `Igrejas, museus, mirantes, trilhas e patrimônio histórico de Martins, RN, com horários, entrada e como chegar.`,
     body, canonical: '/passeios/', bodyClass: 'pg-lista-passeios',
-    scripts: `<script src="/passeios.js?v=${h.VERSION}" defer></script>`
+    scripts: `<script src="/passeios.js?v=${h.VERSION}" defer></script><script src="/clima.js?v=${h.VERSION}" defer></script>`
   });
 }
 
