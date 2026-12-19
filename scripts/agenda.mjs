@@ -42,10 +42,12 @@ export async function carregarEventos({ ROOT, img, slugOf, pontos = [] }) {
       lat, lng, passeio: p ? { slug: p.slug, nome: p.nome } : null,
       descricao: String(e.descricao || '').trim(), organizador: String(e.organizador || '').trim(),
       gratuito: !!e.gratuito, valor: String(e.valor || '').trim(), link: /^https?:\/\//.test(e.link || '') ? e.link.trim() : '',
-      destaque: !!e.destaque, imagem: e.imagem ? await img(e.imagem) : null
+      destaque: !!e.destaque, imagem: e.imagem ? await img(e.imagem) : null,
+      foto: e.foto ? await img(e.foto) : null, serie: String(e.serie || '').trim()
     });
   }
-  out.sort((a, b) => (a.ini + (a.hIni || '00:00')).localeCompare(b.ini + (b.hIni || '00:00')) || a.titulo.localeCompare(b.titulo));
+  // mesma data: eventos de vários dias primeiro, depois por horário (sem horário por último)
+  out.sort((a, b) => a.ini.localeCompare(b.ini) || ((b.fim !== b.ini) - (a.fim !== a.ini)) || (a.hIni || '99:99').localeCompare(b.hIni || '99:99') || a.titulo.localeCompare(b.titulo));
   return out;
 }
 
@@ -54,6 +56,7 @@ function quando(e) {
   let t = `${SEMANA[dow(e.ini)]}, ${d} de ${MESES[m - 1]}`;
   if (e.fim !== e.ini) { const [, m2, d2] = partes(e.fim); t = `De ${d} de ${MESES[m - 1]} a ${d2} de ${MESES[m2 - 1]}`; }
   if (e.hIni) t += e.hFim ? `, das ${horaTxt(e.hIni)} às ${horaTxt(e.hFim)}` : `, a partir das ${horaTxt(e.hIni)}`;
+  else if (e.fim === e.ini) t += ' · horário a divulgar';
   return t;
 }
 const dataBloco = (e, esc) => { const [, m, d] = partes(e.ini); return `<time class="ev-data" datetime="${e.ini}"><b>${d}</b><span>${MES_CURTO[m - 1]}</span><small>${esc(SEMANA[dow(e.ini)].slice(0, 3))}</small></time>`; };
@@ -84,14 +87,16 @@ function cartaoEvento(e, h, completo = true) {
   const { esc, ICON } = h;
   const preco = e.gratuito ? 'Gratuito' : (e.valor || '');
   const rota = mapaLink(e);
-  const imagem = e.imagem ? `<button type="button" class="ev-cartaz" data-cartaz="${esc(e.imagem.l)}" aria-label="Ver o cartaz de ${esc(e.titulo)}"><img src="${e.imagem.m}" alt="" width="${e.imagem.w}" height="${e.imagem.h}" loading="lazy" decoding="async"></button>` : '';
-  return `<li class="ev${e.destaque ? ' ev-destaque' : ''}" id="${e.slug}" data-fim="${e.fim}T${e.hFim || '23:59'}">
+  const imagem = e.imagem ? `<button type="button" class="ev-cartaz" data-cartaz="${esc(e.imagem.l)}" aria-label="Ver o cartaz de ${esc(e.titulo)}"><img src="${e.imagem.m}" alt="" width="${e.imagem.w}" height="${e.imagem.h}" loading="lazy" decoding="async"><span>Ver cartaz</span></button>` : '';
+  const foto = e.foto ? `<div class="ev-foto"><img src="${e.foto.m}" srcset="${e.foto.srcset}" sizes="(min-width: 760px) 260px, 100vw" alt="${esc(e.titulo)}" width="${e.foto.w}" height="${e.foto.h}" loading="lazy" decoding="async"></div>` : '';
+  return `<li class="ev${e.destaque ? ' ev-destaque' : ''}${e.foto ? ' ev-com-foto' : ''}" id="${e.slug}" data-fim="${e.fim}T${e.hFim || '23:59'}">
+    ${foto}
     ${dataBloco(e, esc)}
     <div class="ev-corpo">
-      <p class="ev-tags"><span>${esc(CATS_EVENTO[e.cat])}</span>${preco ? `<span class="ev-preco">${esc(preco)}</span>` : ''}</p>
+      <p class="ev-tags">${e.serie ? `<span class="ev-serie">${esc(e.serie)}</span>` : ''}<span>${esc(CATS_EVENTO[e.cat])}</span>${preco ? `<span class="ev-preco">${esc(preco)}</span>` : ''}</p>
       <h3>${esc(e.titulo)}</h3>
       <p class="ev-quando">${esc(quando(e))}</p>
-      ${e.local ? `<p class="ev-local">${ICON.pin}<span>${esc(e.local)}${e.endereco ? ` · ${esc(e.endereco)}` : ''}</span></p>` : ''}
+      <p class="ev-local">${ICON.pin}<span>${e.local ? esc(e.local) + (e.endereco ? ` · ${esc(e.endereco)}` : '') : 'Local a divulgar'}</span></p>
       ${completo && e.descricao ? `<p class="ev-desc">${esc(e.descricao).replace(/\n+/g, '<br>')}</p>` : ''}
       ${completo && e.organizador ? `<p class="ev-org">Organização: ${esc(e.organizador)}</p>` : ''}
       ${completo ? `<p class="ev-acoes">
@@ -112,7 +117,7 @@ function jsonld(eventos, h) {
     '@context': 'https://schema.org', '@graph': eventos.map((e) => ({
       '@type': 'Event', name: e.titulo, startDate: iso(e.ini, e.hIni), endDate: e.hFim ? iso(e.fim, e.hFim) : (e.fim !== e.ini ? e.fim : undefined),
       eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      description: e.descricao || undefined, url: `${URL_BASE}/agenda/#${e.slug}`, image: e.imagem ? [URL_BASE + e.imagem.l] : undefined,
+      description: e.descricao || undefined, url: `${URL_BASE}/agenda/#${e.slug}`, image: (e.foto || e.imagem) ? [URL_BASE + (e.foto || e.imagem).l] : undefined,
       isAccessibleForFree: e.gratuito || undefined,
       location: { '@type': 'Place', name: e.local || 'Martins', address: { '@type': 'PostalAddress', streetAddress: e.endereco || undefined, addressLocality: 'Martins', addressRegion: 'RN', addressCountry: 'BR' },
         geo: e.lat && e.lng ? { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } : undefined },
@@ -179,7 +184,7 @@ export function blocoHome(eventos, h) {
         </div>
         <a class="link-seta" href="/agenda/">Ver a agenda completa ${ICON.seta}</a>
       </div>
-      <ul class="ev-lista ev-curta">${prox.map((e) => `<li class="ev" data-fim="${e.fim}T${e.hFim || '23:59'}"><a class="ev-link" href="/agenda/#${e.slug}">${dataBloco(e, esc)}<div class="ev-corpo"><p class="ev-tags"><span>${esc(CATS_EVENTO[e.cat])}</span>${e.gratuito ? '<span class="ev-preco">Gratuito</span>' : ''}</p><h3>${esc(e.titulo)}</h3><p class="ev-quando">${esc(quando(e))}</p>${e.local ? `<p class="ev-local">${ICON.pin}<span>${esc(e.local)}</span></p>` : ''}</div></a></li>`).join('')}</ul>
+      <ul class="ev-lista ev-curta">${prox.map((e) => `<li class="ev" data-fim="${e.fim}T${e.hFim || '23:59'}"><a class="ev-link" href="/agenda/#${e.slug}">${e.foto ? `<img class="ev-mini" src="${e.foto.s}" alt="" width="${e.foto.w}" height="${e.foto.h}" loading="lazy" decoding="async">` : dataBloco(e, esc)}<div class="ev-corpo"><p class="ev-tags">${e.serie ? `<span class="ev-serie">${esc(e.serie)}</span>` : `<span>${esc(CATS_EVENTO[e.cat])}</span>`}${e.gratuito ? '<span class="ev-preco">Gratuito</span>' : ''}</p><h3>${esc(e.titulo)}</h3><p class="ev-quando">${esc(quando(e))}</p>${e.local ? `<p class="ev-local">${ICON.pin}<span>${esc(e.local)}</span></p>` : ''}</div></a></li>`).join('')}</ul>
     </div>
   </section>`;
 }
