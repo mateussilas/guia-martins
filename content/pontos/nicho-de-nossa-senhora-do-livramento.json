@@ -1,0 +1,31 @@
+{
+ "nome": "Nicho de Nossa Senhora do Livramento",
+ "publicado": true,
+ "destaque": false,
+ "tipo": "capela",
+ "resumo": "Pequeno nicho branco erguido por promessa na época da Guerra do Paraguai. Dele sai a procissão da passagem de ano até a Igreja Matriz.",
+ "historia": "O nicho foi construído pelo Sr. Luiz Ferreira Melo, em cumprimento a uma promessa para que seus netos não fossem recrutados para a Guerra do Paraguai. A imagem de Nossa Senhora do Livramento veio do Recife, trazida por ele mesmo a cavalo, e a sua chegada foi muito festejada na cidade.\n\nA fachada branca tem frontão em curvas, uma concha em relevo e porta de madeira em arco. Na passagem do ano acontece a tradicional procissão que leva a imagem do Nicho até a Igreja Matriz.",
+ "dica": "Na virada do ano, acompanhe a procissão que sai do Nicho rumo à Igreja Matriz. Fica na mesma rua da Capela de Nossa Senhora do Rosário, a poucos passos.",
+ "fotos": [
+  {
+   "imagem": "/fotos/nicho-livramento-fachada.jpg",
+   "legenda": "Fachada do Nicho de Nossa Senhora do Livramento"
+  }
+ ],
+ "entrada_gratuita": false,
+ "entrada_valor": null,
+ "entrada_obs": "",
+ "tempo_visita": "Cerca de 10 minutos",
+ "acessibilidade": "",
+ "bairro": "Centro",
+ "endereco": "Rua Francisco Roriz Martins, 93",
+ "latitude": -6.0880785,
+ "longitude": -37.9124859,
+ "localizacao_conferida": true,
+ "whatsapp": "",
+ "telefone": "",
+ "instagram": "",
+ "acesso_livre": false,
+ "horarios": [],
+ "exemplo": false
+}

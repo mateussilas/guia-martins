@@ -1,0 +1,39 @@
+{
+ "nome": "Capela de Nossa Senhora do Rosário",
+ "publicado": true,
+ "destaque": false,
+ "tipo": "capela",
+ "resumo": "O primeiro marco religioso de Martins, do século XVIII, no Centro histórico, perto da antiga Rua das Pedras.",
+ "historia": "Segundo a tradição local, o capitão Francisco Martins Roriz prometeu erguer uma capela em homenagem a Nossa Senhora do Rosário depois de perder sua esposa, Micaela, na mata. A licença para a construção foi concedida pelo bispo de Pernambuco em 14 de abril de 1748, e a capela foi benta e entregue ao culto público em 28 de abril de 1758. Por isso ela é considerada o primeiro marco religioso de Martins.\n\nEm 1934, por problemas na estrutura, a capela passou por uma grande reforma, e a entrada principal foi transferida para o lado nascente. Hoje a fachada rosa, com o sino no alto e a imagem de Nossa Senhora com o Menino Jesus em frente, é uma das paradas mais bonitas do Centro histórico. A padroeira da cidade é Nossa Senhora da Conceição, mas a capela do Rosário continua sendo referência de fé e de história para Martins.",
+ "dica": "A capela fica na mesma rua do Nicho de Nossa Senhora do Livramento, a poucos passos: dá para visitar os dois juntos. Durante as missas, visite em silêncio e respeite as celebrações.",
+ "fotos": [
+  {
+   "imagem": "/fotos/capela-rosario-fachada.jpg",
+   "legenda": "Fachada da Capela de Nossa Senhora do Rosário, com a imagem de Nossa Senhora em frente"
+  },
+  {
+   "imagem": "/fotos/capela-rosario-interior.jpg",
+   "legenda": "Interior da capela, com o altar ao fundo"
+  },
+  {
+   "imagem": "/fotos/capela-rosario-largo.jpg",
+   "legenda": "A capela e o largo ao lado, com as árvores e o casario"
+  }
+ ],
+ "entrada_gratuita": true,
+ "entrada_valor": null,
+ "entrada_obs": "",
+ "tempo_visita": "15 a 20 minutos",
+ "acessibilidade": "",
+ "bairro": "Centro",
+ "endereco": "Rua Francisco Roriz Martins, 79",
+ "latitude": -6.0880933,
+ "longitude": -37.913126,
+ "localizacao_conferida": true,
+ "whatsapp": "",
+ "telefone": "",
+ "instagram": "",
+ "acesso_livre": false,
+ "horarios": [],
+ "exemplo": false
+}
