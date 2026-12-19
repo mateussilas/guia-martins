@@ -1,3 +1,4 @@
+import { enviarAviso } from '../../lib/aviso.js';
 // Avaliações (1 a 5 estrelas) guardadas no banco D1 do Cloudflare (ligação "DB").
 // GET  /api/avaliacoes?alvo=lugar/slug   -> média, total, distribuição e comentários aprovados
 // GET  /api/avaliacoes?resumo=1          -> média e total de todos os alvos (para os cards)
@@ -56,7 +57,7 @@ export async function onRequestGet({ request, env }) {
 // limite por aparelho: no máximo 6 avaliações por hora, somando todas as páginas
 const LIMITE_HORA = 6;
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.DB) return json({ erro: 'sem_banco' }, 503);
   // só aceita envios feitos pelo próprio site
   const origem = request.headers.get('origin');
@@ -96,5 +97,16 @@ export async function onRequestPost({ request, env }) {
     if (String(e).includes('UNIQUE')) return json({ erro: 'ja_avaliou' }, 409);
     return json({ erro: 'falha' }, 500);
   }
+  // aviso por e-mail (não atrasa a resposta para o visitante)
+  const base = new URL(request.url).origin;
+  const pagina = '/' + alvo + '/';
+  const aviso = enviarAviso(env, `Nova avaliação no Guia Martins: ${'★'.repeat(nota)}${'☆'.repeat(5 - nota)}`, [
+    `Chegou uma avaliação de ${nota} ${nota === 1 ? 'estrela' : 'estrelas'}${nome ? ' de ' + nome : ''}.`,
+    'Página: ' + base + pagina,
+    texto ? 'Comentário:\n' + texto : 'Sem comentário (só a nota).',
+    texto ? 'O comentário só aparece no site depois que você aprovar no painel, na aba Avaliar:' : '',
+    texto ? base + '/painel/' : ''
+  ]);
+  if (typeof waitUntil === 'function') waitUntil(aviso); else await aviso;
   return json({ ok: true, moderacao: !!texto });
 }

@@ -543,3 +543,50 @@ dialog.menu::backdrop{background:rgba(10,20,16,.5);backdrop-filter:blur(2px)}
 @media (min-width:860px){.clima-bloco{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);align-items:center;gap:18px 28px;padding:24px 28px}}
 @media (max-width:360px){.tm-dias{gap:4px}.tm-dias li{padding:8px 2px}.tm-chuva{font-size:10.5px}.tm-temp{font-size:42px}}
 .clima-depois{margin:34px 0 0}
+
+/* ---------- Agenda de eventos ---------- */
+.agenda-lista{padding:8px 0 64px}
+.ev-mes{margin:26px 0 0}
+.ev-mes h2{margin:0 0 14px;font-family:var(--serif);font-weight:500;font-size:clamp(26px,4vw,32px);color:var(--tit)}
+.ev-lista{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:18px;border-radius:var(--r-l);background:var(--sf);border:1px solid var(--ln);scroll-margin-top:90px}
+.ev:target{border-color:var(--acc);box-shadow:0 0 0 3px rgba(197,166,107,.25)}
+.ev-destaque{border-color:var(--acc)}
+.ev-data{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:start;padding:8px 0 9px;border-radius:var(--r-m);background:var(--verde);color:var(--creme);line-height:1;text-align:center}
+[data-theme=dark] .ev-data{background:var(--sf2)}
+.ev-data b{font-family:var(--serif);font-size:30px;font-weight:500}
+.ev-data span{margin-top:3px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ouro)}
+.ev-data small{margin-top:4px;font-size:11px;opacity:.75;text-transform:lowercase}
+.ev-corpo{min-width:0}
+.ev-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.ev-tags span{padding:3px 9px;border-radius:99px;background:var(--sf2);font-size:12px;font-weight:600;color:var(--sobre)}
+.ev-tags .ev-preco{color:var(--ok)}
+.ev h3{margin:0;font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.15;color:var(--tit)}
+.ev-quando{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
+.ev-quando::first-letter{text-transform:uppercase}
+.ev-local{display:flex;gap:6px;align-items:flex-start;margin:6px 0 0;font-size:14px;color:var(--mut)}
+.ev-local svg{width:16px;height:16px;flex:none;margin-top:2px}
+.ev-desc{margin:10px 0 0;font-size:15px;line-height:1.55;color:var(--ink)}
+.ev-org{margin:8px 0 0;font-size:13px;color:var(--mut)}
+.ev-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 0}
+.ev-acoes .btn{min-height:42px;padding:0 14px;font-size:14px}
+.ev-acoes .btn svg{width:18px;height:18px}
+.ev-cartaz{grid-column:1/-1;display:block;padding:0;border:0;border-radius:var(--r-m);overflow:hidden;background:var(--sf2);cursor:zoom-in;max-width:360px}
+.ev-cartaz img{display:block;width:100%;height:auto}
+@media (min-width:760px){.ev{grid-template-columns:76px minmax(0,1fr) 200px;gap:20px;padding:22px}.ev:not(:has(.ev-cartaz)){grid-template-columns:76px minmax(0,1fr)}.ev-cartaz{grid-column:auto;align-self:start}.ev-data b{font-size:34px}}
+.ev-vazio{margin:30px 0 0;padding:28px;border-radius:var(--r-l);background:var(--sf);border:1px dashed var(--ln);text-align:center}
+.ev-vazio h2{margin:0 0 6px;font-family:var(--serif);font-weight:500;font-size:26px;color:var(--tit)}
+.ev-vazio p{margin:0;color:var(--mut)}
+.ev-convite{margin:26px 0 0;font-size:15px;color:var(--mut)}
+.ev-convite a{color:var(--tit);font-weight:600}
+.ev-dlg{padding:0;border:0;background:transparent;max-width:min(92vw,720px);max-height:92vh}
+.ev-dlg::backdrop{background:rgba(10,18,14,.86)}
+.ev-dlg img{display:block;max-width:100%;max-height:88vh;border-radius:var(--r-m)}
+.ev-dlg-x{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff}
+.agenda-sec{padding-top:8px}
+.ev-curta{gap:12px}
+@media (min-width:900px){.ev-curta{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ev-curta .ev{display:block;padding:0}
+.ev-link{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px;color:inherit;text-decoration:none;border-radius:inherit;height:100%}
+.ev-link:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.ev-curta h3{font-size:21px}

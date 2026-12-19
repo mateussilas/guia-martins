@@ -476,6 +476,53 @@ content:
         description: Deixe desmarcado nos pontos reais.
         type: boolean
 
+  - name: eventos
+    label: Agenda de eventos
+    type: collection
+    path: content/eventos
+    format: json
+    filename: "{year}-{month}-{day}-{fields.titulo}.json"
+    create:
+      label: Adicionar evento
+    view:
+      fields: [titulo, data_inicio, local, publicado]
+      primary: titulo
+      sort: [data_inicio, titulo]
+      default:
+        sort: data_inicio
+        order: asc
+    fields:
+      - { name: titulo, label: Nome do evento, type: string, required: true }
+      - { name: publicado, label: Mostrar no site, type: boolean, default: true }
+      - name: categoria
+        label: Tipo de evento
+        type: select
+        options:
+          values:
+            - { value: religioso, label: Religioso }
+            - { value: show, label: Show }
+            - { value: festa, label: Festa }
+            - { value: gastronomia, label: Gastronomia }
+            - { value: cultura, label: Cultura }
+            - { value: esporte, label: Esporte }
+            - { value: feira, label: Feira }
+            - { value: outro, label: Outro }
+      - { name: data_inicio, label: Data, type: date, required: true }
+      - { name: hora_inicio, label: Horário de início, description: "Ex.: 20:00. Deixe vazio se não tiver horário.", type: string }
+      - { name: data_fim, label: Data de término (opcional), description: Só se o evento durar mais de um dia ou passar da meia-noite., type: date }
+      - { name: hora_fim, label: Horário de término (opcional), description: "Ex.: 02:00", type: string }
+      - { name: local, label: Local, description: "Ex.: Praça da Matriz", type: string }
+      - { name: endereco, label: Endereço ou referência (opcional), type: string }
+      - { name: passeio, label: Passeio do guia no local (opcional), description: "O endereço da página do passeio, ex.: igreja-matriz-de-nossa-senhora-da-conceicao. Usa a localização dele no botão Como chegar.", type: string }
+      - { name: latitude, label: Latitude (opcional), type: number }
+      - { name: longitude, label: Longitude (opcional), type: number }
+      - { name: descricao, label: Descrição, type: text }
+      - { name: organizador, label: Organização (opcional), type: string }
+      - { name: gratuito, label: Gratuito, type: boolean, default: false }
+      - { name: valor, label: Valor (se for pago), description: "Ex.: R$ 20 ou A partir de R$ 15", type: string }
+      - { name: imagem, label: Cartaz ou foto (opcional), type: image }
+      - { name: link, label: Link com mais informações (opcional), description: Post do Instagram, site da prefeitura etc., type: string }
+      - { name: destaque, label: Destacar, type: boolean, default: false }
   - name: site
     label: Configurações do site
     type: file

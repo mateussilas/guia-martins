@@ -335,3 +335,8 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   .pn-tab-met tbody td.pn-num{font-size:18px}
   .pn-tab-met tbody td.pn-num::before{font-size:10.5px !important;letter-spacing:.03em !important;font-weight:600}
 }
+.pn-gsc-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pn-gsc-topo h2{margin:0}
+.pn-gsc .pn-kpis{margin:14px 0}
+.pn-sub{margin:10px 0 8px;font-size:15px}
+.pn-tab-gsc th[scope=row]{font-weight:500;word-break:break-word;text-transform:none;letter-spacing:normal;background:none;font-size:14px;color:inherit}

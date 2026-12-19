@@ -344,6 +344,7 @@
         kpi('Contatos com você', fmtN(c.contato_guia), 'cliques no seu WhatsApp (anunciar)', c.contato_guia ? 'alerta' : '') +
         '</section>' +
         graficoMet(d) +
+        '<section class="pn-cartao pn-met-bloco pn-gsc" id="pn-gsc"><h2>Buscas no Google</h2><p class="pn-ajuda">Carregando…</p></section>' +
         '<section class="pn-cartao pn-tabela-caixa pn-met-bloco"><h2 class="pn-tab-tit">Estabelecimentos</h2>' +
         (lugares.length ? '<table class="pn-tabela pn-tab-met"><thead><tr><th scope="col">Empresa</th><th scope="col" title="Pessoas diferentes que abriram a página">Pessoas</th><th scope="col">Visualizações</th><th scope="col">WhatsApp</th><th scope="col">Ligações</th><th scope="col">Como chegar</th><th scope="col">Cardápio</th><th scope="col">Instagram</th><th scope="col"><span class="pn-so-leitor">Relatório</span></th></tr></thead><tbody>' +
           lugares.map(function (x, i) { var k = x.p.c; return '<tr><th scope="row"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.l.nome) + '</a><small>' + esc(x.l.catLabel || '') + '</small></th>' + cel(x.p.pvu, 'Pessoas') + cel(x.p.pv, 'Visualizações') + cel(k.whatsapp, 'WhatsApp') + cel(k.ligar, 'Ligações') + cel(rota(k), 'Como chegar') + cel(k.cardapio, 'Cardápio') + cel(k.instagram, 'Instagram') +
@@ -371,6 +372,7 @@
           (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { aviso('Relatório copiado. Cole no WhatsApp da empresa.'); }, function () { window.prompt('Copie o relatório:', txt); });
         });
       });
+      blocoGsc(main.querySelector('#pn-gsc'), cat);
       var bt = main.querySelector('#pn-nao-contar');
       bt.addEventListener('click', function () {
         try { if (naoConta) localStorage.removeItem('gm_nao_contar'); else localStorage.setItem('gm_nao_contar', '1'); } catch (e) {}
@@ -378,6 +380,44 @@
         telaMetricas(main);
       });
     }).catch(function () {});
+  }
+
+  // ---------- Buscas no Google (Search Console) ----------
+  var diasGsc = 28;
+  function blocoGsc(el, cat) {
+    if (!el) return;
+    var n1 = function (x) { return Number(x || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 }); };
+    var pct = function (x) { return Number((x || 0) * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'; };
+    api('buscas?dias=' + diasGsc).then(function (r) {
+      var g = r.dados || {};
+      if (!g.configurado) {
+        el.innerHTML = '<h2>Buscas no Google</h2><p>Ainda não ligado. Quando o Search Console estiver conectado, aparece aqui o que as pessoas pesquisam no Google antes de chegar ao guia, quantas vezes o site apareceu e em que posição.</p>';
+        return;
+      }
+      if (g.erro) {
+        var msg = g.erro === 'sem_permissao' ? 'O Google recusou o acesso. No Search Console, em Configurações > Usuários e permissões, adicione este e-mail com permissão Restrita: <b>' + esc(g.email || '') + '</b>' + (g.site ? ' (propriedade ' + esc(g.site) + ')' : '') + '.'
+          : g.erro === 'chave_invalida' ? 'A chave guardada no Cloudflare (GSC_CHAVE) não é um arquivo JSON válido. Cole o conteúdo inteiro do arquivo baixado do Google Cloud.'
+          : g.erro === 'acesso_negado' ? 'A chave da conta de serviço foi recusada pelo Google. Gere uma chave nova no Google Cloud e troque o segredo GSC_CHAVE no Cloudflare.'
+          : 'Não foi possível falar com o Google agora. Tente de novo mais tarde.';
+        el.innerHTML = '<h2>Buscas no Google</h2><p>' + msg + '</p>';
+        return;
+      }
+      var t = g.total || {};
+      var linhas = function (arr, rot) {
+        return arr.length ? '<table class="pn-tabela pn-tab-gsc"><thead><tr><th scope="col">' + rot + '</th><th scope="col">Cliques</th><th scope="col">Aparições</th><th scope="col">Posição</th></tr></thead><tbody>' +
+          arr.map(function (x) {
+            var nome = rot === 'Página' ? nomePagina(x.k.replace(/^https?:\/\/[^/]+/, ''), cat) : x.k;
+            return '<tr><th scope="row">' + esc(nome) + '</th><td class="pn-num" data-r="Cliques">' + fmtN(x.cliques) + '</td><td class="pn-num" data-r="Aparições">' + fmtN(x.vezes) + '</td><td class="pn-num" data-r="Posição">' + n1(x.pos) + '</td></tr>';
+          }).join('') + '</tbody></table>' : '<p class="pn-vazio">Sem dados no período.</p>';
+      };
+      el.innerHTML = '<div class="pn-gsc-topo"><h2>Buscas no Google</h2><div class="pn-seg" role="group" aria-label="Período do Google">' +
+        [[7, '7 dias'], [28, '28 dias'], [90, '3 meses']].map(function (b) { return '<button type="button" data-gsc="' + b[0] + '" aria-pressed="' + (b[0] === diasGsc) + '">' + b[1] + '</button>'; }).join('') + '</div></div>' +
+        '<p class="pn-ajuda">' + esc(dataBR(g.de) + ' a ' + dataBR(g.ate)) + ' · o Google fecha os números com uns 2 dias de atraso</p>' +
+        '<div class="pn-kpis">' + kpi('Cliques vindos do Google', fmtN(t.cliques), 'pessoas que clicaram no guia') + kpi('Aparições na busca', fmtN(t.vezes), 'vezes que o guia apareceu') +
+        kpi('Taxa de clique', pct(t.ctr), 'cliques ÷ aparições') + kpi('Posição média', t.vezes ? n1(t.pos) : '–', '1 = primeiro resultado') + '</div>' +
+        '<div class="pn-grade2"><div><h3 class="pn-sub">O que pesquisaram</h3>' + linhas(g.termos || [], 'Pesquisa') + '</div><div><h3 class="pn-sub">Páginas que apareceram</h3>' + linhas(g.paginas || [], 'Página') + '</div></div>';
+      el.querySelectorAll('[data-gsc]').forEach(function (b) { b.addEventListener('click', function () { diasGsc = +b.dataset.gsc; el.innerHTML = '<h2>Buscas no Google</h2><p class="pn-ajuda">Carregando…</p>'; blocoGsc(el, cat); }); });
+    }).catch(function () { el.innerHTML = '<h2>Buscas no Google</h2><p>Não foi possível carregar agora.</p>'; });
   }
 
   // ---------- registro de atividades ----------
