@@ -3,7 +3,7 @@
 // que trate dados (métricas, avaliações, rota, mapa, painel), atualize a Política de Privacidade.
 // Preparadas para revisão jurídica: não afirmam conformidade com a LGPD.
 
-const ATUALIZADO = '16 de dezembro de 2026';
+const ATUALIZADO = '18 de dezembro de 2026';
 
 export function paginasLegais({ SITE, esc, wa, layout, topo, rodape, comPousadas = false }) {
   const zap = SITE.whatsapp_contato ? wa(SITE.whatsapp_contato, `Olá! Vim pelo ${SITE.nome}.`) : '';
@@ -75,6 +75,7 @@ ${rodape()}`
     <h2>3. Avaliações</h2>
     <p>Se você deixar uma avaliação, o guia guarda o que você escrever: o nome que escolher mostrar, a nota e o comentário. Depois de aprovada na moderação, a avaliação aparece publicamente na página do lugar. Você não precisa usar o nome completo.</p>
     <p>Para evitar spam e avaliações repetidas, o endereço IP do envio é transformado em um código embaralhado; o IP em si não é guardado. O código usado para limitar a quantidade de envios é apagado automaticamente depois de 24 horas. Cada avaliação também guarda um código do mês, que impede o mesmo aparelho de avaliar o mesmo lugar várias vezes no mês.</p>
+    <p>Quando chega uma avaliação nova, o guia envia um aviso por e-mail só para o administrador, com a nota, o nome escolhido e o comentário, para que ele possa fazer a moderação. Esse e-mail é enviado pelo serviço <b>Resend</b>. O seu endereço IP não vai no aviso.</p>
 
     <h2>4. “Como chegar” e localização</h2>
     <p>A sua localização só é usada se você tocar em “Como chegar” e permitir no seu aparelho. Ela é usada naquele momento para calcular o caminho e é enviada, junto com o destino, ao serviço de rotas <b>OSRM</b>, mantido pela comunidade OpenStreetMap (servidores da FOSSGIS, na Alemanha, e do projeto OSRM). O guia não guarda a sua localização. Para evitar abuso do serviço, um código embaralhado do endereço IP é guardado e apagado automaticamente depois de 24 horas.</p>
@@ -82,6 +83,7 @@ ${rodape()}`
 
     <h2>5. Mapas</h2>
     <p>As imagens dos mapas são carregadas diretamente dos servidores do OpenStreetMap. Como em qualquer site que você abre, esse serviço recebe o endereço IP do seu aparelho para enviar as imagens.</p>
+    <p>A previsão do tempo mostrada em algumas páginas vem do serviço <b>Open-Meteo</b>. Quem consulta esse serviço é o servidor do guia, a cada 30 minutos; nenhum dado do visitante é enviado a ele.</p>
 
     <h2>6. Links para outros serviços</h2>
     <p>Quando você toca em WhatsApp, ligar, Instagram, Google Maps ou Waze, você sai do guia e passa a usar esse serviço, que segue as próprias regras de privacidade. A mensagem do WhatsApp já vem escrita, e você pode mudar antes de enviar. A conversa acontece direto entre você e o estabelecimento; o guia não tem acesso a ela.</p>
